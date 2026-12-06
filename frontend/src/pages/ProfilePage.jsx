@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, CheckCircle2, User, Package, MapPin, ArrowRight } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Package, MapPin } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
-import { navigate } from '../utils/navigation';
+import { navigate, goBack } from '../utils/navigation';
 import Toast from '../components/Toast/Toast';
 
 export default function ProfilePage() {
@@ -141,14 +141,14 @@ export default function ProfilePage() {
       style={{
         minHeight: '80vh',
         background: '#FAF8F5',
-        padding: '40px 24px 80px',
+        padding: '24px 16px 56px',
         boxSizing: 'border-box',
       }}
     >
-      <div style={{ maxWidth: 680, margin: '0 auto' }}>
-        {/* Top Breadcrumb */}
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        {/* Smart Back Button */}
         <button
-          onClick={() => navigate('/')}
+          onClick={() => goBack('/')}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -160,59 +160,59 @@ export default function ProfilePage() {
             fontWeight: 600,
             cursor: 'pointer',
             padding: 0,
-            marginBottom: 24,
+            marginBottom: 16,
             transition: 'color 0.15s ease',
           }}
           onMouseEnter={(e) => (e.currentTarget.style.color = '#18181B')}
           onMouseLeave={(e) => (e.currentTarget.style.color = '#57534E')}
         >
-          <ArrowLeft size={15} /> Back to Storefront
+          <ArrowLeft size={15} /> Back
         </button>
 
         {/* Clean Page Heading */}
-        <div style={{ marginBottom: 28 }}>
+        <div style={{ marginBottom: 20 }}>
           <h1
             style={{
               fontFamily: "'Plus Jakarta Sans', sans-serif",
-              fontSize: 28,
+              fontSize: 24,
               fontWeight: 700,
               color: '#18181B',
-              margin: '0 0 6px',
+              margin: '0 0 4px',
             }}
           >
             My Profile
           </h1>
-          <p style={{ color: '#57534E', fontSize: 14, margin: 0 }}>
+          <p style={{ color: '#57534E', fontSize: 13.5, margin: 0 }}>
             Manage your personal details and account preferences.
           </p>
         </div>
 
-        {/* Profile Card */}
+        {/* Two-Column Minimalist Profile Layout */}
         <div
           style={{
-            background: '#FFFFFF',
-            border: '1px solid #E7E3DC',
-            borderRadius: 16,
-            padding: '32px 36px',
-            boxShadow: '0 4px 20px -4px rgba(24, 24, 27, 0.04)',
-            marginBottom: 24,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            gap: 20,
+            alignItems: 'start',
           }}
         >
-          {/* Avatar circle with user's initial, role pill, and @username */}
+          {/* Left Identity Card */}
           <div
             style={{
+              background: '#FFFFFF',
+              border: '1px solid #E7E3DC',
+              borderRadius: 16,
+              padding: 20,
               display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
-              gap: 18,
-              paddingBottom: 24,
-              marginBottom: 24,
-              borderBottom: '1px solid #F0ECE1',
+              textAlign: 'center',
             }}
           >
             <div
               style={{
-                width: 58,
-                height: 58,
+                width: 60,
+                height: 60,
                 borderRadius: '50%',
                 background: '#18181B',
                 color: '#FFFFFF',
@@ -221,73 +221,126 @@ export default function ProfilePage() {
                 justifyContent: 'center',
                 fontSize: 22,
                 fontWeight: 700,
-                flexShrink: 0,
+                marginBottom: 12,
               }}
             >
               {userInitial}
             </div>
 
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div
+            <div
+              style={{
+                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontSize: 17,
+                fontWeight: 700,
+                color: '#18181B',
+                marginBottom: 2,
+              }}
+            >
+              {displayName}
+            </div>
+
+            <div style={{ fontSize: 13, color: '#71717A', marginBottom: 10 }}>
+              @{user.username || 'username'}
+            </div>
+
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '3px 10px',
+                borderRadius: 9999,
+                fontSize: 10.5,
+                fontWeight: 700,
+                letterSpacing: '0.05em',
+                textTransform: 'uppercase',
+                background:
+                  roleDisplay === 'SELLER'
+                    ? '#18181B'
+                    : roleDisplay === 'ADMIN'
+                    ? '#ECFDF5'
+                    : '#FAF8F5',
+                color:
+                  roleDisplay === 'SELLER'
+                    ? '#FFFFFF'
+                    : roleDisplay === 'ADMIN'
+                    ? '#15803D'
+                    : '#57534E',
+                border:
+                  roleDisplay === 'SELLER'
+                    ? 'none'
+                    : roleDisplay === 'ADMIN'
+                    ? '1px solid #BBF7D0'
+                    : '1px solid #E7E3DC',
+              }}
+            >
+              {roleDisplay}
+            </span>
+
+            <div
+              style={{
+                width: '100%',
+                height: 1,
+                background: '#F0ECE3',
+                margin: '16px 0',
+              }}
+            />
+
+            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <button
+                onClick={() => navigate('/addresses')}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 10,
-                  flexWrap: 'wrap',
-                  marginBottom: 4,
+                  justifyContent: 'space-between',
+                  padding: '8px 10px',
+                  background: '#FAF8F5',
+                  border: '1px solid #E7E3DC',
+                  borderRadius: 10,
+                  color: '#18181B',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
                 }}
               >
-                <span
-                  style={{
-                    fontFamily: "'Plus Jakarta Sans', sans-serif",
-                    fontSize: 18,
-                    fontWeight: 700,
-                    color: '#18181B',
-                  }}
-                >
-                  {displayName}
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <MapPin size={14} color="#71717A" /> Saved Addresses
                 </span>
+                <span>&rarr;</span>
+              </button>
 
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    padding: '2px 9px',
-                    borderRadius: 9999,
-                    fontSize: 11,
-                    fontWeight: 700,
-                    letterSpacing: '0.04em',
-                    textTransform: 'uppercase',
-                    background:
-                      roleDisplay === 'SELLER'
-                        ? '#18181B'
-                        : roleDisplay === 'ADMIN'
-                        ? 'rgba(5, 150, 105, 0.12)'
-                        : 'rgba(196, 98, 16, 0.1)',
-                    color:
-                      roleDisplay === 'SELLER'
-                        ? '#FFFFFF'
-                        : roleDisplay === 'ADMIN'
-                        ? '#059669'
-                        : '#C46210',
-                    border:
-                      roleDisplay === 'SELLER'
-                        ? 'none'
-                        : roleDisplay === 'ADMIN'
-                        ? '1px solid rgba(5, 150, 105, 0.25)'
-                        : '1px solid rgba(196, 98, 16, 0.25)',
-                  }}
-                >
-                  {roleDisplay}
+              <button
+                onClick={() => navigate('/orders')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '8px 10px',
+                  background: '#FAF8F5',
+                  border: '1px solid #E7E3DC',
+                  borderRadius: 10,
+                  color: '#18181B',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <Package size={14} color="#71717A" /> My Orders
                 </span>
-              </div>
-
-              <div style={{ fontSize: 13, color: '#71717A' }}>
-                @{user.username || 'username'}
-              </div>
+                <span>&rarr;</span>
+              </button>
             </div>
           </div>
 
+          {/* Right Editable Form Card */}
+          <div
+            style={{
+              background: '#FFFFFF',
+              border: '1px solid #E7E3DC',
+              borderRadius: 16,
+              padding: 20,
+            }}
+          >
           {/* Success Banner */}
           {showBanner && (
             <div
@@ -295,17 +348,17 @@ export default function ProfilePage() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: 10,
-                background: '#F0FDF4',
-                border: '1px solid #86EFAC',
-                color: '#065F46',
-                padding: '12px 16px',
-                borderRadius: 12,
-                fontSize: 13.5,
+                background: '#ECFDF5',
+                border: '1px solid #BBF7D0',
+                color: '#15803D',
+                padding: '10px 14px',
+                borderRadius: 10,
+                fontSize: 13,
                 fontWeight: 600,
-                marginBottom: 20,
+                marginBottom: 16,
               }}
             >
-              <CheckCircle2 size={16} color="#059669" />
+              <CheckCircle2 size={16} color="#15803D" />
               <span>Profile updated successfully</span>
             </div>
           )}
@@ -436,70 +489,6 @@ export default function ProfilePage() {
             </button>
           </form>
         </div>
-
-        {/* Quick Links Footer Inside Page */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '18px 24px',
-            background: '#FFFFFF',
-            border: '1px solid #E7E3DC',
-            borderRadius: 16,
-            flexWrap: 'wrap',
-            gap: 14,
-          }}
-        >
-          <span style={{ fontSize: 13, color: '#71717A', fontWeight: 500 }}>
-            Account Quick Links
-          </span>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-            <button
-              onClick={() => navigate('/addresses')}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                background: 'none',
-                border: 'none',
-                color: '#18181B',
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-                padding: 0,
-                transition: 'color 0.15s ease',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#C46210')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = '#18181B')}
-            >
-              <MapPin size={14} color="#71717A" />
-              <span>Saved Addresses &rarr;</span>
-            </button>
-
-            <button
-              onClick={() => navigate('/orders')}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                background: 'none',
-                border: 'none',
-                color: '#18181B',
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-                padding: 0,
-                transition: 'color 0.15s ease',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#C46210')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = '#18181B')}
-            >
-              <Package size={14} color="#71717A" />
-              <span>My Orders &rarr;</span>
-            </button>
-          </div>
         </div>
       </div>
 

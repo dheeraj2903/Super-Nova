@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const paymentApi = axios.create({
-  baseURL: 'http://localhost:3004/api/payments',
+  baseURL: import.meta.env.VITE_PAYMENT_API_URL || 'http://localhost:3004/api/payments',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',

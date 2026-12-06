@@ -4,7 +4,7 @@
 .checkoutPage {
   min-height: calc(100vh - 70px);
   background-color: $bg-canvas;
-  padding: 40px 24px 80px;
+  padding: 14px 16px 24px;
   box-sizing: border-box;
 }
 
@@ -18,15 +18,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 28px;
+  margin-bottom: 10px;
 }
 
 .backBtn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   font-family: $font-body;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   color: $text-secondary;
   background: none;
@@ -40,36 +40,22 @@
   }
 }
 
-.securityBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  background: #F2EFE9;
-  border: 1px solid #E6E1D6;
-  border-radius: $radius-pill;
-  font-family: $font-body;
-  font-size: 11px;
-  font-weight: 600;
-  color: #57534E;
-}
-
 .pageHeader {
-  margin-bottom: 32px;
+  margin-bottom: 16px;
 }
 
 .title {
   font-family: $font-heading;
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: #18181B;
-  margin: 0 0 6px;
+  margin: 0 0 3px;
 }
 
 .subtitle {
   font-family: $font-body;
-  font-size: 14px;
+  font-size: 13px;
   color: #57534E;
   margin: 0;
 }
@@ -78,12 +64,12 @@
 .checkoutGrid {
   display: grid;
   grid-template-columns: 1.63fr 1fr;
-  gap: 36px;
+  gap: 24px;
   align-items: start;
 
   @media (max-width: 960px) {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 20px;
   }
 }
 
@@ -91,14 +77,14 @@
 .leftCol {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 14px;
 }
 
 .sectionCard {
   background: #FFFFFF;
   border: 1px solid #E6E1D6;
-  border-radius: 16px;
-  padding: 24px 28px;
+  border-radius: 14px;
+  padding: 15px 16px;
   box-shadow: 0 2px 10px rgba(24, 24, 27, 0.03);
 }
 
@@ -106,12 +92,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 18px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .sectionTitle {
   font-family: $font-heading;
-  font-size: 17px;
+  font-size: 15.5px;
   font-weight: 700;
   color: #18181B;
   margin: 0;
@@ -122,7 +109,7 @@
 
 .actionToggleBtn {
   font-family: $font-body;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: #C46210;
   background: none;
@@ -144,19 +131,19 @@
 .addressList {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
+  gap: 8px;
 }
 
 .addressCard {
   border: 1.5px solid #E6E1D6;
-  border-radius: 12px;
-  padding: 16px;
+  border-radius: 10px;
+  padding: 11px 13px;
   cursor: pointer;
   transition: all 0.2s $ease-luxury;
   background: #FFFFFF;
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
 
   &:hover {
     border-color: #D1C9BA;
@@ -352,12 +339,24 @@
 // Payment Method Card
 .paymentCard {
   border: 1.5px solid #18181B;
-  border-radius: 12px;
-  padding: 18px;
+  border-radius: 10px;
+  padding: 12px 14px;
   background: #FAF8F5;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 9px;
+}
+
+.paymentBrandIcon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #18181B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  flex-shrink: 0;
 }
 
 .paymentMainRow {
@@ -374,14 +373,14 @@
 
 .paymentTitle {
   font-family: $font-heading;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 700;
   color: #18181B;
 }
 
 .paymentSubtitle {
   font-family: $font-body;
-  font-size: 12px;
+  font-size: 11.5px;
   color: #71717A;
 }
 
@@ -389,55 +388,50 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
 }
 
 .payBadgePill {
-  padding: 3px 8px;
+  padding: 2px 7px;
   background: #FFFFFF;
   border: 1px solid #E6E1D6;
   border-radius: 4px;
   font-family: $font-body;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   color: #57534E;
 }
 
-// Fallback / Offline Mock Toggle
-.mockToggleBox {
-  margin-top: 12px;
-  padding: 12px 14px;
-  background: #FFFFFF;
-  border: 1px dashed #D1C9BA;
-  border-radius: 10px;
-  display: flex;
+// Compact Inline Demo Mode Toggle Pill
+.demoModePill {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px 4px 10px;
+  background: #FAF8F5;
+  border: 1px solid #E6E1D6;
+  border-radius: 9999px;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s ease;
+
+  &:hover {
+    border-color: #D1C9BA;
+  }
 }
 
-.mockText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.mockLabel {
-  font-family: $font-body;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #18181B;
-}
-
-.mockDesc {
+.demoModeLabel {
   font-family: $font-body;
   font-size: 11.5px;
-  color: #71717A;
+  font-weight: 600;
+  color: #57534E;
 }
 
 .toggleSwitch {
   position: relative;
   display: inline-block;
-  width: 40px;
-  height: 22px;
+  width: 32px;
+  height: 18px;
   flex-shrink: 0;
 
   input {
@@ -451,19 +445,19 @@
   position: absolute;
   cursor: pointer;
   inset: 0;
-  background-color: #E6E1D6;
-  transition: 0.25s;
-  border-radius: 22px;
+  background-color: #D6D0C4;
+  transition: 0.2s;
+  border-radius: 18px;
 
   &::before {
     position: absolute;
     content: '';
-    height: 16px;
-    width: 16px;
-    left: 3px;
-    bottom: 3px;
+    height: 14px;
+    width: 14px;
+    left: 2px;
+    bottom: 2px;
     background-color: white;
-    transition: 0.25s;
+    transition: 0.2s;
     border-radius: 50%;
   }
 }
@@ -473,30 +467,30 @@ input:checked + .slider {
 }
 
 input:checked + .slider::before {
-  transform: translateX(18px);
+  transform: translateX(14px);
 }
 
 // ── Right Column (Sticky Order Summary) ──────────────────────────────────────
 .rightCol {
   position: sticky;
-  top: 90px;
+  top: 84px;
 }
 
 .summaryCard {
   background: #FFFFFF;
   border: 1px solid #E6E1D6;
-  border-radius: 16px;
-  padding: 24px;
+  border-radius: 14px;
+  padding: 15px 16px;
   box-shadow: 0 4px 18px rgba(24, 24, 27, 0.04);
 }
 
 .summaryTitle {
   font-family: $font-heading;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   color: #18181B;
-  margin: 0 0 16px;
-  padding-bottom: 12px;
+  margin: 0 0 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid #E6E1D6;
 }
 
@@ -504,22 +498,22 @@ input:checked + .slider::before {
 .itemsList {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  max-height: 260px;
+  gap: 9px;
+  max-height: 180px;
   overflow-y: auto;
   padding-right: 4px;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .summaryItem {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .itemThumb {
-  width: 48px;
-  height: 48px;
+  width: 42px;
+  height: 42px;
   border-radius: 8px;
   object-fit: cover;
   background: #F4F1EA;
@@ -531,12 +525,13 @@ input:checked + .slider::before {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
+  min-width: 0;
 }
 
 .itemTitle {
   font-family: $font-body;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   color: #18181B;
   @include line-clamp(1);
@@ -544,13 +539,13 @@ input:checked + .slider::before {
 
 .itemMeta {
   font-family: $font-body;
-  font-size: 11.5px;
+  font-size: 11px;
   color: #71717A;
 }
 
 .itemTotal {
   font-family: $font-body;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   color: #18181B;
 }
@@ -559,11 +554,11 @@ input:checked + .slider::before {
 .breakdown {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 0;
+  gap: 6px;
+  padding: 10px 0;
   border-top: 1px solid #E6E1D6;
   border-bottom: 1px solid #E6E1D6;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .breakdownRow {
@@ -571,7 +566,7 @@ input:checked + .slider::before {
   justify-content: space-between;
   align-items: center;
   font-family: $font-body;
-  font-size: 13.5px;
+  font-size: 13px;
   color: #57534E;
 }
 
@@ -584,19 +579,19 @@ input:checked + .slider::before {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 
 .totalLabel {
   font-family: $font-heading;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: #18181B;
 }
 
 .totalAmount {
   font-family: $font-heading;
-  font-size: 24px;
+  font-size: 21px;
   font-weight: 800;
   color: #18181B;
 }
@@ -604,7 +599,7 @@ input:checked + .slider::before {
 // Primary Pay CTA Button
 .payBtn {
   width: 100%;
-  height: 48px;
+  height: 44px;
   background-color: #18181B;
   color: #FFFFFF;
   border: none;
@@ -651,21 +646,15 @@ input:checked + .slider::before {
   }
 }
 
-.trustList {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid #F2EFE9;
-}
-
-.trustItem {
+.securityNote {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  margin-top: 10px;
   font-family: $font-body;
   font-size: 11px;
+  font-weight: 500;
   color: #71717A;
 }
 

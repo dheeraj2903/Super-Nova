@@ -17,6 +17,7 @@ import SVGDefs from './components/SVGDefs';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider, useCart } from './context/CartContext';
 import { GLOBAL_SKELETON_MS } from './constants/ui';
+import { navigate } from './utils/navigation';
 import './styles/global.scss';
 import './index.scss';
 
@@ -383,9 +384,9 @@ function AppContent() {
             onBuddyClick={() => setBuddyOpen(true)}
           />
         </main>
-      ) : (
-        <main style={{ width: '100%', margin: '0 auto', padding: '32px 0 0' }}>
-          <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 32px', boxSizing: 'border-box' }}>
+      ) : currentPath === '/' || currentPath === '/cart' ? (
+        <main style={{ width: '100%', margin: '0 auto', padding: '24px 0 0' }}>
+          <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 clamp(16px, 3vw, 32px)', boxSizing: 'border-box' }}>
             <Hero loading={pageLoading} onBuddyClick={() => setBuddyOpen(true)} />
 
             <div className="scroll-reveal">
@@ -408,6 +409,34 @@ function AppContent() {
             <div className="scroll-reveal">
               <TrustStrip />
             </div>
+          </div>
+        </main>
+      ) : (
+        <main style={{ minHeight: '65vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 24px' }}>
+          <div style={{ textAlign: 'center', maxWidth: 420, background: '#FFFFFF', border: '1px solid #E7E3DC', borderRadius: 16, padding: '32px 24px' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', color: '#71717A', marginBottom: 8 }}>404</div>
+            <h1 style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 22, fontWeight: 700, color: '#18181B', margin: '0 0 8px' }}>
+              Page not found
+            </h1>
+            <p style={{ fontSize: 13.5, color: '#57534E', margin: '0 0 20px', lineHeight: 1.5 }}>
+              The page you are looking for doesn&apos;t exist or has been moved.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              style={{
+                background: '#18181B',
+                color: '#FFFFFF',
+                border: 'none',
+                borderRadius: 9999,
+                padding: '10px 22px',
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Back to Home
+            </button>
           </div>
         </main>
       )}

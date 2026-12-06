@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   ArrowLeft,
-  ShieldCheck,
   Lock,
   Plus,
   MapPin,
@@ -345,16 +344,12 @@ export default function Checkout() {
           <button onClick={() => navigate('/products')} className={styles.backBtn}>
             <ArrowLeft size={16} /> Return to Products
           </button>
-          <div className={styles.securityBadge}>
-            <Lock size={12} strokeWidth={2.2} />
-            <span>256-Bit SSL Encrypted Checkout</span>
-          </div>
         </div>
 
         <div className={styles.pageHeader}>
           <h1 className={styles.title}>Checkout</h1>
           <p className={styles.subtitle}>
-            Review shipping coordinates, verify archive contents, and finalize acquisition.
+            Confirm your delivery address and payment method.
           </p>
         </div>
 
@@ -383,12 +378,12 @@ export default function Checkout() {
         <div className={styles.checkoutGrid}>
           {/* ── Left Column (62%): Shipping Addresses & Payment Method ── */}
           <div className={styles.leftCol}>
-            {/* Section 1: Shipping Addresses */}
+            {/* Section 1: Delivery Address */}
             <section className={styles.sectionCard}>
               <div className={styles.sectionHead}>
                 <h2 className={styles.sectionTitle}>
-                  <MapPin size={18} color="#C46210" />
-                  <span>1. Shipping Coordinates</span>
+                  <MapPin size={16} color="#C46210" />
+                  <span>1. Delivery Address</span>
                 </h2>
                 {!showAddForm && (
                   <button
@@ -538,40 +533,40 @@ export default function Checkout() {
             <section className={styles.sectionCard}>
               <div className={styles.sectionHead}>
                 <h2 className={styles.sectionTitle}>
-                  <CreditCard size={18} color="#C46210" />
-                  <span>2. Secure Payment Gateway</span>
+                  <CreditCard size={16} color="#C46210" />
+                  <span>2. Payment Method</span>
                 </h2>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#059669', fontWeight: 600 }}>
-                  <ShieldCheck size={14} /> Active
-                </div>
+                <label
+                  className={styles.demoModePill}
+                  title="Enable to test checkout without live Razorpay keys"
+                >
+                  <span className={styles.demoModeLabel}>Demo Mode</span>
+                  <span className={styles.toggleSwitch}>
+                    <input
+                      type="checkbox"
+                      checked={mockPaymentActive}
+                      onChange={(e) => setMockPaymentActive(e.target.checked)}
+                    />
+                    <span className={styles.slider} />
+                  </span>
+                </label>
               </div>
 
               {/* Selected Razorpay Gateway Card */}
               <div className={styles.paymentCard}>
                 <div className={styles.paymentMainRow}>
                   <div className={styles.paymentBrand}>
-                    <div
-                      style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: 8,
-                        background: '#18181B',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: '#FFFFFF',
-                      }}
-                    >
-                      <Sparkles size={16} />
+                    <div className={styles.paymentBrandIcon}>
+                      <Sparkles size={15} />
                     </div>
                     <div>
                       <div className={styles.paymentTitle}>Razorpay Secure Checkout</div>
                       <div className={styles.paymentSubtitle}>
-                        Instant UPI, Credit &amp; Debit Cards, NetBanking, and EMI
+                        UPI, Cards, NetBanking &amp; EMI
                       </div>
                     </div>
                   </div>
-                  <CheckCircle2 size={18} color="#C46210" />
+                  <CheckCircle2 size={17} color="#C46210" />
                 </div>
 
                 <div className={styles.paymentBadges}>
@@ -582,31 +577,13 @@ export default function Checkout() {
                   <span className={styles.payBadgePill}>NETBANKING</span>
                 </div>
               </div>
-
-              {/* Demo / Offline Mock Fallback Switch */}
-              <div className={styles.mockToggleBox}>
-                <div className={styles.mockText}>
-                  <span className={styles.mockLabel}>Instant Demo Payment Fallback</span>
-                  <span className={styles.mockDesc}>
-                    Enable to test complete checkout flow without requiring active Razorpay keys or live payment microservice (:3004).
-                  </span>
-                </div>
-                <label className={styles.toggleSwitch} title="Toggle instant demo fulfillment">
-                  <input
-                    type="checkbox"
-                    checked={mockPaymentActive}
-                    onChange={(e) => setMockPaymentActive(e.target.checked)}
-                  />
-                  <span className={styles.slider} />
-                </label>
-              </div>
             </section>
           </div>
 
           {/* ── Right Column (38%): Sticky Order Summary & Pay CTA ── */}
           <aside className={styles.rightCol}>
             <div className={styles.summaryCard}>
-              <h3 className={styles.summaryTitle}>Acquisition Summary</h3>
+              <h3 className={styles.summaryTitle}>Order Summary</h3>
 
               {/* Product Mini List */}
               <div className={styles.itemsList}>
@@ -671,16 +648,10 @@ export default function Checkout() {
                 )}
               </button>
 
-              {/* Trust Indicators */}
-              <div className={styles.trustList}>
-                <div className={styles.trustItem}>
-                  <ShieldCheck size={13} color="#059669" />
-                  <span>Verified 100% Authentic Supernova Archive</span>
-                </div>
-                <div className={styles.trustItem}>
-                  <Lock size={13} color="#71717A" />
-                  <span>End-to-End Buyer Guarantee &amp; Discreet Courier</span>
-                </div>
+              {/* Security Note */}
+              <div className={styles.securityNote}>
+                <Lock size={12} color="#71717A" />
+                <span>256-bit SSL encrypted &amp; buyer-protected</span>
               </div>
             </div>
           </aside>

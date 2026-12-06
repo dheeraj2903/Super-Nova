@@ -36,15 +36,17 @@
     transform: translateX(0);
     opacity: 1;
   }
+
+  @include sm {
+    width: 100vw;
+  }
 }
 
 // ── Header ────────────────────────────────────────────────────────────────────
 .head {
   @include flex-between;
-  padding: 18px 20px 16px;
-  background: radial-gradient(circle at top left, rgba(196, 98, 16, 0.06), #FAF8F5 70%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  padding: 16px 18px 14px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(196, 98, 16, 0.06) 55%, #FAF8F5 100%);
   border-bottom: 1px solid #E6E1D6;
   flex-shrink: 0;
 }
@@ -55,12 +57,12 @@
 }
 
 .avatarWrap {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   @include flex-center;
-  background: #C46210;
+  background: linear-gradient(135deg, #D97706 0%, #C46210 100%);
   border-radius: 12px;
-  box-shadow: 0 4px 14px rgba(196, 98, 16, 0.28);
+  box-shadow: 0 4px 12px rgba(196, 98, 16, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   flex-shrink: 0;
   color: #FFFFFF;
 }
@@ -87,17 +89,27 @@
   line-height: 1.2;
 }
 
-.tagPill {
+.onlinePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-family: $font-body;
   font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: #C46210;
-  background: rgba(196, 98, 16, 0.08);
-  border: 1px solid rgba(196, 98, 16, 0.16);
+  color: #15803D;
+  background: rgba(22, 163, 74, 0.1);
+  border: 1px solid rgba(22, 163, 74, 0.2);
   border-radius: $radius-pill;
   padding: 2px 8px;
   line-height: 1.3;
+}
+
+.onlineDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #16A34A;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
 }
 
 .subtitle {
@@ -158,16 +170,17 @@
     width: auto;
     max-width: 82%;
     background: #18181B;
-    border-radius: 14px;
+    border-radius: 16px 16px 4px 16px;
     padding: 10px 14px;
+    box-shadow: 0 2px 8px rgba(24, 24, 27, 0.1);
   }
 
   .assistant & {
     background: #FFFFFF;
     border: 1px solid #E6E1D6;
-    border-radius: 14px;
-    padding: 14px 16px;
-    box-shadow: 0 2px 8px -2px rgba(24, 24, 27, 0.04);
+    border-radius: 16px 16px 16px 4px;
+    padding: 13px 15px;
+    box-shadow: 0 2px 10px -2px rgba(24, 24, 27, 0.05);
   }
 }
 
@@ -314,35 +327,42 @@
   }
 }
 
-// ── Quick Chips (Clean 2-Column Grid) ─────────────────────────────────────────
+// ── Quick Chips (Compact Horizontal Scrollable Pills) ─────────────────────────
 .chips {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
   background: #FAF8F5;
   border-top: 1px solid #E6E1D6;
   flex-shrink: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .chip {
   font-family: $font-body;
   font-size: 11.5px;
-  font-weight: 500;
+  font-weight: 600;
   color: #57534E;
   background: #FFFFFF;
   border: 1px solid #E6E1D6;
-  border-radius: 8px;
-  padding: 8px 10px;
+  border-radius: 9999px;
+  padding: 6px 12px;
   cursor: pointer;
-  text-align: left;
-  line-height: 1.35;
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.2;
   transition: all 0.18s $ease-std;
 
   &:hover {
-    border-color: #C46210;
-    color: #C46210;
-    background: rgba(196, 98, 16, 0.04);
+    border-color: #18181B;
+    color: #18181B;
+    background: #F4F1EA;
   }
 }
 

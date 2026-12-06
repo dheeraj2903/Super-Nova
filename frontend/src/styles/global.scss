@@ -14,6 +14,7 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
 }
 
 // ── Editorial Display Typography ─────────────────────────────────────────────
@@ -50,6 +51,7 @@ body {
   color: $text-primary;
   background: $bg-canvas;
   min-height: 100vh;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

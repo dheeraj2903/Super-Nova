@@ -11,7 +11,7 @@
 
 // ── 1. Left Sidebar (230px wide) ─────────────────────────────────────────────
 .sidebar {
-  width: 230px;
+  width: 240px;
   height: 100vh;
   position: fixed;
   top: 0;
@@ -21,37 +21,85 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 24px 16px;
+  padding: 20px 16px;
   box-sizing: border-box;
-  z-index: 40;
+  z-index: 60;
   user-select: none;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 
-  @media (max-width: 900px) {
-    position: relative;
-    width: 100%;
-    height: auto;
-    border-right: none;
-    border-bottom: 1px solid #E7E3DC;
+  @media (max-width: 767px) {
+    transform: translateX(-100%);
+    width: 264px;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.16);
+
+    &.sidebarOpen {
+      transform: translateX(0);
+    }
+  }
+}
+
+.mobileDrawerBackdrop {
+  display: none;
+
+  @media (max-width: 767px) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 24, 27, 0.4);
+    backdrop-filter: blur(2px);
+    z-index: 50;
   }
 }
 
 .sidebarTop {
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 24px;
+}
+
+.brandHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 16px 0 6px;
+  min-width: 0;
 }
 
 .brandLink {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
   text-decoration: none;
-  padding: 0 6px;
   cursor: pointer;
   transition: opacity 0.18s ease;
 
+  > a {
+    transform: scale(0.86);
+    transform-origin: left center;
+    flex-shrink: 0;
+    margin-right: -14px;
+  }
+
   &:hover {
     opacity: 0.85;
+  }
+}
+
+.mobileCloseBtn {
+  display: none;
+  background: transparent;
+  border: 1px solid #E7E3DC;
+  border-radius: 8px;
+  padding: 5px;
+  color: #57534E;
+  cursor: pointer;
+
+  @media (max-width: 767px) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 
@@ -68,11 +116,12 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #059669;
-  background: #FFFFFF;
-  border: 1px solid #E7E3DC;
+  color: #15803D;
+  background: #ECFDF5;
+  border: 1px solid #BBF7D0;
   padding: 2px 7px;
   border-radius: 999px;
+  flex-shrink: 0;
 }
 
 .navMenu {
@@ -152,8 +201,94 @@
   padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+
+  &.adminProfileActive {
+    border-color: #18181B;
+  }
+}
+
+.adminCardTrigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sidebarMonogram {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #18181B;
+  color: #FFFFFF;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebarIdentityText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.sidebarCardActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #F0ECE3;
+}
+
+.sidebarStoreBtn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #E7E3DC;
+  background: #FAF8F5;
+  color: #18181B;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: #F0ECE3;
+  }
+}
+
+.sidebarLogoutBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #E7E3DC;
+  background: #FAF8F5;
+  color: #71717A;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  &:hover {
+    color: #B91C1C;
+    background: #FEF2F2;
+    border-color: #FECACA;
+  }
 }
 
 .adminName {
@@ -179,9 +314,9 @@
   gap: 5px;
   font-size: 10px;
   font-weight: 700;
-  color: #059669;
-  background: rgba(16, 185, 129, 0.1);
-  padding: 2px 7px;
+  color: #15803D;
+  background: #ECFDF5;
+  padding: 2px 8px;
   border-radius: 999px;
   width: fit-content;
   letter-spacing: 0.03em;
@@ -191,25 +326,26 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #10B981;
+  background: #15803D;
 }
 
 // ── 2. Main Content Area ─────────────────────────────────────────────────────
 .mainContent {
-  margin-left: 230px;
+  margin-left: 240px;
   flex: 1;
+  min-width: 0;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
 
-  @media (max-width: 900px) {
+  @media (max-width: 767px) {
     margin-left: 0;
   }
 }
 
 .topBar {
-  height: 64px;
+  height: 60px;
   background: #FFFFFF;
   border-bottom: 1px solid #E7E3DC;
   position: sticky;
@@ -218,10 +354,35 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 32px;
+  padding: 0 28px;
+  gap: 12px;
 
-  @media (max-width: 640px) {
+  @media (max-width: 767px) {
     padding: 0 16px;
+  }
+}
+
+.headerLeftGroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mobileMenuBtn {
+  display: none;
+  background: #FAF8F5;
+  border: 1px solid #E7E3DC;
+  border-radius: 8px;
+  padding: 6px;
+  color: #18181B;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  @media (max-width: 767px) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 
@@ -496,8 +657,13 @@
   background: #FFFFFF;
   border: 1px solid #E7E3DC;
   border-radius: 16px;
-  overflow: hidden;
+  overflow: visible;
   box-shadow: 0 2px 8px rgba(24, 24, 27, 0.02);
+
+  @media (max-width: 1023px) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 .table {
@@ -699,4 +865,273 @@
     background: rgba(217, 119, 6, 0.1);
     border: 1px solid rgba(217, 119, 6, 0.25);
   }
+}
+
+
+// ── Admin Profile Two-Column View ──
+.adminProfileTwoCol {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  max-width: 920px;
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.adminIdentityCard {
+  background: #FFFFFF;
+  border: 1px solid #E7E3DC;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  height: fit-content;
+}
+
+.adminAvatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #18181B;
+  color: #FFFFFF;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.adminIdentityName {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #18181B;
+  margin: 0 0 2px;
+}
+
+.adminIdentityHandle {
+  font-size: 12.5px;
+  color: #71717A;
+  margin: 0 0 12px;
+}
+
+.adminFormCard {
+  background: #FFFFFF;
+  border: 1px solid #E7E3DC;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.adminFieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adminFieldLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #57534E;
+}
+
+.adminInput {
+  padding: 10px 12px;
+  border: 1px solid #E7E3DC;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: #18181B;
+  background: #FAF8F5;
+  outline: none;
+
+  &:focus {
+    border-color: #18181B;
+    background: #FFFFFF;
+  }
+}
+
+.adminSaveBtn {
+  background: #18181B;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 9999px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: #27272A;
+  }
+}
+
+
+@media (max-width: 540px) {
+  .systemStatus {
+    display: none;
+  }
+}
+
+
+// ── Admin Overview 2-Column Minimalist Grid (62% / 38%) ──
+.overviewSplitGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 62%) minmax(0, 38%);
+  gap: 20px;
+  align-items: start;
+
+  @media (max-width: 1023px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.overviewColStack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cardHeadMeta {
+  font-size: 12px;
+  color: #71717A;
+  font-weight: 500;
+}
+
+.manageLinkBtn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #C46210;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    color: #9A4D0C;
+    transform: translateX(2px);
+  }
+}
+
+.categoryBarsList {
+  padding: 4px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.categoryBarRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.categoryBarMeta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+}
+
+.categoryBarName {
+  font-weight: 600;
+  color: #18181B;
+}
+
+.categoryBarPct {
+  font-weight: 700;
+  color: #57534E;
+}
+
+.categoryBarTrack {
+  height: 7px;
+  background: #F4F1EA;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.categoryBarFill {
+  height: 100%;
+  background: #18181B;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.topSellersList {
+  display: flex;
+  flex-direction: column;
+}
+
+.topSellerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #F4F1EA;
+
+  &:first-child {
+    padding-top: 2px;
+  }
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+}
+
+.topSellerIdentity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.sellerRank {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: #FAF8F5;
+  border: 1px solid #E7E3DC;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #57534E;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.topSellerInfo {
+  min-width: 0;
+}
+
+.topSellerName {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #18181B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topSellerMeta {
+  font-size: 11.5px;
+  color: #71717A;
+  margin-top: 2px;
+}
+
+.topSellerRevenue {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #18181B;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
 }

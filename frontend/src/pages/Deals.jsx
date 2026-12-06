@@ -69,7 +69,7 @@ export default function Deals({ onAddToCart }) {
               </span>
             </div>
             <p className={styles.subtitle}>
-              Architectural craftsmanship and acoustic precision tools—featured with limited studio discounts.
+              Limited-time savings on curated essentials.
             </p>
           </div>
         </div>

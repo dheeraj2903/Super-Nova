@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Package, ArrowRight, ArrowLeft, AlertCircle, ShoppingBag } from 'lucide-react';
-import { navigate } from '../utils/navigation';
+import { navigate, goBack } from '../utils/navigation';
 import orderApi from '../api/orderApi';
 import ConfirmModal from '../components/ConfirmModal/ConfirmModal';
 import styles from './OrdersPage.module.scss';
@@ -288,6 +288,26 @@ export default function OrdersPage() {
 
   return (
     <div className={styles.ordersContainer}>
+      <button
+        type="button"
+        onClick={() => goBack('/')}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          background: 'none',
+          border: 'none',
+          color: '#57534E',
+          fontSize: 13,
+          fontWeight: 600,
+          cursor: 'pointer',
+          padding: 0,
+          marginBottom: 14,
+        }}
+      >
+        <ArrowLeft size={15} /> Back
+      </button>
+
       {/* ── Editorial Header ── */}
       <div className={styles.headerArea}>
         <div className={styles.headingRow}>

@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const orderApi = axios.create({
-  baseURL: 'http://localhost:3003/api/orders',
+  baseURL: import.meta.env.VITE_ORDER_API_URL || 'http://localhost:3003/api/orders',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',

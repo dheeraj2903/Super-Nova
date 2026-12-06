@@ -1,9 +1,9 @@
 @use '../styles/variables' as *;
 
 .detailContainer {
-  max-width: 1080px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 40px 24px 80px;
+  padding: 24px 16px 56px;
   min-height: 80vh;
   box-sizing: border-box;
 }
@@ -33,13 +33,13 @@
 .orderHeaderCard {
   background: #FFFFFF;
   border: 1px solid #E7E3DC;
-  border-radius: 20px;
-  padding: 28px 32px;
-  margin-bottom: 28px;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
   box-shadow: 0 2px 8px rgba(24, 24, 27, 0.03);
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 20px;
 }
 
 .headerTopRow {

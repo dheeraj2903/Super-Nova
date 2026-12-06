@@ -2,7 +2,39 @@ import { useState } from 'react';
 import { ArrowRight, Sparkles, Package, Truck } from 'lucide-react';
 import { navigate } from '../utils/navigation';
 import BrandLogo from '../components/BrandLogo';
+import InfoModal from '../components/InfoModal/InfoModal';
 import styles from './SellerLanding.module.scss';
+
+const SELLER_INFO_CONTENT = {
+  'Merchant Policies': {
+    subtitle: 'Supernova Marketplace Standards',
+    sections: [
+      { heading: 'Product Authenticity', body: 'All listed items must be original, accurately photographed, and backed by verifiable inventory.' },
+      { heading: 'Fulfillment SLA', body: 'Orders should be packed and marked ready for dispatch within 48 business hours.' },
+    ],
+  },
+  'Commission Rates': {
+    subtitle: 'Transparent Merchant Pricing',
+    sections: [
+      { heading: 'Standard Category Fee', body: 'Zero monthly listing fees. A flat 8%–12% commission applies only on completed, delivered orders.' },
+      { heading: 'Payout Cycle', body: 'Automated bank settlements are processed every Tuesday and Friday.' },
+    ],
+  },
+  'Seller Support': {
+    subtitle: 'Dedicated Merchant Desk',
+    sections: [
+      { heading: 'Priority Assistance', body: 'Reach our merchant operations team at merchants@supernova.design, Mon–Sat 9 AM – 8 PM IST.' },
+      { heading: 'Catalog Onboarding', body: 'Need help with bulk uploads or studio photography guidelines? Our team responds within 4 hours.' },
+    ],
+  },
+  'API Documentation': {
+    subtitle: 'REST Microservice Endpoints',
+    sections: [
+      { heading: 'Product & Inventory API', body: 'Use /api/products for catalog CRUD, media uploads, and real-time stock updates.' },
+      { heading: 'Order Fulfillment API', body: 'Fetch incoming orders via GET /api/orders and update dispatch milestones via PATCH /api/orders/:id/status.' },
+    ],
+  },
+};
 
 // Curated Sets of Compressed Photos for the 60fps Diagonal Moving Collage
 const COLUMN_1 = [
@@ -101,15 +133,16 @@ const COLUMN_5 = [
 ];
 
 export default function SellerLanding() {
-  const [quickEmail, setQuickEmail] = useState('');
+  const [storeName, setStoreName] = useState('');
+  const [activeInfoKey, setActiveInfoKey] = useState(null);
 
-  const handleEmailSubmit = (e) => {
+  const handleStoreSubmit = (e) => {
     e.preventDefault();
-    const trimmed = quickEmail.trim();
+    const trimmed = storeName.trim();
     if (trimmed) {
-      navigate(`/signup?role=seller&email=${encodeURIComponent(trimmed)}`);
+      navigate(`/signup?tab=seller&store=${encodeURIComponent(trimmed)}`);
     } else {
-      navigate('/signup?role=seller');
+      navigate('/signup?tab=seller');
     }
   };
 
@@ -233,15 +266,15 @@ export default function SellerLanding() {
               Claim your seller handle and start listing products in minutes.
             </p>
 
-            {/* Email Quick-Start Dark-Glass Pill Bar */}
-            <form className={styles.heroPillBar} onSubmit={handleEmailSubmit}>
+            {/* Store Name Quick-Start Dark-Glass Pill Bar */}
+            <form className={styles.heroPillBar} onSubmit={handleStoreSubmit}>
               <input
-                type="email"
+                type="text"
                 className={styles.heroEmailInput}
-                placeholder="Enter your business email..."
-                value={quickEmail}
-                onChange={(e) => setQuickEmail(e.target.value)}
-                autoComplete="email"
+                placeholder="Enter your store or brand name (e.g. Urban Craft)..."
+                value={storeName}
+                onChange={(e) => setStoreName(e.target.value)}
+                autoComplete="organization"
               />
               <button
                 type="submit"
@@ -386,13 +419,29 @@ export default function SellerLanding() {
             <span className={styles.footerCopy}>© 2026 SUPERNOVA Inc. Merchant Platform. All rights reserved.</span>
           </div>
           <div className={styles.footerLinks}>
-            <a href="#" onClick={(e) => e.preventDefault()}>Merchant Policies</a>
-            <a href="#" onClick={(e) => e.preventDefault()}>Commission Rates</a>
-            <a href="#" onClick={(e) => e.preventDefault()}>Seller Support</a>
-            <a href="#" onClick={(e) => e.preventDefault()}>API Documentation</a>
+            {Object.keys(SELLER_INFO_CONTENT).map((label) => (
+              <a
+                key={label}
+                href={`#${label.toLowerCase().replace(/\s+/g, '-')}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActiveInfoKey(label);
+                }}
+              >
+                {label}
+              </a>
+            ))}
           </div>
         </div>
       </footer>
+
+      <InfoModal
+        isOpen={Boolean(activeInfoKey)}
+        title={activeInfoKey || ''}
+        subtitle={activeInfoKey ? SELLER_INFO_CONTENT[activeInfoKey]?.subtitle : ''}
+        sections={activeInfoKey ? SELLER_INFO_CONTENT[activeInfoKey]?.sections : []}
+        onClose={() => setActiveInfoKey(null)}
+      />
     </div>
   );
 }

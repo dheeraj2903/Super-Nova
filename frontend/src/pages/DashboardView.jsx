@@ -1,12 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import {
   ArrowLeft,
-  LayoutDashboard,
-  Package,
-  ShoppingCart,
-  Store,
-  ShieldCheck,
-  CheckCircle2,
   MapPin,
   Heart,
   Plus,
@@ -14,7 +8,6 @@ import {
   Check,
   ShoppingBag,
   AlertCircle,
-  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -22,10 +15,10 @@ import { useWishlist } from '../hooks/useStorefront';
 import { mockProducts } from '../data/mockProducts';
 import Toast from '../components/Toast/Toast';
 import ConfirmModal from '../components/ConfirmModal/ConfirmModal';
-import { navigate } from '../utils/navigation';
+import { navigate, goBack } from '../utils/navigation';
 
-export default function DashboardView({ type = 'seller' }) {
-  const { user, logout, updateUserAddresses } = useAuth();
+export default function DashboardView({ type = 'addresses' }) {
+  const { user, updateUserAddresses } = useAuth();
   const { addToCart, setCartOpen } = useCart();
   const { wishlist, toggle } = useWishlist();
 
@@ -36,43 +29,7 @@ export default function DashboardView({ type = 'seller' }) {
     setTimeout(() => setToast(''), 2400);
   };
 
-  const isSeller = type === 'seller';
-  const isAdmin = type === 'admin';
-  const isOrders = type === 'orders';
   const isAddresses = type === 'addresses';
-  const isWishlist = type === 'wishlist';
-
-  const isSuccess =
-    typeof window !== 'undefined' &&
-    new URLSearchParams(window.location.search).get('success') === 'true';
-  const orderIdParam =
-    typeof window !== 'undefined'
-      ? new URLSearchParams(window.location.search).get('orderId') ||
-        (window.location.pathname.split('/orders/')[1] || '').split('?')[0] ||
-        'SN-98421A'
-      : 'SN-98421A';
-
-  const title = isSeller
-    ? 'Seller Atelier Studio'
-    : isAdmin
-    ? 'Platform Administration'
-    : isOrders
-    ? isSuccess
-      ? 'Acquisition Confirmed'
-      : 'My Orders & Deliveries'
-    : isAddresses
-    ? 'Saved Delivery Addresses'
-    : 'Curated Wishlist';
-
-  const subtitle = isSeller
-    ? 'Active vendor session • Manage artisan inventory, review orders, and monitor catalog status.'
-    : isAdmin
-    ? 'Master administrative cockpit • Supervise merchants, system audits, and global listings.'
-    : isOrders
-    ? 'Track ongoing deliveries and review purchase histories.'
-    : isAddresses
-    ? 'Manage verified primary and secondary shipping locations for rapid checkout.'
-    : 'Your preserved archive of exceptional objects, apparel, and studio equipment.';
 
   /* ─────────────────────────────────────────────────────────────
      ADDRESSES STATE & HANDLERS (persisted + auth state synced)
@@ -230,19 +187,19 @@ export default function DashboardView({ type = 'seller' }) {
   return (
     <div
       style={{
-        maxWidth: 1280,
+        maxWidth: 1200,
         margin: '0 auto',
-        padding: '48px 32px 80px',
+        padding: '24px 16px 56px',
         minHeight: '70vh',
         boxSizing: 'border-box',
       }}
     >
       <button
-        onClick={() => navigate('/')}
+        onClick={() => goBack('/')}
         style={{
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 8,
+          gap: 6,
           background: 'none',
           border: 'none',
           color: '#57534E',
@@ -250,177 +207,11 @@ export default function DashboardView({ type = 'seller' }) {
           fontWeight: 600,
           cursor: 'pointer',
           padding: 0,
-          marginBottom: 24,
+          marginBottom: 16,
         }}
       >
-        <ArrowLeft size={16} /> Back to Storefront
+        <ArrowLeft size={15} /> Back
       </button>
-
-      {/* Header Banner - Only for Seller/Admin dashboard views */}
-      {!isAddresses && !isWishlist && (
-        <div
-          style={{
-            background: '#FFFFFF',
-            border: '1px solid #E6E1D6',
-            borderRadius: 20,
-            padding: '36px 40px',
-            boxShadow: '0 4px 20px -4px rgba(24, 24, 27, 0.05)',
-            marginBottom: 32,
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              flexWrap: 'wrap',
-              gap: 20,
-            }}
-          >
-            <div>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '4px 12px',
-                  borderRadius: 9999,
-                  background: isSeller
-                    ? '#18181B'
-                    : isAdmin
-                    ? 'rgba(16, 185, 129, 0.12)'
-                    : 'rgba(196, 98, 16, 0.1)',
-                  color: isSeller ? '#FFFFFF' : isAdmin ? '#059669' : '#C46210',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  letterSpacing: '0.05em',
-                  textTransform: 'uppercase',
-                  marginBottom: 12,
-                }}
-              >
-                {isSeller
-                  ? '● SELLER ATELIER'
-                  : isAdmin
-                  ? '● ADMIN CONSOLE'
-                  : '● CUSTOMER PORTAL'}
-              </div>
-              <h1
-                style={{
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
-                  fontSize: 28,
-                  fontWeight: 700,
-                  color: '#18181B',
-                  margin: '0 0 8px',
-                }}
-              >
-                {title}
-              </h1>
-              <p style={{ color: '#57534E', fontSize: 14, margin: 0, maxWidth: 620 }}>
-                {subtitle}
-              </p>
-            </div>
-
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-              <div
-                style={{
-                  textAlign: 'right',
-                  padding: '8px 16px',
-                  background: '#FAF8F5',
-                  border: '1px solid #E6E1D6',
-                  borderRadius: 12,
-                }}
-              >
-                <div style={{ fontSize: 12, color: '#71717A' }}>Active Operator</div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#18181B' }}>
-                  {user?.fullName
-                    ? `${user.fullName.firstName} ${user.fullName.lastName}`
-                    : user?.username || 'Guest'}
-                </div>
-              </div>
-
-              <button
-                onClick={logout}
-                style={{
-                  padding: '10px 18px',
-                  background: '#18181B',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  borderRadius: 9999,
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'opacity 0.2s ease',
-                }}
-              >
-                Sign Out
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Order Success Celebration Card */}
-      {isOrders && isSuccess && (
-        <div
-          style={{
-            background: '#F0FDF4',
-            border: '1.5px solid #86EFAC',
-            borderRadius: 16,
-            padding: '24px 28px',
-            marginBottom: 28,
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: 18,
-            boxShadow: '0 4px 14px rgba(5, 150, 105, 0.08)',
-          }}
-        >
-          <CheckCircle2 size={28} color="#059669" style={{ marginTop: 2, flexShrink: 0 }} />
-          <div style={{ flex: 1 }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                flexWrap: 'wrap',
-                marginBottom: 4,
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
-                  fontSize: 17,
-                  fontWeight: 700,
-                  color: '#065F46',
-                }}
-              >
-                Payment Successfully Verified &bull; Order Initiated
-              </span>
-              <span
-                style={{
-                  background: '#059669',
-                  color: '#FFFFFF',
-                  padding: '2px 8px',
-                  borderRadius: 9999,
-                  fontSize: 11,
-                  fontWeight: 700,
-                  letterSpacing: '0.04em',
-                }}
-              >
-                #{orderIdParam}
-              </span>
-            </div>
-            <p style={{ color: '#047857', fontSize: 13.5, margin: '0 0 10px', lineHeight: 1.5 }}>
-              Your acquisition has been confirmed with 256-bit cryptographic verification. Our
-              curatorial logistics team is preparing your package for carbon-neutral express transit.
-            </p>
-            <div style={{ display: 'flex', gap: 16, fontSize: 12.5, color: '#065F46', fontWeight: 600 }}>
-              <span>Courier: Supernova Secured Priority</span>
-              <span>&bull;</span>
-              <span>Estimated Delivery: 2-3 Business Days</span>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* ─────────────────────────────────────────────────────────────
           1. SAVED ADDRESSES SECTION
@@ -433,7 +224,7 @@ export default function DashboardView({ type = 'seller' }) {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'flex-start',
-              marginBottom: 32,
+              marginBottom: 24,
               flexWrap: 'wrap',
               gap: 16,
             }}
@@ -442,15 +233,15 @@ export default function DashboardView({ type = 'seller' }) {
               <h1
                 style={{
                   fontFamily: "'Plus Jakarta Sans', sans-serif",
-                  fontSize: 28,
+                  fontSize: 24,
                   fontWeight: 700,
                   color: '#18181B',
-                  margin: '0 0 6px',
+                  margin: '0 0 4px',
                 }}
               >
                 Saved Addresses
               </h1>
-              <p style={{ fontSize: 14, color: '#57534E', margin: 0 }}>
+              <p style={{ fontSize: 13.5, color: '#57534E', margin: 0 }}>
                 Manage your shipping addresses for faster checkout.
               </p>
             </div>
@@ -477,7 +268,7 @@ export default function DashboardView({ type = 'seller' }) {
               onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.9')}
               onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
             >
-              {isAddingAddr ? 'Cancel' : <><Plus size={15} /> + Add New Address</>}
+              {isAddingAddr ? 'Cancel' : <><Plus size={15} /> Add New Address</>}
             </button>
           </div>
 
@@ -958,7 +749,7 @@ export default function DashboardView({ type = 'seller' }) {
             </div>
           )}
         </div>
-      ) : isWishlist ? (
+      ) : (
         /* ─────────────────────────────────────────────────────────────
            2. WISHLIST SECTION
         ───────────────────────────────────────────────────────────── */
@@ -1204,116 +995,6 @@ export default function DashboardView({ type = 'seller' }) {
               ))}
             </div>
           )}
-        </div>
-      ) : (
-        /* ─────────────────────────────────────────────────────────────
-           3. DEFAULT METRICS ROW (Retained for Seller Atelier & Admin)
-        ───────────────────────────────────────────────────────────── */
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-            gap: 20,
-            marginBottom: 32,
-          }}
-        >
-          <div
-            style={{
-              background: '#FFFFFF',
-              border: '1px solid #E6E1D6',
-              borderRadius: 16,
-              padding: 24,
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                color: '#71717A',
-                marginBottom: 12,
-              }}
-            >
-              <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase' }}>
-                {isSeller ? 'Live Products' : isAdmin ? 'Total Merchants' : 'Active Orders'}
-              </span>
-              <Package size={18} color="#C46210" />
-            </div>
-            <div style={{ fontSize: 26, fontWeight: 700, color: '#18181B' }}>
-              {isSeller ? '14 Items' : isAdmin ? '48 Ateliers' : '2 Pending'}
-            </div>
-            <div
-              style={{
-                fontSize: 12,
-                color: '#059669',
-                marginTop: 6,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 4,
-              }}
-            >
-              <CheckCircle2 size={13} /> Active &amp; Synced
-            </div>
-          </div>
-
-          <div
-            style={{
-              background: '#FFFFFF',
-              border: '1px solid #E6E1D6',
-              borderRadius: 16,
-              padding: 24,
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                color: '#71717A',
-                marginBottom: 12,
-              }}
-            >
-              <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase' }}>
-                {isSeller ? '30-Day Revenue' : isAdmin ? 'Monthly Volume' : 'Saved Addresses'}
-              </span>
-              <ShoppingCart size={18} color="#C46210" />
-            </div>
-            <div style={{ fontSize: 26, fontWeight: 700, color: '#18181B' }}>
-              {isSeller ? '₹1,84,500' : isAdmin ? '₹42,80,000' : user?.addresses?.length || '1 Saved'}
-            </div>
-            <div style={{ fontSize: 12, color: '#71717A', marginTop: 6 }}>
-              {isSeller
-                ? '+18.4% vs last cycle'
-                : isAdmin
-                ? '99.98% uptime'
-                : 'Paris, France (Default)'}
-            </div>
-          </div>
-
-          <div
-            style={{
-              background: '#FFFFFF',
-              border: '1px solid #E6E1D6',
-              borderRadius: 16,
-              padding: 24,
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                color: '#71717A',
-                marginBottom: 12,
-              }}
-            >
-              <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase' }}>
-                Session Security
-              </span>
-              <ShieldCheck size={18} color="#059669" />
-            </div>
-            <div style={{ fontSize: 26, fontWeight: 700, color: '#18181B' }}>Verified</div>
-            <div style={{ fontSize: 12, color: '#71717A', marginTop: 6 }}>
-              256-Bit Encrypted &bull; Role Verified
-            </div>
-          </div>
         </div>
       )}
 

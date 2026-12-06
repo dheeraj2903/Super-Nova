@@ -4,8 +4,6 @@ import {
   Package,
   ShoppingCart,
   Settings,
-  ArrowLeft,
-  ArrowUpRight,
   Plus,
   Search,
   Pencil,
@@ -17,6 +15,10 @@ import {
   Truck,
   ShieldCheck,
   Sparkles,
+  ChevronDown,
+  Menu,
+  LogOut,
+  ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { navigate } from '../utils/navigation';
@@ -25,6 +27,7 @@ import orderApi from '../api/orderApi';
 import { mockProducts } from '../data/mockProducts';
 import BrandLogo from '../components/BrandLogo';
 import ConfirmModal from '../components/ConfirmModal/ConfirmModal';
+import Toast from '../components/Toast/Toast';
 import styles from './SellerDashboard.module.scss';
 
 // Fallback demo orders for testing and zero-break guarantee
@@ -134,12 +137,81 @@ const INITIAL_DEMO_ORDERS = [
 const CATEGORIES = ['All', 'Audio', 'Electronics', 'Lighting', 'Accessories', 'Home Decor', 'Apparel'];
 const MODAL_CATEGORIES = ['Audio', 'Electronics', 'Lighting', 'Accessories', 'Home Decor', 'Apparel'];
 const ORDER_STATUSES = ['All', 'PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
+const STATUS_OPTIONS = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
+
+function getStoreInitials(name) {
+  const words = String(name || 'Supernova Atelier')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length >= 2) {
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+  return (words[0] || 'SN').slice(0, 2).toUpperCase();
+}
+
+function OrderStatusDropdown({ status, onChange, openUpward = false }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [open]);
+
+  const toneClass =
+    status === 'DELIVERED'
+      ? styles.statusDelivered
+      : status === 'SHIPPED'
+      ? styles.statusShipped
+      : status === 'CONFIRMED'
+      ? styles.statusConfirmed
+      : status === 'CANCELLED'
+      ? styles.statusCancelled
+      : styles.statusPending;
+
+  return (
+    <div className={styles.statusDropdownWrap} ref={wrapRef}>
+      <button
+        type="button"
+        className={`${styles.statusPillTrigger} ${toneClass}`}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        <span className={styles.statusDot} />
+        <span>{status}</span>
+        <ChevronDown size={12} strokeWidth={2.2} />
+      </button>
+      {open && (
+        <div className={`${styles.statusMenu} ${openUpward ? styles.statusMenuUp : ''}`}>
+          {STATUS_OPTIONS.map((opt) => (
+            <button
+              key={opt}
+              type="button"
+              className={`${styles.statusMenuItem} ${opt === status ? styles.statusMenuItemActive : ''}`}
+              onClick={() => {
+                onChange(opt);
+                setOpen(false);
+              }}
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function SellerDashboard() {
-  const { user, loginDemo } = useAuth();
+  const { user, loginDemo, logout } = useAuth();
 
   // Navigation tab: 'overview' | 'products' | 'orders' | 'settings'
   const [activeTab, setActiveTab] = useState('overview');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Products state
   const [products, setProducts] = useState([]);
@@ -172,20 +244,83 @@ export default function SellerDashboard() {
 
   // Reusable classy confirm modal state for product deletion
   const [deleteConfirm, setDeleteConfirm] = useState(null); // { id, title } | null
+  const [toastMsg, setToastMsg] = useState('');
+
+  // Saved vs. Draft Seller Settings state
+  const [savedSettings, setSavedSettings] = useState(() => {
+    let saved = {};
+    try {
+      saved = JSON.parse(localStorage.getItem('supernova_seller_settings') || '{}');
+    } catch {
+      // ignore
+    }
+    return {
+      storeName:
+        saved.storeName ||
+        (user?.fullName?.firstName
+          ? `${user.fullName.firstName} ${user.fullName.lastName || ''}`.trim()
+          : 'Supernova Atelier Studio'),
+      contactEmail: saved.contactEmail || user?.email || 'atelier@supernova.design',
+      dispatchHub: saved.dispatchHub || 'Supernova Logistics Hub, Savile Row & BKC Artisan Depots',
+      isStoreOpen: typeof saved.isStoreOpen === 'boolean' ? saved.isStoreOpen : true,
+    };
+  });
+
+  const [draftSettings, setDraftSettings] = useState(savedSettings);
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(''), 2600);
+  };
+
+  const handleSaveSettings = (e) => {
+    e.preventDefault();
+    const committed = {
+      storeName: draftSettings.storeName.trim() || savedSettings.storeName,
+      contactEmail: draftSettings.contactEmail.trim() || savedSettings.contactEmail,
+      dispatchHub: draftSettings.dispatchHub.trim() || savedSettings.dispatchHub,
+      isStoreOpen: draftSettings.isStoreOpen,
+    };
+    setSavedSettings(committed);
+    setDraftSettings(committed);
+    try {
+      localStorage.setItem('supernova_seller_settings', JSON.stringify(committed));
+    } catch {
+      // ignore
+    }
+    showToast('Storefront settings saved');
+  };
 
   // Check seller role protection
   const isSeller = user && (user.role === 'seller' || user.role === 'admin');
 
+  const getMockSellerProducts = () =>
+    mockProducts.map((p, idx) => ({
+      _id: p._id,
+      title: p.title,
+      price: p.price,
+      category: p.category === 'Footwear' ? 'Apparel' : p.category === 'Bags' ? 'Accessories' : p.category,
+      description: p.description,
+      stock: idx % 4 === 1 ? 2 : 28,
+      image: p.image,
+      status: 'ACTIVE',
+    }));
+
   // ── Fetch Seller Products ──
   const fetchProducts = async () => {
+    if (user?.id?.startsWith('demo-')) {
+      setProducts(getMockSellerProducts());
+      setProductsLoading(false);
+      return;
+    }
+
     try {
       setProductsLoading(true);
-      // Try seller-specific endpoint or general products endpoint
       let res;
       try {
-        res = await productApi.get('/seller');
+        res = await productApi.get('/seller', { timeout: 1800 });
       } catch {
-        res = await productApi.get('/');
+        res = await productApi.get('/', { timeout: 1800 });
       }
 
       const list = res.data?.products || (Array.isArray(res.data) ? res.data : null);
@@ -201,30 +336,10 @@ export default function SellerDashboard() {
           status: 'ACTIVE',
         })));
       } else {
-        // Fallback to rich mock catalog
-        setProducts(mockProducts.map((p, idx) => ({
-          _id: p._id,
-          title: p.title,
-          price: p.price,
-          category: p.category === 'Footwear' ? 'Apparel' : p.category === 'Bags' ? 'Accessories' : p.category,
-          description: p.description,
-          stock: idx % 4 === 1 ? 2 : 28,
-          image: p.image,
-          status: 'ACTIVE',
-        })));
+        setProducts(getMockSellerProducts());
       }
     } catch {
-      // Fallback on error
-      setProducts(mockProducts.map((p, idx) => ({
-        _id: p._id,
-        title: p.title,
-        price: p.price,
-        category: p.category === 'Footwear' ? 'Apparel' : p.category === 'Bags' ? 'Accessories' : p.category,
-        description: p.description,
-        stock: idx % 4 === 1 ? 2 : 28,
-        image: p.image,
-        status: 'ACTIVE',
-      })));
+      setProducts(getMockSellerProducts());
     } finally {
       setProductsLoading(false);
     }
@@ -232,9 +347,15 @@ export default function SellerDashboard() {
 
   // ── Fetch Seller Orders ──
   const fetchOrders = async () => {
+    if (user?.id?.startsWith('demo-')) {
+      setOrders(INITIAL_DEMO_ORDERS);
+      setOrdersLoading(false);
+      return;
+    }
+
     try {
       setOrdersLoading(true);
-      const res = await orderApi.get('/');
+      const res = await orderApi.get('/', { timeout: 1800 });
       const list = res.data?.orders || (Array.isArray(res.data) ? res.data : null);
       if (list && list.length > 0) {
         setOrders(list.map((ord, idx) => ({
@@ -501,13 +622,19 @@ export default function SellerDashboard() {
     return orders.filter(o => o.status === orderFilter);
   }, [orders, orderFilter]);
 
-  // ── Filtered Incoming Orders for Overview Right Feed ──
+  // ── Filtered Incoming Orders for Overview Right Feed (active/unfulfilled only) ──
+  const activeOrdersList = useMemo(() => {
+    return orders.filter(
+      o => o.status === 'PENDING' || o.status === 'CONFIRMED' || o.status === 'SHIPPED'
+    );
+  }, [orders]);
+
   const incomingFeedOrders = useMemo(() => {
     if (incomingStatusFilter === 'Pending') {
-      return orders.filter(o => o.status === 'PENDING' || o.status === 'CONFIRMED');
+      return activeOrdersList.filter(o => o.status === 'PENDING' || o.status === 'CONFIRMED');
     }
-    return orders.slice(0, 4);
-  }, [orders, incomingStatusFilter]);
+    return activeOrdersList.slice(0, 4);
+  }, [activeOrdersList, incomingStatusFilter]);
 
   // ── Seller Role Gate Screen ──
   if (!isSeller) {
@@ -552,13 +679,31 @@ export default function SellerDashboard() {
 
   return (
     <div className={styles.dashboardLayout}>
+      {mobileNavOpen && (
+        <div
+          className={styles.mobileDrawerBackdrop}
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* ── 1. Persistent Left Sidebar (240px wide) ── */}
-      <aside className={styles.sidebar}>
+      <aside className={`${styles.sidebar} ${mobileNavOpen ? styles.sidebarOpen : ''}`}>
         <div className={styles.sidebarTop}>
           {/* Brand Logo with signature planet-ring icon + subtle SELLER badge */}
-          <div className={styles.brandLink}>
-            <BrandLogo href="/" />
-            <span className={styles.sellerBadgePill}>SELLER</span>
+          <div className={styles.brandHeaderRow}>
+            <div className={styles.brandLink}>
+              <BrandLogo href="/" />
+              <span className={styles.sellerBadgePill}>SELLER</span>
+            </div>
+            <button
+              type="button"
+              className={styles.mobileCloseBtn}
+              onClick={() => setMobileNavOpen(false)}
+              aria-label="Close navigation"
+            >
+              <X size={18} />
+            </button>
           </div>
 
           {/* 4 Navigation Tabs */}
@@ -566,7 +711,10 @@ export default function SellerDashboard() {
             <button
               type="button"
               className={`${styles.navTabBtn} ${activeTab === 'overview' ? styles.activeTab : ''}`}
-              onClick={() => setActiveTab('overview')}
+              onClick={() => {
+                setActiveTab('overview');
+                setMobileNavOpen(false);
+              }}
             >
               <span className={styles.tabIconWrap}>
                 <LayoutDashboard size={17} />
@@ -577,7 +725,10 @@ export default function SellerDashboard() {
             <button
               type="button"
               className={`${styles.navTabBtn} ${activeTab === 'products' ? styles.activeTab : ''}`}
-              onClick={() => setActiveTab('products')}
+              onClick={() => {
+                setActiveTab('products');
+                setMobileNavOpen(false);
+              }}
             >
               <span className={styles.tabIconWrap}>
                 <Package size={17} />
@@ -588,7 +739,10 @@ export default function SellerDashboard() {
             <button
               type="button"
               className={`${styles.navTabBtn} ${activeTab === 'orders' ? styles.activeTab : ''}`}
-              onClick={() => setActiveTab('orders')}
+              onClick={() => {
+                setActiveTab('orders');
+                setMobileNavOpen(false);
+              }}
             >
               <span className={styles.tabIconWrap}>
                 <ShoppingCart size={17} />
@@ -599,7 +753,10 @@ export default function SellerDashboard() {
             <button
               type="button"
               className={`${styles.navTabBtn} ${activeTab === 'settings' ? styles.activeTab : ''}`}
-              onClick={() => setActiveTab('settings')}
+              onClick={() => {
+                setActiveTab('settings');
+                setMobileNavOpen(false);
+              }}
             >
               <span className={styles.tabIconWrap}>
                 <Settings size={17} />
@@ -609,35 +766,45 @@ export default function SellerDashboard() {
           </nav>
         </div>
 
-        {/* Sidebar Bottom: Storefront link + Seller profile card */}
+        {/* Sidebar Bottom: Compact Cohesive Store Card */}
         <div className={styles.sidebarBottom}>
-          <a
-            href="/"
-            className={styles.viewStoreLink}
-            onClick={(e) => {
-              e.preventDefault();
-              navigate('/');
-            }}
-          >
-            <ArrowLeft size={14} />
-            <span>View Storefront</span>
-          </a>
-
           <div className={styles.sellerProfileCard}>
-            <div className={styles.profileMeta}>
-              <span className={styles.sellerName}>
-                {user?.fullName?.firstName
-                  ? `${user.fullName.firstName} ${user.fullName.lastName || ''}`
-                  : user?.username || 'Supernova Atelier'}
-              </span>
-              <span className={styles.sellerEmail}>
-                {user?.email || 'atelier@supernova.design'}
+            <div className={styles.sidebarCardTop}>
+              <div className={styles.sidebarMonogram}>
+                {getStoreInitials(savedSettings.storeName)}
+              </div>
+              <div className={styles.profileMeta}>
+                <span className={styles.sellerName}>{savedSettings.storeName}</span>
+                <span className={styles.sellerEmail}>{savedSettings.contactEmail}</span>
+              </div>
+            </div>
+
+            <div className={styles.sidebarStatusRow}>
+              <span className={savedSettings.isStoreOpen ? styles.activeBadge : styles.vacationBadge}>
+                <span className={savedSettings.isStoreOpen ? styles.greenDot : styles.amberDot} />
+                {savedSettings.isStoreOpen ? 'Verified Active' : 'Vacation Mode'}
               </span>
             </div>
-            <span className={styles.activeBadge}>
-              <span className={styles.greenDot} />
-              Verified Active
-            </span>
+
+            <div className={styles.sidebarCardActions}>
+              <button
+                type="button"
+                className={styles.sidebarStoreBtn}
+                onClick={() => navigate('/')}
+              >
+                <span>View Storefront</span>
+                <ExternalLink size={12} />
+              </button>
+              <button
+                type="button"
+                className={styles.sidebarLogoutBtn}
+                onClick={logout}
+                title="Sign out"
+                aria-label="Sign out"
+              >
+                <LogOut size={14} />
+              </button>
+            </div>
           </div>
         </div>
       </aside>
@@ -646,38 +813,28 @@ export default function SellerDashboard() {
       <div className={styles.mainContent}>
         {/* Top Header Bar */}
         <header className={styles.studioHeader}>
-          <div className={styles.breadcrumbWrap}>
-            <span className={styles.breadcrumbRoot}>STUDIO</span>
-            <span className={styles.breadcrumbSep}>/</span>
-            <span className={styles.breadcrumbCurrent}>
-              {activeTab === 'overview'
-                ? 'Overview'
-                : activeTab === 'products'
-                ? 'Product Catalog'
-                : activeTab === 'orders'
-                ? 'Orders & Fulfillment'
-                : 'Storefront Settings'}
-            </span>
-          </div>
-
-          <div className={styles.headerActions}>
+          <div className={styles.headerLeftGroup}>
             <button
               type="button"
-              className={styles.outlineStoreBtn}
-              onClick={() => navigate('/')}
+              className={styles.mobileMenuBtn}
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open menu"
             >
-              <span>View Storefront</span>
-              <ArrowUpRight size={14} />
+              <Menu size={18} />
             </button>
-
-            <button
-              type="button"
-              className={styles.primaryAddBtn}
-              onClick={openCreateModal}
-            >
-              <Plus size={15} />
-              <span>Add Product</span>
-            </button>
+            <div className={styles.breadcrumbWrap}>
+              <span className={styles.breadcrumbRoot}>STUDIO</span>
+              <span className={styles.breadcrumbSep}>/</span>
+              <span className={styles.breadcrumbCurrent}>
+                {activeTab === 'overview'
+                  ? 'Overview'
+                  : activeTab === 'products'
+                  ? 'Product Catalog'
+                  : activeTab === 'orders'
+                  ? 'Orders & Fulfillment'
+                  : 'Storefront Settings'}
+              </span>
+            </div>
           </div>
         </header>
 
@@ -749,7 +906,10 @@ export default function SellerDashboard() {
                   <div className={styles.cardSectionHeader}>
                     <div className={styles.cardSectionTitle}>
                       <span>Product Inventory</span>
-                      <span className={styles.countTag}>{products.length} Items</span>
+                      <span className={styles.inventoryPill}>
+                        <Package size={13} />
+                        <span>{products.length} Items</span>
+                      </span>
                     </div>
                     <button
                       type="button"
@@ -822,7 +982,7 @@ export default function SellerDashboard() {
                   <div className={styles.cardSectionHeader}>
                     <div className={styles.cardSectionTitle}>
                       <span>Incoming Orders</span>
-                      <span className={styles.countTag}>{orders.length} Total</span>
+                      <span className={styles.countTag}>{activeOrdersList.length} Active</span>
                     </div>
 
                     <div className={styles.filterPillsRow} style={{ marginBottom: 0 }}>
@@ -1054,7 +1214,7 @@ export default function SellerDashboard() {
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredOrders.map(ord => (
+                      {filteredOrders.map((ord, idx) => (
                         <tr key={ord._id}>
                           <td>
                             <div style={{ fontWeight: 700, color: '#18181B' }}>{ord.orderNumber}</div>
@@ -1083,17 +1243,11 @@ export default function SellerDashboard() {
                             </span>
                           </td>
                           <td>
-                            <select
-                              className={styles.statusSelect}
-                              value={ord.status}
-                              onChange={(e) => handleUpdateOrderStatus(ord._id, e.target.value)}
-                            >
-                              <option value="PENDING">PENDING</option>
-                              <option value="CONFIRMED">CONFIRMED</option>
-                              <option value="SHIPPED">SHIPPED</option>
-                              <option value="DELIVERED">DELIVERED</option>
-                              <option value="CANCELLED">CANCELLED</option>
-                            </select>
+                            <OrderStatusDropdown
+                              status={ord.status}
+                              openUpward={filteredOrders.length > 2 && idx >= filteredOrders.length - 2}
+                              onChange={(val) => handleUpdateOrderStatus(ord._id, val)}
+                            />
                           </td>
                           <td style={{ textAlign: 'right' }}>
                             <button
@@ -1124,77 +1278,119 @@ export default function SellerDashboard() {
               TAB 4: SETTINGS
           ─────────────────────────────────────────────────────────── */}
           {activeTab === 'settings' && (
-            <div className={styles.settingsContainer}>
-              <div className={styles.profileCardLarge}>
-                <h3 className={styles.settingsSectionTitle}>Storefront Profile</h3>
-                <p className={styles.settingsSectionDesc}>
-                  Your verified merchant identity and fulfillment credentials across the SUPERNOVA network.
-                </p>
-
-                <div className={styles.settingsInfoGrid}>
-                  <div className={styles.infoField}>
-                    <span className={styles.fieldLabel}>SELLER NAME</span>
-                    <span className={styles.fieldVal}>
-                      {user?.fullName?.firstName
-                        ? `${user.fullName.firstName} ${user.fullName.lastName || ''}`
-                        : 'Supernova Atelier Studio'}
-                    </span>
-                  </div>
-
-                  <div className={styles.infoField}>
-                    <span className={styles.fieldLabel}>CONTACT EMAIL</span>
-                    <span className={styles.fieldVal}>{user?.email || 'atelier@supernova.design'}</span>
-                  </div>
-
-                  <div className={styles.infoField}>
-                    <span className={styles.fieldLabel}>STORE HANDLE</span>
-                    <span className={styles.fieldVal} style={{ color: '#C46210' }}>
-                      supernova.store/{user?.username || 'supernova_atelier'}
-                    </span>
-                  </div>
-
-                  <div className={styles.infoField}>
-                    <span className={styles.fieldLabel}>ACCOUNT ROLE</span>
-                    <div className={styles.badgeValRow}>
-                      <span
-                        style={{
-                          fontSize: 11,
-                          fontWeight: 700,
-                          textTransform: 'uppercase',
-                          background: '#18181B',
-                          color: '#FFFFFF',
-                          padding: '3px 8px',
-                          borderRadius: 999,
-                        }}
-                      >
-                        {user?.role || 'seller'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className={styles.infoField}>
-                    <span className={styles.fieldLabel}>VERIFICATION STATUS</span>
-                    <div className={styles.badgeValRow}>
-                      <span className={styles.activeBadge}>
-                        <span className={styles.greenDot} />
-                        Verified Active
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className={styles.infoField}>
-                    <span className={styles.fieldLabel}>COMMISSION TIER</span>
-                    <span className={styles.fieldVal}>0% Platform Listing Fee</span>
-                  </div>
+            <div className={styles.settingsTwoCol}>
+              {/* Left Identity Card (reflects savedSettings) */}
+              <div className={styles.settingsIdentityCard}>
+                <div className={styles.settingsAvatar}>
+                  {getStoreInitials(savedSettings.storeName)}
                 </div>
-
-                <div style={{ borderTop: '1px solid #E7E3DC', paddingTop: 20 }}>
-                  <span className={styles.fieldLabel}>DISPATCH &amp; FULFILLMENT LOCATION</span>
-                  <p style={{ fontSize: 13.5, color: '#57534E', margin: '6px 0 0' }}>
-                    Registered Primary Hub: Supernova Logistics Partner Network, Savile Row &amp; BKC Artisan Depots.
-                  </p>
+                <h3 className={styles.settingsIdentityName}>{savedSettings.storeName}</h3>
+                <p className={styles.settingsIdentityHandle}>
+                  @{user?.username || 'supernova_atelier'}
+                </p>
+                <div className={styles.settingsIdentityBadges}>
+                  <span className={styles.rolePillDark}>{user?.role || 'seller'}</span>
+                  <span className={savedSettings.isStoreOpen ? styles.activeBadge : styles.vacationBadge}>
+                    <span className={savedSettings.isStoreOpen ? styles.greenDot : styles.amberDot} />
+                    {savedSettings.isStoreOpen ? 'Verified Active' : 'Vacation Mode'}
+                  </span>
+                </div>
+                <div className={styles.settingsMetaDivider} />
+                <div className={styles.settingsMetaRow}>
+                  <span className={styles.settingsMetaLabel}>Commission Tier</span>
+                  <strong className={styles.settingsMetaValue}>0% Listing Fee</strong>
+                </div>
+                <div className={styles.settingsMetaRow}>
+                  <span className={styles.settingsMetaLabel}>Store URL</span>
+                  <strong
+                    className={styles.settingsMetaValue}
+                    style={{ color: '#C46210' }}
+                    title={`supernova.store/${user?.username || 'supernova_atelier'}`}
+                  >
+                    supernova.store/{user?.username || 'supernova_atelier'}
+                  </strong>
                 </div>
               </div>
+
+              {/* Right Editable Form (reads/writes draftSettings) */}
+              <form className={styles.profileCardLarge} onSubmit={handleSaveSettings}>
+                <h3 className={styles.settingsSectionTitle}>Storefront Settings</h3>
+                <p className={styles.settingsSectionDesc}>
+                  Update your merchant identity, dispatch hub, and live storefront availability.
+                </p>
+
+                <div className={styles.settingsFormGrid}>
+                  <div className={styles.formGroup}>
+                    <label className={styles.formLabel} htmlFor="sellerStoreName">
+                      STORE NAME
+                    </label>
+                    <input
+                      id="sellerStoreName"
+                      type="text"
+                      className={styles.formInput}
+                      value={draftSettings.storeName}
+                      onChange={(e) => setDraftSettings((prev) => ({ ...prev, storeName: e.target.value }))}
+                      required
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label className={styles.formLabel} htmlFor="sellerContactEmail">
+                      CONTACT EMAIL
+                    </label>
+                    <input
+                      id="sellerContactEmail"
+                      type="email"
+                      className={styles.formInput}
+                      value={draftSettings.contactEmail}
+                      onChange={(e) => setDraftSettings((prev) => ({ ...prev, contactEmail: e.target.value }))}
+                      required
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label className={styles.formLabel} htmlFor="sellerDispatchHub">
+                      DISPATCH HUB / ADDRESS
+                    </label>
+                    <input
+                      id="sellerDispatchHub"
+                      type="text"
+                      className={styles.formInput}
+                      value={draftSettings.dispatchHub}
+                      onChange={(e) => setDraftSettings((prev) => ({ ...prev, dispatchHub: e.target.value }))}
+                      required
+                    />
+                  </div>
+
+                  <div className={styles.toggleRow}>
+                    <div>
+                      <div className={styles.toggleTitle}>Storefront Availability</div>
+                      <div className={styles.toggleSub}>
+                        {draftSettings.isStoreOpen
+                          ? 'Store is open and accepting orders'
+                          : 'Vacation mode: new orders paused'}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={draftSettings.isStoreOpen}
+                      className={`${styles.toggleSwitch} ${draftSettings.isStoreOpen ? styles.toggleOn : ''}`}
+                      onClick={() =>
+                        setDraftSettings((prev) => ({ ...prev, isStoreOpen: !prev.isStoreOpen }))
+                      }
+                    >
+                      <span className={styles.toggleKnob} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className={styles.settingsSaveRow}>
+                  <button type="submit" className={styles.primaryAddBtn}>
+                    Save Settings
+                  </button>
+                </div>
+              </form>
             </div>
           )}
         </main>
@@ -1205,7 +1401,7 @@ export default function SellerDashboard() {
       ─────────────────────────────────────────────────────────── */}
       {modalOpen && (
         <div className={styles.modalOverlay} role="dialog" aria-modal="true">
-          <div className={styles.modalCard}>
+          <form className={styles.modalCard} onSubmit={handleModalSubmit}>
             <div className={styles.modalHeader}>
               <h3 className={styles.modalTitle}>
                 {modalMode === 'create' ? 'Add New Product' : `Edit Product: ${formTitle}`}
@@ -1220,186 +1416,192 @@ export default function SellerDashboard() {
               </button>
             </div>
 
-            {modalError && (
-              <div
-                style={{
-                  background: 'rgba(239, 68, 68, 0.1)',
-                  border: '1px solid rgba(239, 68, 68, 0.25)',
-                  borderRadius: 10,
-                  padding: '10px 14px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontSize: 13,
-                  color: '#DC2626',
-                }}
-              >
-                <AlertCircle size={15} />
-                <span>{modalError}</span>
-              </div>
-            )}
-
-            <form className={styles.formGrid} onSubmit={handleModalSubmit}>
-              <div className={styles.formGroup}>
-                <label className={styles.formLabel} htmlFor="prodTitle">
-                  PRODUCT TITLE *
-                </label>
-                <input
-                  id="prodTitle"
-                  type="text"
-                  className={styles.formInput}
-                  placeholder="e.g. Lumino Architectural Brass Lamp"
-                  value={formTitle}
-                  onChange={(e) => setFormTitle(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className={styles.twoColRow}>
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel} htmlFor="prodPrice">
-                    PRICE (₹) *
-                  </label>
-                  <input
-                    id="prodPrice"
-                    type="number"
-                    min="1"
-                    className={styles.formInput}
-                    placeholder="3499"
-                    value={formPrice}
-                    onChange={(e) => setFormPrice(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className={styles.formGroup}>
-                  <label className={styles.formLabel} htmlFor="prodStock">
-                    STOCK QUANTITY *
-                  </label>
-                  <input
-                    id="prodStock"
-                    type="number"
-                    min="0"
-                    className={styles.formInput}
-                    placeholder="25"
-                    value={formStock}
-                    onChange={(e) => setFormStock(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className={styles.formGroup}>
-                <label className={styles.formLabel} htmlFor="prodCat">
-                  CATEGORY
-                </label>
-                <select
-                  id="prodCat"
-                  className={styles.formSelect}
-                  value={formCategory}
-                  onChange={(e) => setFormCategory(e.target.value)}
-                >
-                  {MODAL_CATEGORIES.map(cat => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className={styles.formGroup}>
-                <label className={styles.formLabel} htmlFor="prodDesc">
-                  DESCRIPTION *
-                </label>
-                <textarea
-                  id="prodDesc"
-                  className={styles.formTextarea}
-                  placeholder="Provide craft specifications, materials, and dimensional information..."
-                  value={formDescription}
-                  onChange={(e) => setFormDescription(e.target.value)}
-                  required
-                />
-              </div>
-
-              {/* Product Images: File upload dropzone */}
-              <div className={styles.formGroup}>
-                <span className={styles.formLabel}>PRODUCT IMAGES (IMAGEKIT / MULTER)</span>
-                <input
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  ref={fileInputRef}
-                  style={{ display: 'none' }}
-                  onChange={handleImageSelect}
-                />
+            <div className={styles.modalBodyScroll}>
+              {modalError && (
                 <div
-                  className={styles.dropzoneBox}
-                  onClick={() => fileInputRef.current?.click()}
+                  style={{
+                    background: 'rgba(239, 68, 68, 0.1)',
+                    border: '1px solid rgba(239, 68, 68, 0.25)',
+                    borderRadius: 10,
+                    padding: '10px 14px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    fontSize: 13,
+                    color: '#DC2626',
+                    marginBottom: 14,
+                  }}
                 >
-                  <UploadCloud size={24} style={{ color: '#71717A', marginBottom: 4 }} />
-                  <div style={{ fontSize: 13, fontWeight: 600, color: '#18181B' }}>
-                    Click to select images or drag and drop
+                  <AlertCircle size={15} />
+                  <span>{modalError}</span>
+                </div>
+              )}
+
+              <div className={styles.modalTwoColGrid}>
+                {/* Left Column (60%): Core Product Fields */}
+                <div className={styles.formGrid}>
+                  <div className={styles.formGroup}>
+                    <label className={styles.formLabel} htmlFor="prodTitle">
+                      PRODUCT TITLE *
+                    </label>
+                    <input
+                      id="prodTitle"
+                      type="text"
+                      className={styles.formInput}
+                      placeholder="e.g. Lumino Architectural Brass Lamp"
+                      value={formTitle}
+                      onChange={(e) => setFormTitle(e.target.value)}
+                      required
+                    />
                   </div>
-                  <div style={{ fontSize: 11, color: '#71717A' }}>
-                    PNG, JPG, WEBP up to 5MB each (field: `images`)
+
+                  <div className={styles.twoColRow}>
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel} htmlFor="prodPrice">
+                        PRICE (₹) *
+                      </label>
+                      <input
+                        id="prodPrice"
+                        type="number"
+                        min="1"
+                        className={styles.formInput}
+                        placeholder="3499"
+                        value={formPrice}
+                        onChange={(e) => setFormPrice(e.target.value)}
+                        required
+                      />
+                    </div>
+
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel} htmlFor="prodStock">
+                        STOCK QUANTITY *
+                      </label>
+                      <input
+                        id="prodStock"
+                        type="number"
+                        min="0"
+                        className={styles.formInput}
+                        placeholder="25"
+                        value={formStock}
+                        onChange={(e) => setFormStock(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label className={styles.formLabel} htmlFor="prodCat">
+                      CATEGORY
+                    </label>
+                    <select
+                      id="prodCat"
+                      className={styles.formSelect}
+                      value={formCategory}
+                      onChange={(e) => setFormCategory(e.target.value)}
+                    >
+                      {MODAL_CATEGORIES.map(cat => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label className={styles.formLabel} htmlFor="prodDesc">
+                      DESCRIPTION *
+                    </label>
+                    <textarea
+                      id="prodDesc"
+                      rows={3}
+                      className={styles.formTextareaCompact}
+                      placeholder="Craft specifications, materials, and dimensions..."
+                      value={formDescription}
+                      onChange={(e) => setFormDescription(e.target.value)}
+                      required
+                    />
                   </div>
                 </div>
 
-                {/* Previews */}
-                {(existingImages.length > 0 || formImagePreviews.length > 0) && (
-                  <div className={styles.previewThumbRow}>
-                    {existingImages.map((src, i) => (
-                      <div key={`ex-${i}`} className={styles.previewThumbWrap}>
-                        <img src={src} alt="Existing" className={styles.previewThumbImg} />
-                        <button
-                          type="button"
-                          className={styles.removeThumbBtn}
-                          onClick={() => removeExistingImage(i)}
-                          title="Remove image"
-                        >
-                          ×
-                        </button>
-                      </div>
-                    ))}
-                    {formImagePreviews.map((src, i) => (
-                      <div key={`new-${i}`} className={styles.previewThumbWrap}>
-                        <img src={src} alt="Upload preview" className={styles.previewThumbImg} />
-                        <button
-                          type="button"
-                          className={styles.removeThumbBtn}
-                          onClick={() => removeSelectedImage(i)}
-                          title="Remove image"
-                        >
-                          ×
-                        </button>
-                      </div>
-                    ))}
+                {/* Right Column (40%): Product Images Upload & Strip */}
+                <div className={styles.formGroup}>
+                  <span className={styles.formLabel}>PRODUCT IMAGES</span>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    ref={fileInputRef}
+                    style={{ display: 'none' }}
+                    onChange={handleImageSelect}
+                  />
+                  <div
+                    className={styles.dropzoneBoxCompact}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <UploadCloud size={22} style={{ color: '#71717A', marginBottom: 4 }} />
+                    <div style={{ fontSize: 12.5, fontWeight: 600, color: '#18181B' }}>
+                      Click to upload images
+                    </div>
+                    <div style={{ fontSize: 11, color: '#71717A' }}>
+                      PNG, JPG, WEBP up to 5MB
+                    </div>
                   </div>
-                )}
-              </div>
 
-              <div className={styles.modalFooter}>
-                <button
-                  type="button"
-                  className={styles.cancelBtn}
-                  onClick={() => setModalOpen(false)}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className={styles.submitBtn}
-                  disabled={modalLoading}
-                >
-                  {modalLoading
-                    ? 'Processing...'
-                    : modalMode === 'create'
-                    ? 'Create Product'
-                    : 'Save Changes'}
-                </button>
+                  {(existingImages.length > 0 || formImagePreviews.length > 0) && (
+                    <div className={styles.previewThumbRow}>
+                      {existingImages.map((src, i) => (
+                        <div key={`ex-${i}`} className={styles.previewThumbWrap}>
+                          <img src={src} alt="Existing" className={styles.previewThumbImg} />
+                          <button
+                            type="button"
+                            className={styles.removeThumbBtn}
+                            onClick={() => removeExistingImage(i)}
+                            title="Remove image"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                      {formImagePreviews.map((src, i) => (
+                        <div key={`new-${i}`} className={styles.previewThumbWrap}>
+                          <img src={src} alt="Upload preview" className={styles.previewThumbImg} />
+                          <button
+                            type="button"
+                            className={styles.removeThumbBtn}
+                            onClick={() => removeSelectedImage(i)}
+                            title="Remove image"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-            </form>
-          </div>
+            </div>
+
+            <div className={styles.modalFooter}>
+              <button
+                type="button"
+                className={styles.cancelBtn}
+                onClick={() => setModalOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className={styles.submitBtn}
+                disabled={modalLoading}
+              >
+                {modalLoading
+                  ? 'Processing...'
+                  : modalMode === 'create'
+                  ? 'Create Product'
+                  : 'Save Changes'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
@@ -1508,6 +1710,8 @@ export default function SellerDashboard() {
         onConfirm={confirmDeleteProduct}
         onCancel={() => setDeleteConfirm(null)}
       />
+
+      {toastMsg && <Toast message={toastMsg} onClose={() => setToastMsg('')} />}
     </div>
   );
 }

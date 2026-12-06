@@ -3,7 +3,35 @@ import { Eye, EyeOff, ArrowLeft, ShieldCheck, Lock, AlertCircle, Check } from 'l
 import { useAuth } from '../context/AuthContext';
 import { navigate } from '../utils/navigation';
 import BrandLogo from '../components/BrandLogo';
+import InfoModal from '../components/InfoModal/InfoModal';
 import styles from './AuthPage.module.scss';
+
+const AUTH_INFO_CONTENT = {
+  terms: {
+    title: 'Terms of Service',
+    subtitle: 'Supernova Platform Agreement',
+    sections: [
+      { heading: 'Account & Usage', body: 'By creating an account, you agree to provide accurate contact details and use the storefront for lawful purchases or authorized merchant listings.' },
+      { heading: 'Orders & Returns', body: 'Eligible items may be returned within 14 days of delivery in original condition.' },
+    ],
+  },
+  privacy: {
+    title: 'Privacy Policy',
+    subtitle: 'How we protect your data',
+    sections: [
+      { heading: 'Data Minimization', body: 'We collect only the profile, shipping, and order details required to fulfill your purchases and secure your account.' },
+      { heading: 'Security', body: 'Authentication uses HTTP-only cookies and encrypted payment processing via Razorpay.' },
+    ],
+  },
+  forgot: {
+    title: 'Reset Your Password',
+    subtitle: 'Account Recovery',
+    sections: [
+      { heading: 'Self-Service Recovery', body: 'Password reset emails are dispatched to your registered address. If you are using a demo session, click one of the instant Demo Account buttons below.' },
+      { heading: 'Need Help?', body: 'Contact support@supernova.design from your registered email for manual verification.' },
+    ],
+  },
+};
 
 const SHOWCASE_SLIDES = [
   {
@@ -40,11 +68,13 @@ export default function AuthPage({ initialMode = 'login' }) {
     return () => clearInterval(timer);
   }, []);
 
-  // Role: defaults to 'user' unless explicitly passed in query string (?role=seller) or path is /sell
+  // Role: defaults to 'user' unless explicitly passed in query string (?role=seller or ?tab=seller) or path is /sell
   const [role, setRole] = useState(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('role') === 'seller' || window.location.pathname === '/sell') return 'seller';
+      if (params.get('role') === 'seller' || params.get('tab') === 'seller' || window.location.pathname === '/sell') {
+        return 'seller';
+      }
     }
     return 'user';
   });
@@ -58,8 +88,13 @@ export default function AuthPage({ initialMode = 'login' }) {
         const isLogin = path === '/login';
         setMode(isLogin ? 'login' : 'signup');
 
-        const isSeller = params.get('role') === 'seller' || path === '/sell';
+        const isSeller = params.get('role') === 'seller' || params.get('tab') === 'seller' || path === '/sell';
         setRole(isSeller ? 'seller' : 'user');
+
+        const initialStore = params.get('store');
+        if (initialStore) {
+          setStoreName(initialStore);
+        }
 
         const initialHandle = params.get('handle') || params.get('username');
         if (initialHandle) {
@@ -78,6 +113,13 @@ export default function AuthPage({ initialMode = 'login' }) {
   // Form Fields
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [storeName, setStoreName] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('store') || '';
+    }
+    return '';
+  });
   const [username, setUsername] = useState(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -101,9 +143,10 @@ export default function AuthPage({ initialMode = 'login' }) {
   // Status & Error
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [infoKey, setInfoKey] = useState(null);
 
   const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
-  const isSellerRole = role === 'seller' || searchParams.get('role') === 'seller';
+  const isSellerRole = role === 'seller' || searchParams.get('role') === 'seller' || searchParams.get('tab') === 'seller';
 
   const handleSwitchMode = (newMode) => {
     setError('');
@@ -328,6 +371,21 @@ export default function AuthPage({ initialMode = 'login' }) {
                     </div>
                   </div>
 
+                  {/* Store Name */}
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.fieldLabel} htmlFor="sellerStoreName">
+                      STORE NAME
+                    </label>
+                    <input
+                      id="sellerStoreName"
+                      type="text"
+                      className={styles.textInput}
+                      placeholder="Urban Craft Studio"
+                      value={storeName}
+                      onChange={(e) => setStoreName(e.target.value)}
+                    />
+                  </div>
+
                   {/* Username */}
                   <div className={styles.fieldGroup}>
                     <label className={styles.fieldLabel} htmlFor="sellerHandle">
@@ -399,11 +457,25 @@ export default function AuthPage({ initialMode = 'login' }) {
                     />
                     <span>
                       I accept the{' '}
-                      <a href="#" className={styles.inlineLink}>
+                      <a
+                        href="#terms"
+                        className={styles.inlineLink}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setInfoKey('terms');
+                        }}
+                      >
                         Terms of Service
                       </a>{' '}
                       and{' '}
-                      <a href="#" className={styles.inlineLink}>
+                      <a
+                        href="#privacy"
+                        className={styles.inlineLink}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setInfoKey('privacy');
+                        }}
+                      >
                         Privacy Policy
                       </a>
                       .
@@ -446,7 +518,15 @@ export default function AuthPage({ initialMode = 'login' }) {
                       <label className={styles.fieldLabel} htmlFor="sellerLoginPassword">
                         PASSWORD
                       </label>
-                      <a href="#" className={styles.inlineLink} style={{ fontSize: '11.5px' }}>
+                      <a
+                        href="#forgot-password"
+                        className={styles.inlineLink}
+                        style={{ fontSize: '11.5px' }}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setInfoKey('forgot');
+                        }}
+                      >
                         Forgot password?
                       </a>
                     </div>
@@ -927,6 +1007,13 @@ export default function AuthPage({ initialMode = 'login' }) {
           </div>
         </div>
       </main>
+      <InfoModal
+        isOpen={Boolean(infoKey)}
+        title={infoKey ? AUTH_INFO_CONTENT[infoKey]?.title : ''}
+        subtitle={infoKey ? AUTH_INFO_CONTENT[infoKey]?.subtitle : ''}
+        sections={infoKey ? AUTH_INFO_CONTENT[infoKey]?.sections : []}
+        onClose={() => setInfoKey(null)}
+      />
     </div>
   );
 }

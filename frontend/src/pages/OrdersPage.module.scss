@@ -1,16 +1,16 @@
 @use '../styles/variables' as *;
 
 .ordersContainer {
-  max-width: 1040px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 40px 24px 80px;
+  padding: 24px 16px 56px;
   min-height: 80vh;
   box-sizing: border-box;
 }
 
 // ── Header & Filter Bar ──────────────────────────────────────────────────────
 .headerArea {
-  margin-bottom: 32px;
+  margin-bottom: 20px;
 }
 
 .headingRow {
@@ -19,22 +19,22 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
 .title {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: #18181B;
   margin: 0;
 }
 
 .subtitle {
-  font-size: 15px;
+  font-size: 13.5px;
   color: #57534E;
-  margin: 0 0 24px;
+  margin: 0 0 16px;
 }
 
 // Filter Tabs

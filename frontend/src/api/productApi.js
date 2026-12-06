@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const productApi = axios.create({
-  baseURL: 'http://localhost:3001/api/products',
+  baseURL: import.meta.env.VITE_PRODUCT_API_URL || 'http://localhost:3001/api/products',
   withCredentials: true,
   timeout: 6000,
 });

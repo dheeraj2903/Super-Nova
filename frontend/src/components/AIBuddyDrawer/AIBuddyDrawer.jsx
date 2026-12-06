@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { X, Send } from 'lucide-react';
 import AiSparkleIcon from '../AiSparkleIcon';
 import { mockProducts } from '../../data/mockProducts';
@@ -13,7 +13,7 @@ const QUICK_CHIPS = [
 
 const INITIAL_MESSAGE = {
   role: 'assistant',
-  text: "Hello! I'm SUPERNOVA AI-Buddy. I can help you find curated deals, compare premium essentials, or check real-time availability. Here are today's featured spotlights:",
+  text: 'Hi! Looking for a specific product or deal today?',
   products: [mockProducts[0], mockProducts[1]],
 };
 
@@ -21,6 +21,13 @@ export default function AIBuddyDrawer({ isOpen, onClose, onAddToCart }) {
   const [input, setInput] = useState('');
   const [addedId, setAddedId] = useState(null);
   const [messages, setMessages] = useState([INITIAL_MESSAGE]);
+  const bodyRef = useRef(null);
+
+  useEffect(() => {
+    if (isOpen && bodyRef.current) {
+      bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
+    }
+  }, [messages, isOpen]);
 
   const handleCartAction = (product) => {
     if (onAddToCart) {
@@ -92,14 +99,17 @@ export default function AIBuddyDrawer({ isOpen, onClose, onAddToCart }) {
         <div className={styles.head}>
           <div className={styles.headLeft}>
             <div className={styles.avatarWrap}>
-              <AiSparkleIcon size={20} fill="#FFFFFF" />
+              <AiSparkleIcon size={19} fill="#FFFFFF" />
             </div>
             <div className={styles.titleWrap}>
               <div className={styles.titleRow}>
                 <h2 className={styles.title}>AI-Buddy</h2>
-                <span className={styles.tagPill}>Curated Shopping AI</span>
+                <span className={styles.onlinePill}>
+                  <span className={styles.onlineDot} />
+                  <span>Online</span>
+                </span>
               </div>
-              <p className={styles.subtitle}>Instant tailored recommendations &amp; support</p>
+              <p className={styles.subtitle}>Curated shopping concierge &amp; instant deals</p>
             </div>
           </div>
           <button className={styles.closeBtn} onClick={onClose} aria-label="Close AI-Buddy">
@@ -108,7 +118,7 @@ export default function AIBuddyDrawer({ isOpen, onClose, onAddToCart }) {
         </div>
 
         {/* Messages Stream */}
-        <div className={styles.body}>
+        <div className={styles.body} ref={bodyRef}>
           {messages.map((msg, i) => (
             <div
               key={i}
