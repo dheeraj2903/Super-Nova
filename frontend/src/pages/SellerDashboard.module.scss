@@ -4,7 +4,7 @@
   display: flex;
   min-height: 100vh;
   background-color: #FAF8F5;
-  color: #18181B;
+  color: #1E2421;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   position: relative;
 }
@@ -108,7 +108,7 @@
   font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: #18181B;
+  color: #1E2421;
 }
 
 .studioBadge,
@@ -150,14 +150,14 @@
 
   &:hover {
     background: #F2EFE9;
-    color: #18181B;
+    color: #1E2421;
   }
 
   &.activeTab {
-    background: #FFFFFF;
-    color: #18181B;
-    border: 1px solid #E7E3DC;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    background: #FDF3EB;
+    color: #C25E24;
+    border: 1px solid #F5DEC9;
+    box-shadow: none;
   }
 }
 
@@ -189,7 +189,7 @@
   transition: color 0.18s ease, transform 0.18s ease;
 
   &:hover {
-    color: #18181B;
+    color: #1E2421;
     transform: translateX(-2px);
   }
 }
@@ -214,7 +214,7 @@
 .sellerName {
   font-size: 13.5px;
   font-weight: 700;
-  color: #18181B;
+  color: #1E2421;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -293,7 +293,7 @@
   border: 1px solid #E7E3DC;
   border-radius: 8px;
   padding: 6px;
-  color: #18181B;
+  color: #1E2421;
   cursor: pointer;
 
   @media (max-width: 767px) {
@@ -323,7 +323,7 @@
 }
 
 .breadcrumbCurrent {
-  color: #18181B;
+  color: #1E2421;
   font-weight: 700;
 }
 
@@ -343,7 +343,7 @@
   padding: 8px 16px;
   font-size: 13px;
   font-weight: 600;
-  color: #18181B;
+  color: #1E2421;
   cursor: pointer;
   transition: all 0.2s ease;
 
@@ -357,8 +357,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #18181B;
-  border: 1px solid #18181B;
+  background: #C25E24;
+  border: 1px solid #C25E24;
   border-radius: 9999px;
   padding: 8px 18px;
   font-size: 13px;
@@ -368,8 +368,9 @@
   transition: all 0.2s ease;
 
   &:hover {
-    background: #27272A;
-    box-shadow: 0 4px 12px rgba(24, 24, 27, 0.15);
+    background: #B45309;
+    border-color: #B45309;
+    box-shadow: 0 4px 12px rgba(194, 94, 36, 0.22);
   }
 }
 
@@ -404,9 +405,9 @@
 
 .kpiCard {
   background: #FFFFFF;
-  border: 1px solid #E7E3DC;
-  border-radius: 12px;
-  padding: 14px 18px;
+  border: 1px solid #EAE3D9;
+  border-radius: 16px;
+  padding: 16px 18px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
   display: flex;
   flex-direction: column;
@@ -418,6 +419,27 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+}
+
+.kpiLabelLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.kpiIconWrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #FDF3EB;
+  border: 1px solid #F5DEC9;
+  color: #C25E24;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .kpiLabel {
@@ -442,7 +464,7 @@
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #18181B;
+  color: #1E2421;
 }
 
 .kpiSubtext {
@@ -464,8 +486,8 @@
 
 .cardSection {
   background: #FFFFFF;
-  border: 1px solid #E7E3DC;
-  border-radius: 14px;
+  border: 1px solid #EAE3D9;
+  border-radius: 16px;
   padding: 18px 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
   display: flex;
@@ -488,7 +510,7 @@
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 17px;
   font-weight: 700;
-  color: #18181B;
+  color: #1E2421;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -565,12 +587,12 @@
 
   &:hover {
     background: #F2EFE9;
-    color: #18181B;
+    color: #1E2421;
   }
 
   &.activePill {
-    background: #18181B;
-    border-color: #18181B;
+    background: #C25E24;
+    border-color: #C25E24;
     color: #FFFFFF;
   }
 }
@@ -605,7 +627,7 @@
   td {
     padding: 10px 14px;
     border-bottom: 1px solid #F2EFE9;
-    color: #18181B;
+    color: #1E2421;
     vertical-align: middle;
   }
 
@@ -636,7 +658,7 @@
 
 .productTitle {
   font-weight: 600;
-  color: #18181B;
+  color: #1E2421;
   max-width: 240px;
   white-space: nowrap;
   overflow: hidden;
@@ -645,7 +667,7 @@
 
 .priceCol {
   font-weight: 700;
-  color: #18181B;
+  color: #1E2421;
 }
 
 // Stock badges
@@ -702,7 +724,7 @@
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 12.5px;
   font-weight: 700;
-  color: #18181B;
+  color: #1E2421;
 }
 
 .customerName {
@@ -726,22 +748,22 @@
 .orderTotalAmount {
   font-size: 13.5px;
   font-weight: 800;
-  color: #18181B;
+  color: #1E2421;
 }
 
 .quickFulfillBtn {
-  background: #18181B;
+  background: #C25E24;
   color: #FFFFFF;
   border: none;
   border-radius: 9999px;
-  padding: 4px 10px;
+  padding: 5px 11px;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease;
 
   &:hover {
-    background: #27272A;
+    background: #B45309;
   }
 }
 
@@ -777,13 +799,13 @@
   border-radius: 9999px;
   padding: 10px 16px 10px 40px;
   font-size: 13.5px;
-  color: #18181B;
+  color: #1E2421;
   box-sizing: border-box;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:focus {
-    border-color: #18181B;
+    border-color: #183628;
     box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.06);
   }
 }
@@ -804,7 +826,7 @@
 
   &:hover {
     background: #FAF8F5;
-    color: #18181B;
+    color: #1E2421;
     border-color: #D4D4D8;
   }
 
@@ -837,12 +859,12 @@
 
   &:hover {
     background: #FAF8F5;
-    color: #18181B;
+    color: #1E2421;
   }
 
   &.activeStatusPill {
-    background: #18181B;
-    border-color: #18181B;
+    background: #C25E24;
+    border-color: #C25E24;
     color: #FFFFFF;
   }
 }
@@ -874,12 +896,12 @@
   border-radius: 8px;
   border: 1px solid #E7E3DC;
   background: #FFFFFF;
-  color: #18181B;
+  color: #1E2421;
   cursor: pointer;
   outline: none;
 
   &:focus {
-    border-color: #18181B;
+    border-color: #183628;
   }
 }
 
@@ -890,7 +912,7 @@
   padding: 6px 12px;
   font-size: 12px;
   font-weight: 600;
-  color: #18181B;
+  color: #1E2421;
   cursor: pointer;
   transition: all 0.15s ease;
 
@@ -920,7 +942,7 @@
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 20px;
   font-weight: 700;
-  color: #18181B;
+  color: #1E2421;
   margin: 0 0 6px;
 }
 
@@ -958,7 +980,7 @@
 .fieldVal {
   font-size: 14px;
   font-weight: 600;
-  color: #18181B;
+  color: #1E2421;
 }
 
 .badgeValRow {
@@ -1031,14 +1053,14 @@
   border-radius: 10px;
   font-family: inherit;
   font-size: 13px;
-  color: #18181B;
+  color: #1E2421;
   background: #FAF8F5;
   resize: vertical;
   box-sizing: border-box;
   outline: none;
 
   &:focus {
-    border-color: #18181B;
+    border-color: #183628;
     background: #FFFFFF;
   }
 }
@@ -1058,7 +1080,7 @@
   transition: border-color 0.15s ease, background 0.15s ease;
 
   &:hover {
-    border-color: #18181B;
+    border-color: #183628;
     background: #F4F1EA;
   }
 }
@@ -1067,7 +1089,7 @@
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 20px;
   font-weight: 700;
-  color: #18181B;
+  color: #1E2421;
   margin: 0;
 }
 
@@ -1080,7 +1102,7 @@
   border-radius: 6px;
 
   &:hover {
-    color: #18181B;
+    color: #1E2421;
     background: #FAF8F5;
   }
 }
@@ -1112,13 +1134,13 @@
   border-radius: 10px;
   padding: 10px 14px;
   font-size: 14px;
-  color: #18181B;
+  color: #1E2421;
   outline: none;
   font-family: inherit;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:focus {
-    border-color: #18181B;
+    border-color: #183628;
     background: #FFFFFF;
     box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.06);
   }
@@ -1150,7 +1172,7 @@
   transition: border-color 0.2s ease, background 0.2s ease;
 
   &:hover {
-    border-color: #18181B;
+    border-color: #183628;
     background: #FFFFFF;
   }
 }
@@ -1214,13 +1236,13 @@
 
   &:hover {
     background: #FAF8F5;
-    color: #18181B;
+    color: #1E2421;
   }
 }
 
 .submitBtn {
-  background: #18181B;
-  border: 1px solid #18181B;
+  background: #C25E24;
+  border: 1px solid #C25E24;
   border-radius: 9999px;
   padding: 9px 24px;
   font-size: 13.5px;
@@ -1230,7 +1252,8 @@
   transition: all 0.2s ease;
 
   &:hover {
-    background: #27272A;
+    background: #B45309;
+    border-color: #B45309;
   }
 
   &:disabled {
@@ -1279,7 +1302,7 @@
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 22px;
   font-weight: 700;
-  color: #18181B;
+  color: #1E2421;
   margin: 0;
 }
 
@@ -1299,7 +1322,7 @@
 }
 
 .demoLoginBtn {
-  background: #18181B;
+  background: #C25E24;
   color: #FFFFFF;
   border: none;
   border-radius: 9999px;
@@ -1310,13 +1333,13 @@
   transition: background 0.18s ease;
 
   &:hover {
-    background: #27272A;
+    background: #B45309;
   }
 }
 
 .secondaryGateBtn {
   background: #FFFFFF;
-  color: #18181B;
+  color: #1E2421;
   border: 1px solid #E7E3DC;
   border-radius: 9999px;
   padding: 11px 20px;
@@ -1416,13 +1439,13 @@
 
   &:hover {
     background: #FAF8F5;
-    color: #18181B;
+    color: #1E2421;
   }
 }
 
 .statusMenuItemActive {
   background: #F4F1EA;
-  color: #18181B;
+  color: #1E2421;
 }
 
 // ── Two-Column Seller Settings ──
@@ -1453,8 +1476,8 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: #18181B;
-  color: #FFFFFF;
+  background: #183628;
+  color: #FAF8F5;
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 18px;
   font-weight: 700;
@@ -1468,7 +1491,7 @@
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 16px;
   font-weight: 700;
-  color: #18181B;
+  color: #1E2421;
   margin: 0 0 2px;
 }
 
@@ -1491,8 +1514,8 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  background: #18181B;
-  color: #FFFFFF;
+  background: #183628;
+  color: #FAF8F5;
   padding: 3px 9px;
   border-radius: 9999px;
 }
@@ -1540,7 +1563,7 @@
 }
 
 .settingsMetaValue {
-  color: #18181B;
+  color: #1E2421;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -1568,7 +1591,7 @@
 .toggleTitle {
   font-size: 13px;
   font-weight: 600;
-  color: #18181B;
+  color: #1E2421;
 }
 
 .toggleSub {
@@ -1643,8 +1666,8 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #18181B;
-  color: #FFFFFF;
+  background: #183628;
+  color: #FAF8F5;
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 12px;
   font-weight: 700;
@@ -1677,7 +1700,7 @@
   border-radius: 8px;
   border: 1px solid #E7E3DC;
   background: #FAF8F5;
-  color: #18181B;
+  color: #1E2421;
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;

@@ -65,7 +65,7 @@
   position: absolute;
   top: 10px;
   left: 10px;
-  background: #C46210;
+  background: #D97706;
   color: #FFFFFF;
   font-family: $font-body;
   font-size: 10px;
@@ -218,47 +218,53 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .cartBtn {
-  height: 28px;
+  height: 30px;
   border: 1px solid #18181B;
   background: transparent;
   color: #18181B;
-  padding: 0 9px;
-  font-size: 11.5px;
+  padding: 0 12px;
+  font-size: 12.5px;
   font-weight: 600;
   border-radius: $radius-pill;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.18s $ease-luxury;
 
   &:hover,
   &.added {
-    background: #FDF8F3;
-    border-color: #C46210;
-    color: #C46210;
+    background: #FFFBEB;
+    border-color: #D97706;
+    color: #D97706;
   }
 }
 
 .quickBuyBtn {
-  height: 28px;
-  width: 28px;
-  background: #C46210;
+  height: 30px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: #D97706;
   color: #FFFFFF;
-  border: none;
-  border-radius: 50%;
+  border: 1px solid #D97706;
+  border-radius: $radius-pill;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.18s ease, transform 0.18s ease;
+  white-space: nowrap;
+  transition: background 0.18s ease, border-color 0.18s ease;
 
   &:hover {
-    background: #A8500A;
-    transform: scale(1.05);
+    background: #B45309;
+    border-color: #B45309;
   }
 }

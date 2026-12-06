@@ -69,8 +69,7 @@ export default function Footer() {
                     {item.modalKey ? (
                       <button
                         type="button"
-                        className={styles.link}
-                        style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}
+                        className={styles.footerLink}
                         onClick={() => setActiveModalKey(item.modalKey)}
                       >
                         {item.label}
@@ -78,7 +77,7 @@ export default function Footer() {
                     ) : (
                       <a
                         href={item.href}
-                        className={`${styles.link} ${item.isHighlighted ? styles.highlightLink : ''}`}
+                        className={`${styles.footerLink} ${item.isHighlighted ? styles.highlightLink : ''}`}
                         onClick={(e) => {
                           if (item.href.startsWith('/')) {
                             e.preventDefault();

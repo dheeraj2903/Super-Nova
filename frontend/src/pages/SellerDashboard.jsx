@@ -19,6 +19,8 @@ import {
   Menu,
   LogOut,
   ExternalLink,
+  IndianRupee,
+  TrendingUp,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { navigate } from '../utils/navigation';
@@ -134,7 +136,6 @@ const INITIAL_DEMO_ORDERS = [
   },
 ];
 
-const CATEGORIES = ['All', 'Audio', 'Electronics', 'Lighting', 'Accessories', 'Home Decor', 'Apparel'];
 const MODAL_CATEGORIES = ['Audio', 'Electronics', 'Lighting', 'Accessories', 'Home Decor', 'Apparel'];
 const ORDER_STATUSES = ['All', 'PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
 const STATUS_OPTIONS = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
@@ -217,13 +218,11 @@ export default function SellerDashboard() {
   const [products, setProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [catalogSearch, setCatalogSearch] = useState('');
-  const [overviewCategory, setOverviewCategory] = useState('All');
 
   // Orders state
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [orderFilter, setOrderFilter] = useState('All');
-  const [incomingStatusFilter, setIncomingStatusFilter] = useState('All'); // 'All' | 'Pending'
   const [selectedOrderDetails, setSelectedOrderDetails] = useState(null);
 
   // Create / Edit Product Modal state
@@ -609,12 +608,10 @@ export default function SellerDashboard() {
     });
   }, [products, catalogSearch]);
 
-  // ── Filtered Products for Overview preview table ──
+  // ── Top 5 Products for Overview preview table ──
   const overviewProducts = useMemo(() => {
-    return products
-      .filter(p => overviewCategory === 'All' || p.category.toLowerCase() === overviewCategory.toLowerCase())
-      .slice(0, 5);
-  }, [products, overviewCategory]);
+    return products.slice(0, 5);
+  }, [products]);
 
   // ── Filtered Orders for Tab 3 ──
   const filteredOrders = useMemo(() => {
@@ -630,11 +627,8 @@ export default function SellerDashboard() {
   }, [orders]);
 
   const incomingFeedOrders = useMemo(() => {
-    if (incomingStatusFilter === 'Pending') {
-      return activeOrdersList.filter(o => o.status === 'PENDING' || o.status === 'CONFIRMED');
-    }
     return activeOrdersList.slice(0, 4);
-  }, [activeOrdersList, incomingStatusFilter]);
+  }, [activeOrdersList]);
 
   // ── Seller Role Gate Screen ──
   if (!isSeller) {
@@ -850,44 +844,61 @@ export default function SellerDashboard() {
                 {/* 1. Total Revenue */}
                 <div className={styles.kpiCard}>
                   <div className={styles.kpiLabelRow}>
-                    <span className={styles.kpiLabel}>TOTAL REVENUE</span>
+                    <div className={styles.kpiLabelLeft}>
+                      <span className={styles.kpiIconWrap}>
+                        <IndianRupee size={16} strokeWidth={2} />
+                      </span>
+                      <span className={styles.kpiLabel}>TOTAL REVENUE</span>
+                    </div>
                     <span className={styles.kpiTrendPill}>+18.4%</span>
                   </div>
                   <div className={styles.kpiValue}>
                     ₹{kpis.revenue.toLocaleString('en-IN')}
                   </div>
-                  <div className={styles.kpiSubtext}>Processed via verified UPI & Cards</div>
+                  <div className={styles.kpiSubtext}>From active store orders</div>
                 </div>
 
                 {/* 2. Total Orders */}
                 <div className={styles.kpiCard}>
                   <div className={styles.kpiLabelRow}>
-                    <span className={styles.kpiLabel}>TOTAL ORDERS</span>
-                    <span className={styles.kpiTrendPill}>+{kpis.totalOrders}</span>
+                    <div className={styles.kpiLabelLeft}>
+                      <span className={styles.kpiIconWrap}>
+                        <ShoppingCart size={16} strokeWidth={2} />
+                      </span>
+                      <span className={styles.kpiLabel}>TOTAL ORDERS</span>
+                    </div>
                   </div>
                   <div className={styles.kpiValue}>{kpis.totalOrders}</div>
                   <div className={styles.kpiSubtext}>
-                    <strong style={{ color: '#C46210' }}>{kpis.awaitingFulfill}</strong> awaiting fulfillment
+                    <strong style={{ color: '#C25E24' }}>{kpis.awaitingFulfill}</strong> awaiting fulfillment
                   </div>
                 </div>
 
                 {/* 3. Average Order Value */}
                 <div className={styles.kpiCard}>
                   <div className={styles.kpiLabelRow}>
-                    <span className={styles.kpiLabel}>AVG ORDER</span>
-                    <span className={styles.kpiTrendPill}>High Value</span>
+                    <div className={styles.kpiLabelLeft}>
+                      <span className={styles.kpiIconWrap}>
+                        <TrendingUp size={16} strokeWidth={2} />
+                      </span>
+                      <span className={styles.kpiLabel}>AVG ORDER</span>
+                    </div>
                   </div>
                   <div className={styles.kpiValue}>
                     ₹{kpis.avgOrder.toLocaleString('en-IN')}
                   </div>
-                  <div className={styles.kpiSubtext}>Average cart acquisition value</div>
+                  <div className={styles.kpiSubtext}>Per completed order</div>
                 </div>
 
                 {/* 4. Live Products */}
                 <div className={styles.kpiCard}>
                   <div className={styles.kpiLabelRow}>
-                    <span className={styles.kpiLabel}>LIVE PRODUCTS</span>
-                    <span className={styles.kpiTrendPill}>Active</span>
+                    <div className={styles.kpiLabelLeft}>
+                      <span className={styles.kpiIconWrap}>
+                        <Package size={16} strokeWidth={2} />
+                      </span>
+                      <span className={styles.kpiLabel}>LIVE PRODUCTS</span>
+                    </div>
                   </div>
                   <div className={styles.kpiValue}>{kpis.liveProducts} SKUs</div>
                   <div className={styles.kpiSubtext}>
@@ -906,10 +917,6 @@ export default function SellerDashboard() {
                   <div className={styles.cardSectionHeader}>
                     <div className={styles.cardSectionTitle}>
                       <span>Product Inventory</span>
-                      <span className={styles.inventoryPill}>
-                        <Package size={13} />
-                        <span>{products.length} Items</span>
-                      </span>
                     </div>
                     <button
                       type="button"
@@ -918,20 +925,6 @@ export default function SellerDashboard() {
                     >
                       View Full Catalog →
                     </button>
-                  </div>
-
-                  {/* Category Filter Pills */}
-                  <div className={styles.filterPillsRow}>
-                    {CATEGORIES.slice(0, 6).map(cat => (
-                      <button
-                        key={cat}
-                        type="button"
-                        className={`${styles.filterPill} ${overviewCategory === cat ? styles.activePill : ''}`}
-                        onClick={() => setOverviewCategory(cat)}
-                      >
-                        {cat}
-                      </button>
-                    ))}
                   </div>
 
                   {/* Compact Table */}
@@ -968,7 +961,7 @@ export default function SellerDashboard() {
                         {overviewProducts.length === 0 && (
                           <tr>
                             <td colSpan={4} style={{ textAlign: 'center', padding: '32px 0', color: '#71717A' }}>
-                              No products found in this category.
+                              No products in catalog.
                             </td>
                           </tr>
                         )}
@@ -985,22 +978,13 @@ export default function SellerDashboard() {
                       <span className={styles.countTag}>{activeOrdersList.length} Active</span>
                     </div>
 
-                    <div className={styles.filterPillsRow} style={{ marginBottom: 0 }}>
-                      <button
-                        type="button"
-                        className={`${styles.filterPill} ${incomingStatusFilter === 'All' ? styles.activePill : ''}`}
-                        onClick={() => setIncomingStatusFilter('All')}
-                      >
-                        All
-                      </button>
-                      <button
-                        type="button"
-                        className={`${styles.filterPill} ${incomingStatusFilter === 'Pending' ? styles.activePill : ''}`}
-                        onClick={() => setIncomingStatusFilter('Pending')}
-                      >
-                        Pending
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      className={styles.viewAllBtn}
+                      onClick={() => setActiveTab('orders')}
+                    >
+                      View All Orders →
+                    </button>
                   </div>
 
                   <div className={styles.ordersFeedList}>

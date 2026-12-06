@@ -1,26 +1,19 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, Send } from 'lucide-react';
-import AiSparkleIcon from '../AiSparkleIcon';
+import { RobotHeadIcon } from '../AIFloatingTrigger/AIFloatingTrigger';
 import { mockProducts } from '../../data/mockProducts';
 import styles from './AIBuddyDrawer.module.scss';
 
 const QUICK_CHIPS = [
-  'Best deals under ₹5,000',
-  'Compare top headphones',
-  'Trending in Electronics',
-  'Track active order',
+  'Deals under ₹5k',
+  'Top headphones',
+  'Track order',
 ];
-
-const INITIAL_MESSAGE = {
-  role: 'assistant',
-  text: 'Hi! Looking for a specific product or deal today?',
-  products: [mockProducts[0], mockProducts[1]],
-};
 
 export default function AIBuddyDrawer({ isOpen, onClose, onAddToCart }) {
   const [input, setInput] = useState('');
   const [addedId, setAddedId] = useState(null);
-  const [messages, setMessages] = useState([INITIAL_MESSAGE]);
+  const [messages, setMessages] = useState([]);
   const bodyRef = useRef(null);
 
   useEffect(() => {
@@ -95,21 +88,15 @@ export default function AIBuddyDrawer({ isOpen, onClose, onAddToCart }) {
         aria-modal="true"
         aria-label="AI-Buddy shopping assistant"
       >
-        {/* Head */}
+        {/* Clean Minimal Header (No Online Badge) */}
         <div className={styles.head}>
           <div className={styles.headLeft}>
             <div className={styles.avatarWrap}>
-              <AiSparkleIcon size={19} fill="#FFFFFF" />
+              <RobotHeadIcon size={19} color="#D97706" />
             </div>
             <div className={styles.titleWrap}>
-              <div className={styles.titleRow}>
-                <h2 className={styles.title}>AI-Buddy</h2>
-                <span className={styles.onlinePill}>
-                  <span className={styles.onlineDot} />
-                  <span>Online</span>
-                </span>
-              </div>
-              <p className={styles.subtitle}>Curated shopping concierge &amp; instant deals</p>
+              <h2 className={styles.title}>AI-Buddy</h2>
+              <p className={styles.subtitle}>Shopping assistant</p>
             </div>
           </div>
           <button className={styles.closeBtn} onClick={onClose} aria-label="Close AI-Buddy">
@@ -117,79 +104,98 @@ export default function AIBuddyDrawer({ isOpen, onClose, onAddToCart }) {
           </button>
         </div>
 
-        {/* Messages Stream */}
+        {/* Body: Centered Empty State OR Active Chat Stream */}
         <div className={styles.body} ref={bodyRef}>
-          {messages.map((msg, i) => (
-            <div
-              key={i}
-              className={`${styles.msgRow} ${msg.role === 'user' ? styles.user : styles.assistant}`}
-            >
-              <div className={styles.bubble}>
-                <p
-                  className={styles.msgText}
-                  dangerouslySetInnerHTML={{
-                    __html: msg.text
-                      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                      .replace(/\n/g, '<br/>'),
-                  }}
-                />
+          {messages.length === 0 ? (
+            <div className={styles.emptyState}>
+              <div className={styles.emptyEmblem}>
+                <RobotHeadIcon size={22} color="#D97706" />
+              </div>
+              <h3 className={styles.emptyHeading}>How can I help you shop?</h3>
+              <p className={styles.emptySub}>
+                Find deals, compare specs, or check your orders.
+              </p>
+            </div>
+          ) : (
+            messages.map((msg, i) => (
+              <div key={i} className={styles.msgBlock}>
+                <div
+                  className={`${styles.msgRow} ${msg.role === 'user' ? styles.user : styles.assistant}`}
+                >
+                  <div className={styles.bubble}>
+                    <p
+                      className={styles.msgText}
+                      dangerouslySetInnerHTML={{
+                        __html: msg.text
+                          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                          .replace(/\n/g, '<br/>'),
+                      }}
+                    />
+                  </div>
+                </div>
 
-                {/* Embedded Product Recommendation Mini-Cards */}
                 {msg.products && msg.products.length > 0 && (
-                  <div className={styles.productRecs}>
-                    {msg.products.map((p) => (
-                      <div key={p._id} className={styles.recCard}>
-                        <img src={p.image} alt={p.title} className={styles.recImg} />
-                        <div className={styles.recInfo}>
-                          <span className={styles.recTitle}>{p.title}</span>
-                          <div className={styles.recPriceRow}>
-                            <span className={styles.recPrice}>
-                              ₹{p.price.toLocaleString('en-IN')}
-                            </span>
-                            {p.discount && (
-                              <span className={styles.recDiscount}>{p.discount}% OFF</span>
-                            )}
+                  <div className={styles.recsSection}>
+                    <div className={styles.productRecs}>
+                      {msg.products.map((p) => (
+                        <div key={p._id} className={styles.recCard}>
+                          <img src={p.image} alt={p.title} className={styles.recImg} />
+                          <div className={styles.recInfo}>
+                            <span className={styles.recTitle}>{p.title}</span>
+                            <div className={styles.recPriceRow}>
+                              <span className={styles.recPrice}>
+                                ₹{p.price.toLocaleString('en-IN')}
+                              </span>
+                              {p.discount && (
+                                <span className={styles.recDiscount}>{p.discount}% OFF</span>
+                              )}
+                            </div>
+                          </div>
+                          <div className={styles.recActions}>
+                            <a
+                              href={`/product/${p._id}`}
+                              className={styles.recViewBtn}
+                            >
+                              View
+                            </a>
+                            <button
+                              type="button"
+                              className={styles.recCartBtn}
+                              onClick={() => handleCartAction(p)}
+                            >
+                              {addedId === p._id ? 'Added ✓' : '+ Add'}
+                            </button>
                           </div>
                         </div>
-                        <div className={styles.recActions}>
-                          <a
-                            href={`/products?category=${p.category.toLowerCase()}`}
-                            className={styles.recViewBtn}
-                          >
-                            View
-                          </a>
-                          <button
-                            type="button"
-                            className={styles.recCartBtn}
-                            onClick={() => handleCartAction(p)}
-                          >
-                            {addedId === p._id ? 'Added ✓' : '+ Cart'}
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
 
-        {/* Quick prompt suggestion chips (clean 2-column grid) */}
+        {/* Compact Inline Quick-Chips */}
         <div className={styles.chips}>
           {QUICK_CHIPS.map((chip) => (
-            <button key={chip} className={styles.chip} onClick={() => handleChip(chip)}>
+            <button
+              key={chip}
+              type="button"
+              className={styles.chip}
+              onClick={() => handleChip(chip)}
+            >
               {chip}
             </button>
           ))}
         </div>
 
-        {/* Command Input Bar */}
+        {/* Bottom Input Dock */}
         <div className={styles.inputWrap}>
           <div className={styles.commandBox}>
             <textarea
               className={styles.input}
-              placeholder="Ask about products, deals, comparisons…"
+              placeholder="Ask about products, deals, comparisons..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKey}

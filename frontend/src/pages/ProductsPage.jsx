@@ -438,14 +438,80 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
             {filteredProducts.length}{' '}
             {filteredProducts.length === 1 ? 'product found' : 'products found'}
           </span>
-          {effectiveSearch && (
-            <button
-              type="button"
-              className={styles.clearSearchBtn}
-              onClick={handleClearSearch}
-            >
-              Clear Search ×
-            </button>
+
+          {/* Inline Active Filter Pills (no separate vertical row / zero layout push) */}
+          {hasActiveFilters && (
+            <div className={styles.inlineFilters}>
+              {selectedCategory !== 'All Categories' && (
+                <span className={styles.chip}>
+                  <span>{selectedCategory}</span>
+                  <button
+                    type="button"
+                    className={styles.chipRemove}
+                    onClick={() => handleSelectCategory('All Categories')}
+                    aria-label={`Remove category filter ${selectedCategory}`}
+                  >
+                    <X size={12} strokeWidth={2.5} />
+                  </button>
+                </span>
+              )}
+
+              {(appliedMinPrice !== '' || appliedMaxPrice !== '') && (
+                <span className={styles.chip}>
+                  <span>
+                    ₹{appliedMinPrice || '0'}–₹{appliedMaxPrice || 'Max'}
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.chipRemove}
+                    onClick={handleClearPrice}
+                    aria-label="Remove price filter"
+                  >
+                    <X size={12} strokeWidth={2.5} />
+                  </button>
+                </span>
+              )}
+
+              {minRating > 0 && (
+                <span className={styles.chip}>
+                  <span>{minRating}★+</span>
+                  <button
+                    type="button"
+                    className={styles.chipRemove}
+                    onClick={() => {
+                      triggerFilterShimmer();
+                      setMinRating(0);
+                      setCurrentPage(1);
+                    }}
+                    aria-label="Remove rating filter"
+                  >
+                    <X size={12} strokeWidth={2.5} />
+                  </button>
+                </span>
+              )}
+
+              {effectiveSearch && (
+                <span className={styles.chip}>
+                  <span>"{effectiveSearch}"</span>
+                  <button
+                    type="button"
+                    className={styles.chipRemove}
+                    onClick={handleClearSearch}
+                    aria-label="Remove search filter"
+                  >
+                    <X size={12} strokeWidth={2.5} />
+                  </button>
+                </span>
+              )}
+
+              <button
+                type="button"
+                className={styles.clearAllBtn}
+                onClick={handleResetAll}
+              >
+                Clear
+              </button>
+            </div>
           )}
         </div>
 
@@ -501,83 +567,6 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
           </div>
         </div>
       </div>
-
-      {/* Active Filter Chips Bar */}
-      {hasActiveFilters && (
-        <div className={styles.activeChipsBar}>
-          <span className={styles.chipsLabel}>Active Filters:</span>
-
-          {selectedCategory !== 'All Categories' && (
-            <div className={styles.chip}>
-              <span>Category: {selectedCategory}</span>
-              <button
-                type="button"
-                className={styles.chipRemove}
-                onClick={() => handleSelectCategory('All Categories')}
-                aria-label={`Remove category filter ${selectedCategory}`}
-              >
-                <X size={13} strokeWidth={2.5} />
-              </button>
-            </div>
-          )}
-
-          {(appliedMinPrice !== '' || appliedMaxPrice !== '') && (
-            <div className={styles.chip}>
-              <span>
-                Price: ₹{appliedMinPrice || '0'} – ₹{appliedMaxPrice || 'Max'}
-              </span>
-              <button
-                type="button"
-                className={styles.chipRemove}
-                onClick={handleClearPrice}
-                aria-label="Remove price filter"
-              >
-                <X size={13} strokeWidth={2.5} />
-              </button>
-            </div>
-          )}
-
-          {minRating > 0 && (
-            <div className={styles.chip}>
-              <span>Rating: {minRating}★ & above</span>
-              <button
-                type="button"
-                className={styles.chipRemove}
-                onClick={() => {
-                  triggerFilterShimmer();
-                  setMinRating(0);
-                  setCurrentPage(1);
-                }}
-                aria-label="Remove rating filter"
-              >
-                <X size={13} strokeWidth={2.5} />
-              </button>
-            </div>
-          )}
-
-          {effectiveSearch && (
-            <div className={styles.chip}>
-              <span>Search: "{effectiveSearch}"</span>
-              <button
-                type="button"
-                className={styles.chipRemove}
-                onClick={handleClearSearch}
-                aria-label="Remove search filter"
-              >
-                <X size={13} strokeWidth={2.5} />
-              </button>
-            </div>
-          )}
-
-          <button
-            type="button"
-            className={styles.clearAllBtn}
-            onClick={handleResetAll}
-          >
-            Clear All
-          </button>
-        </div>
-      )}
 
       {/* Main Two-Column Layout */}
       <div className={styles.layout}>

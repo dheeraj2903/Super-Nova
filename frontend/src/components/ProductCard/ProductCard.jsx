@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, ShoppingCart, ArrowRight } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { useWishlist } from '../../hooks/useStorefront';
 import { navigate } from '../../utils/navigation';
 import styles from './ProductCard.module.scss';
@@ -102,21 +102,14 @@ export default function ProductCard({ product, onAddToCart, onBuyNow, onShowToas
               onClick={handleAddToCart}
               aria-label="Add to cart"
             >
-              {added ? (
-                <>✓ Added</>
-              ) : (
-                <>
-                  <ShoppingCart size={12} strokeWidth={2} />
-                  <span>Add</span>
-                </>
-              )}
+              {added ? '✓ Added' : '+ Add'}
             </button>
             <button
               className={styles.quickBuyBtn}
               onClick={handleQuickBuy}
-              aria-label="Direct Buy Now"
+              aria-label="Buy now"
             >
-              <ArrowRight size={13} strokeWidth={2.5} />
+              Buy
             </button>
           </div>
         </div>

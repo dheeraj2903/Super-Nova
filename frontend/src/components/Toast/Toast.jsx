@@ -20,48 +20,40 @@ export default function Toast({ message, product, title, subtext, onClose, onOpe
     if (onClose) onClose();
   };
 
-  // Determine title and subtext
+  // Determine concise single-line text
   let displayTitle = '';
-  let displaySubtext = 'Added to your bag';
   let showBagLink = true;
 
   if (product && product.title) {
-    displayTitle = product.title;
+    displayTitle = `${product.title} added`;
   } else if (title) {
-    displayTitle = title;
-    if (subtext !== undefined) displaySubtext = subtext;
+    displayTitle = subtext ? `${title} added` : title;
   } else if (typeof message === 'string') {
     if (message.includes('added to cart') || message.includes('added to bag') || message.includes('Added to your bag')) {
-      displayTitle = message
+      const name = message
         .replace(/…?\s*added to cart/i, '')
         .replace(/…?\s*added to bag/i, '')
+        .replace(/…?\s*Added to your bag/i, '')
         .trim();
-      displaySubtext = 'Added to your bag';
+      displayTitle = name ? `${name} added` : 'Added to bag';
     } else {
       displayTitle = message;
-      displaySubtext = '';
       showBagLink = false;
     }
   } else if (message && typeof message === 'object') {
     displayTitle = message.title || message.message || '';
-    displaySubtext = message.subtext !== undefined ? message.subtext : 'Added to your bag';
     showBagLink = message.showBagLink !== false;
   }
 
   return (
     <div className={styles.toastCard} role="status" aria-live="polite">
       <div className={styles.checkIconWrap}>
-        <Check size={14} strokeWidth={2.6} className={styles.checkIcon} />
+        <Check size={13} strokeWidth={2.75} className={styles.checkIcon} />
       </div>
 
-      <div className={styles.contentWrap}>
-        <div className={styles.productTitle} title={displayTitle}>
-          {displayTitle}
-        </div>
-        {displaySubtext && (
-          <div className={styles.subtext}>{displaySubtext}</div>
-        )}
-      </div>
+      <span className={styles.productTitle} title={displayTitle}>
+        {displayTitle}
+      </span>
 
       {showBagLink && (
         <a href="/cart" className={styles.viewBagLink} onClick={handleBagClick}>

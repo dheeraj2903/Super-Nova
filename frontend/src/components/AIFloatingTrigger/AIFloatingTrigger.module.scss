@@ -16,22 +16,22 @@
 }
 
 .btn {
-  height: 48px;
   border-radius: 999px;
-  padding: 0 18px;
-  background: #C46210;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 10px 25px -5px rgba(196, 98, 16, 0.45);
-  display: flex;
+  padding: 10px 18px;
+  background: #292524;
+  color: #FAF8F5;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  transition: transform 0.25s $ease-luxury, box-shadow 0.25s $ease-luxury, background 0.2s $ease-std;
+  transition: transform 0.22s $ease-luxury, box-shadow 0.22s $ease-luxury, background 0.2s $ease-std;
 
   &:hover {
-    background: #A8500A;
+    background: #1C1917;
     transform: translateY(-2px);
-    box-shadow: 0 14px 28px -4px rgba(196, 98, 16, 0.55);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
   }
 
   &:active {
@@ -39,32 +39,19 @@
   }
 
   @media (max-width: 480px) {
-    width: 48px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     justify-content: center;
   }
 }
 
-.sparkle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #FFFFFF;
-  line-height: 1;
-  user-select: none;
-  transition: transform 0.3s $ease-luxury;
-}
-
-.sparkleHovered {
-  transform: rotate(20deg) scale(1.1);
-}
-
 .label {
   font-family: $font-heading;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 500;
   letter-spacing: 0.01em;
-  color: #FFFFFF;
+  color: #FAF8F5;
   white-space: nowrap;
 
   @media (max-width: 480px) {

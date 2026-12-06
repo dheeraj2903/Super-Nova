@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Truck,
@@ -31,7 +32,7 @@ export default function InfoModal({ isOpen, title, subtitle, sections = [], onCl
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div
       className={styles.backdrop}
       onClick={onClose}
@@ -69,6 +70,7 @@ export default function InfoModal({ isOpen, title, subtitle, sections = [], onCl
           })}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

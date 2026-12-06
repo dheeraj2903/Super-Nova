@@ -151,10 +151,10 @@
   }
 
   &.activeTab {
-    background: #FFFFFF;
-    color: #18181B;
-    border: 1px solid #E7E3DC;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    background: #FDF3EB;
+    color: #C25E24;
+    border: 1px solid #F5DEC9;
+    box-shadow: none;
   }
 }
 
@@ -471,7 +471,7 @@
 
 .kpiCard {
   background: #FFFFFF;
-  border: 1px solid #E7E3DC;
+  border: 1px solid #EAE3D9;
   border-radius: 16px;
   padding: 20px 22px;
   display: flex;
@@ -502,15 +502,15 @@
 }
 
 .kpiIconWrap {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: #FAF8F5;
-  border: 1px solid #E7E3DC;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #FDF3EB;
+  border: 1px solid #F5DEC9;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #C46210;
+  color: #C25E24;
 }
 
 .kpiValue {
@@ -535,7 +535,7 @@
 // ── Platform Activity Card ───────────────────────────────────────────────────
 .activityCard {
   background: #FFFFFF;
-  border: 1px solid #E7E3DC;
+  border: 1px solid #EAE3D9;
   border-radius: 16px;
   padding: 24px 28px;
   box-shadow: 0 2px 8px rgba(24, 24, 27, 0.02);
@@ -777,18 +777,19 @@
 }
 
 .activateBtn {
-  background: #18181B;
-  border: 1px solid #18181B;
+  background: #C25E24;
+  border: 1px solid #C25E24;
   color: #FFFFFF;
   border-radius: 999px;
   padding: 5px 13px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.18s ease;
+  transition: background 0.18s ease, border-color 0.18s ease;
 
   &:hover {
-    opacity: 0.88;
+    background: #B45309;
+    border-color: #B45309;
   }
 }
 
@@ -957,7 +958,7 @@
 }
 
 .adminSaveBtn {
-  background: #18181B;
+  background: #C25E24;
   color: #FFFFFF;
   border: none;
   border-radius: 9999px;
@@ -965,9 +966,10 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.18s ease;
 
   &:hover {
-    background: #27272A;
+    background: #B45309;
   }
 }
 
@@ -984,7 +986,7 @@
   display: grid;
   grid-template-columns: minmax(0, 62%) minmax(0, 38%);
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
 
   @media (max-width: 1023px) {
     grid-template-columns: 1fr;
@@ -995,6 +997,12 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+  height: 100%;
+
+  > .activityCard {
+    flex: 1;
+    box-sizing: border-box;
+  }
 }
 
 .cardHeadMeta {
@@ -1004,18 +1012,18 @@
 }
 
 .manageLinkBtn {
-  background: transparent;
+  background: #C25E24;
   border: none;
-  padding: 0;
-  font-size: 12.5px;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
   font-weight: 600;
-  color: #C46210;
+  color: #FFFFFF;
   cursor: pointer;
-  transition: color 0.15s ease, transform 0.15s ease;
+  transition: background 0.15s ease;
 
   &:hover {
-    color: #9A4D0C;
-    transform: translateX(2px);
+    background: #B45309;
   }
 }
 

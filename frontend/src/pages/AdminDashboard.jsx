@@ -37,8 +37,8 @@ const INITIAL_SELLERS = [
     handle: 'supernova_atelier',
     email: 'atelier@supernova.design',
     productsCount: 14,
-    ordersCount: 182,
-    revenue: 184500,
+    ordersCount: 2,
+    revenue: 8797,
     status: 'ACTIVE',
   },
   {
@@ -47,8 +47,8 @@ const INITIAL_SELLERS = [
     handle: 'nordic_sound',
     email: 'contact@nordicsound.io',
     productsCount: 8,
-    ordersCount: 94,
-    revenue: 98200,
+    ordersCount: 1,
+    revenue: 2199,
     status: 'ACTIVE',
   },
   {
@@ -57,8 +57,8 @@ const INITIAL_SELLERS = [
     handle: 'verve_chrono',
     email: 'team@vervechrono.com',
     productsCount: 6,
-    ordersCount: 78,
-    revenue: 142000,
+    ordersCount: 1,
+    revenue: 7899,
     status: 'ACTIVE',
   },
   {
@@ -67,8 +67,8 @@ const INITIAL_SELLERS = [
     handle: 'artisan_craft',
     email: 'studio@artisanbrass.in',
     productsCount: 11,
-    ordersCount: 112,
-    revenue: 116400,
+    ordersCount: 1,
+    revenue: 9597,
     status: 'ACTIVE',
   },
   {
@@ -77,8 +77,8 @@ const INITIAL_SELLERS = [
     handle: 'komorebi_kyoto',
     email: 'orders@komorebi.jp',
     productsCount: 5,
-    ordersCount: 36,
-    revenue: 42800,
+    ordersCount: 0,
+    revenue: 0,
     status: 'SUSPENDED',
   },
   {
@@ -87,8 +87,8 @@ const INITIAL_SELLERS = [
     handle: 'apex_optics',
     email: 'sales@apexoptics.de',
     productsCount: 9,
-    ordersCount: 65,
-    revenue: 89300,
+    ordersCount: 0,
+    revenue: 0,
     status: 'ACTIVE',
   },
   {
@@ -475,11 +475,6 @@ export default function AdminDashboard() {
               <span className={styles.breadcrumbCurrent}>{activeTab.toUpperCase()}</span>
             </div>
           </div>
-
-          <div className={styles.systemStatus}>
-            <span className={styles.greenDot} />
-            <span>Operational &bull; 99.98%</span>
-          </div>
         </header>
 
         {/* Page Body */}
@@ -491,7 +486,7 @@ export default function AdminDashboard() {
                 <div>
                   <h1 className={styles.pageTitle}>Platform Overview</h1>
                   <p className={styles.pageSubtitle}>
-                    Real-time operational metrics, merchant activity, and global platform volume.
+                    Platform sales, sellers, and catalog summary.
                   </p>
                 </div>
               </div>
@@ -559,13 +554,10 @@ export default function AdminDashboard() {
               <div className={styles.overviewSplitGrid}>
                 {/* Left Column */}
                 <div className={styles.overviewColStack}>
-                  {/* 1. Category Revenue Breakdown Card */}
+                  {/* Category Revenue Breakdown Card */}
                   <div className={styles.activityCard}>
                     <div className={styles.cardHead}>
                       <span>Category Revenue Breakdown</span>
-                      <span className={styles.cardHeadMeta}>
-                        {products.length} Active SKUs
-                      </span>
                     </div>
                     <div className={styles.categoryBarsList}>
                       {categoryBreakdown.map((cat) => (
@@ -582,56 +574,6 @@ export default function AdminDashboard() {
                           </div>
                         </div>
                       ))}
-                    </div>
-                  </div>
-
-                  {/* 2. Compact Recent Platform Activity Card (Top 4 realistic events) */}
-                  <div className={styles.activityCard}>
-                    <div className={styles.cardHead}>
-                      <span>Recent Platform Activity</span>
-                      <span className={styles.cardHeadMeta}>Updated just now</span>
-                    </div>
-
-                    <div className={styles.activityList}>
-                      <div className={styles.activityItem}>
-                        <span className={styles.activityDot} />
-                        <div className={styles.activityContent}>
-                          <div className={styles.activityText}>
-                            Order <strong>#SN-98421A</strong> (₹5,298) paid via UPI.
-                          </div>
-                          <div className={styles.activityTime}>14 minutes ago &bull; Orders</div>
-                        </div>
-                      </div>
-
-                      <div className={styles.activityItem}>
-                        <span className={styles.activityDot} />
-                        <div className={styles.activityContent}>
-                          <div className={styles.activityText}>
-                            Order <strong>#SN-98423C</strong> (₹9,597) shipped via Express Courier.
-                          </div>
-                          <div className={styles.activityTime}>45 minutes ago &bull; Fulfillment</div>
-                        </div>
-                      </div>
-
-                      <div className={styles.activityItem}>
-                        <span className={styles.activityDot} />
-                        <div className={styles.activityContent}>
-                          <div className={styles.activityText}>
-                            Order <strong>#SN-98422B</strong> (₹7,899) confirmed via Card.
-                          </div>
-                          <div className={styles.activityTime}>2 hours ago &bull; Orders</div>
-                        </div>
-                      </div>
-
-                      <div className={styles.activityItem}>
-                        <span className={styles.activityDot} />
-                        <div className={styles.activityContent}>
-                          <div className={styles.activityText}>
-                            Platform volume reached <strong>₹{platformMetrics.revenue.toLocaleString('en-IN')}</strong> across {platformMetrics.orderCount} orders.
-                          </div>
-                          <div className={styles.activityTime}>3 hours ago &bull; Revenue</div>
-                        </div>
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -659,7 +601,8 @@ export default function AdminDashboard() {
                             <div className={styles.topSellerInfo}>
                               <div className={styles.topSellerName}>{seller.name}</div>
                               <div className={styles.topSellerMeta}>
-                                @{seller.handle} &bull; {seller.ordersCount} orders
+                                @{seller.handle} &bull; {seller.ordersCount}{' '}
+                                {seller.ordersCount === 1 ? 'order' : 'orders'}
                               </div>
                             </div>
                           </div>

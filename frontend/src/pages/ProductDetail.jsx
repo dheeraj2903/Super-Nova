@@ -9,7 +9,6 @@ import {
   ShieldCheck,
   CheckCircle2,
   X,
-  Star,
 } from 'lucide-react';
 import { mockProducts } from '../data/mockProducts';
 import { useWishlist } from '../hooks/useStorefront';
@@ -23,53 +22,161 @@ const VARIANTS = [
   { name: 'Warm Sand', color: '#D6CEBE' },
 ];
 
-const INITIAL_REVIEWS = [
-  {
-    id: 'rev-1',
-    author: 'Raghav M.',
-    location: 'Bengaluru',
-    date: '2 days ago',
-    rating: 5,
-    verified: true,
-    text: 'The craftsmanship and finish exceeded my expectations. The tactile weight and texture feel remarkably bespoke, matching the studio aesthetic effortlessly.',
-  },
-  {
-    id: 'rev-2',
-    author: 'Ananya S.',
-    location: 'Mumbai',
-    date: '1 week ago',
-    rating: 5,
-    verified: true,
-    text: 'Acoustics and battery longevity are exactly as advertised. Clean spatial separation and zero fatigue over 6 hours of continuous creative work.',
-  },
-  {
-    id: 'rev-3',
-    author: 'Devansh K.',
-    location: 'New Delhi',
-    date: '2 weeks ago',
-    rating: 4,
-    verified: true,
-    text: 'Packaging was pristine and unboxing felt like a luxury design object. Has become my daily essential since day one.',
-  },
-  {
-    id: 'rev-4',
-    author: 'Priya R.',
-    location: 'Hyderabad',
-    date: '3 weeks ago',
-    rating: 5,
-    verified: true,
-    text: 'Impressive structural rigidity. Solid materials, minimalist lines, and immediate reliable operation right out of the box.',
-  },
-  {
-    id: 'rev-5',
-    author: 'Vikram N.',
-    location: 'Pune',
-    date: '1 month ago',
-    rating: 4,
-    verified: true,
-    text: 'Great value for this quality tier. Attention to detail in the bevels and seam joints is very noticeable.',
-  },
-];
+function getCategorySpecs(product, selectedVariant) {
+  const titleLower = (product.title || '').toLowerCase();
+  const cat = product.category || 'Accessories';
+
+  if (titleLower.includes('keyboard') || titleLower.includes('keycap')) {
+    return [
+      { key: 'Category', val: cat },
+      { key: 'Chassis Finish', val: selectedVariant },
+      { key: 'Switches', val: 'Hot-Swappable Tactile Mechanical' },
+      { key: 'Keycaps', val: 'Double-Shot PBT Matte Profile' },
+      { key: 'Layout & Sync', val: '75% Compact · Wireless & USB-C' },
+      { key: 'Official Warranty', val: '12 Months Comprehensive Coverage' },
+      { key: 'Studio Batch', val: `SN-${product._id.toUpperCase()}-2026` },
+    ];
+  }
+
+  if (cat === 'Audio') {
+    return [
+      { key: 'Category', val: cat },
+      { key: 'Chassis Finish', val: selectedVariant },
+      { key: 'Drivers', val: '40mm Custom Neodymium' },
+      { key: 'Noise Control', val: 'Hybrid Adaptive ANC (-42dB)' },
+      { key: 'Battery Life', val: 'Up to 40 Hours Active Reserve' },
+      { key: 'Official Warranty', val: '12 Months Comprehensive Coverage' },
+      { key: 'Studio Batch', val: `SN-${product._id.toUpperCase()}-2026` },
+    ];
+  }
+
+  if (cat === 'Footwear') {
+    return [
+      { key: 'Category', val: cat },
+      { key: 'Colorway', val: selectedVariant },
+      { key: 'Upper Material', val: 'Breathable Engineered Knit & Suede' },
+      { key: 'Midsole', val: 'Dual-Density Cushion Foam' },
+      { key: 'Outsole', val: 'High-Traction Natural Rubber' },
+      { key: 'Official Warranty', val: '6 Months Craftsmanship Care' },
+      { key: 'Studio Batch', val: `SN-${product._id.toUpperCase()}-2026` },
+    ];
+  }
+
+  if (cat === 'Bags') {
+    return [
+      { key: 'Category', val: cat },
+      { key: 'Finish', val: selectedVariant },
+      { key: 'Shell Material', val: 'Full-Grain Leather & Waxed Canvas' },
+      { key: 'Compartments', val: '16" Padded Laptop Sleeve & RFID Pocket' },
+      { key: 'Hardware', val: 'Anodized Brass Zippers' },
+      { key: 'Official Warranty', val: '12 Months Comprehensive Coverage' },
+      { key: 'Studio Batch', val: `SN-${product._id.toUpperCase()}-2026` },
+    ];
+  }
+
+  if (cat === 'Home Decor' || cat === 'Lighting') {
+    return [
+      { key: 'Category', val: cat },
+      { key: 'Surface Finish', val: selectedVariant },
+      { key: 'Craftsmanship', val: 'Hand-Finished Architectural Material' },
+      { key: 'Care & Lighting', val: 'Warm 2700K Diffused / Wipe-Clean' },
+      { key: 'Footprint', val: 'Studio-Proportioned Tabletop Base' },
+      { key: 'Official Warranty', val: '12 Months Comprehensive Coverage' },
+      { key: 'Studio Batch', val: `SN-${product._id.toUpperCase()}-2026` },
+    ];
+  }
+
+  if (cat === 'Electronics') {
+    return [
+      { key: 'Category', val: cat },
+      { key: 'Chassis Finish', val: selectedVariant },
+      { key: 'Architecture', val: 'Precision Solid-State Assembly' },
+      { key: 'Interface', val: 'USB-C PD 3.1 / Low-Latency Sync' },
+      { key: 'Safety', val: 'Surge, Thermal & Overcurrent Shield' },
+      { key: 'Official Warranty', val: '12 Months Comprehensive Coverage' },
+      { key: 'Studio Batch', val: `SN-${product._id.toUpperCase()}-2026` },
+    ];
+  }
+
+  return [
+    { key: 'Category', val: cat },
+    { key: 'Finish', val: selectedVariant },
+    { key: 'Material Grade', val: 'Precision-Machined Alloy & Matte Finish' },
+    { key: 'Protection', val: 'Scratch-Resistant PVD Coating' },
+    { key: 'Sizing', val: 'Universal Everyday Carry Fit' },
+    { key: 'Official Warranty', val: '12 Months Comprehensive Coverage' },
+    { key: 'Studio Batch', val: `SN-${product._id.toUpperCase()}-2026` },
+  ];
+}
+
+function getInitialReviews(product) {
+  const titleLower = (product.title || '').toLowerCase();
+  const cat = product.category || 'Accessories';
+
+  let secondReviewText =
+    'Build quality and everyday usability are exactly as advertised. Clean proportions and zero compromise on daily performance.';
+  if (titleLower.includes('keyboard')) {
+    secondReviewText =
+      'The tactile switches feel crisp and consistent with zero rattle on the stabilizers. PBT keycaps have a great matte texture.';
+  } else if (cat === 'Audio') {
+    secondReviewText =
+      'Acoustics and battery longevity are exactly as advertised. Clean spatial separation and zero fatigue over 6 hours of listening.';
+  } else if (cat === 'Footwear') {
+    secondReviewText =
+      'Lightweight cushioning right out of the box with zero break-in discomfort. Holds grip well even on wet pavement.';
+  } else if (cat === 'Home Decor' || cat === 'Lighting') {
+    secondReviewText =
+      'Throws a warm, balanced ambient glow and anchors the desk setup without taking up too much space.';
+  }
+
+  return [
+    {
+      id: 'rev-1',
+      author: 'Raghav M.',
+      location: 'Bengaluru',
+      date: '2 days ago',
+      rating: 5,
+      verified: true,
+      text: 'The craftsmanship and finish exceeded my expectations. The tactile weight and texture feel remarkably bespoke, matching the studio aesthetic effortlessly.',
+    },
+    {
+      id: 'rev-2',
+      author: 'Ananya S.',
+      location: 'Mumbai',
+      date: '1 week ago',
+      rating: 5,
+      verified: true,
+      text: secondReviewText,
+    },
+    {
+      id: 'rev-3',
+      author: 'Devansh K.',
+      location: 'New Delhi',
+      date: '2 weeks ago',
+      rating: 4,
+      verified: true,
+      text: 'Packaging was pristine and unboxing felt like a luxury design object. Has become my daily essential since day one.',
+    },
+    {
+      id: 'rev-4',
+      author: 'Priya R.',
+      location: 'Hyderabad',
+      date: '3 weeks ago',
+      rating: 5,
+      verified: true,
+      text: 'Impressive structural rigidity. Solid materials, minimalist lines, and immediate reliable operation right out of the box.',
+    },
+    {
+      id: 'rev-5',
+      author: 'Vikram N.',
+      location: 'Pune',
+      date: '1 month ago',
+      rating: 4,
+      verified: true,
+      text: 'Great value for this quality tier. Attention to detail in the bevels and seam joints is very noticeable.',
+    },
+  ];
+}
 
 export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
   // Extract id from props or URL
@@ -105,8 +212,9 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
   const [quantity, setQuantity] = useState(1);
   const [toast, setToast] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [showInlineReviewForm, setShowInlineReviewForm] = useState(false);
   const [filterRating, setFilterRating] = useState('All');
-  const [reviewsList, setReviewsList] = useState(INITIAL_REVIEWS);
+  const [reviewsList, setReviewsList] = useState(() => getInitialReviews(product));
 
   // New review form state
   const [newRating, setNewRating] = useState(5);
@@ -117,12 +225,14 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
   const wishlisted = isWishlisted(product._id);
   const reviewsRef = useRef(null);
 
-  // Reset active image when product changes
+  // Reset active image and category reviews when product changes
   useEffect(() => {
     setActiveImageIndex(0);
     setQuantity(1);
+    setShowInlineReviewForm(false);
+    setReviewsList(getInitialReviews(product));
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [product._id]);
+  }, [product]);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -158,11 +268,11 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
 
   const handleSubmitReview = (e) => {
     e.preventDefault();
-    if (!newAuthor.trim() || !newComment.trim()) return;
+    if (!newComment.trim()) return;
 
     const createdReview = {
       id: `rev-${Date.now()}`,
-      author: newAuthor.trim(),
+      author: newAuthor.trim() || 'Studio Member',
       location: 'Verified Buyer',
       date: 'Just now',
       rating: newRating,
@@ -174,6 +284,7 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
     setNewAuthor('');
     setNewComment('');
     setNewRating(5);
+    setShowInlineReviewForm(false);
     showToast('Thank you! Your verified review has been published.');
   };
 
@@ -184,8 +295,26 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
     return reviewsList.filter((r) => r.rating === num);
   }, [filterRating, reviewsList]);
 
-  const baseReviewCount = product.reviewsCount || product.reviewCount || 120;
-  const totalReviewsCount = baseReviewCount + (reviewsList.length - INITIAL_REVIEWS.length);
+  const totalReviewsCount = reviewsList.length;
+
+  const averageRating = useMemo(() => {
+    if (reviewsList.length === 0) return Number(product.rating || 4.8).toFixed(1);
+    const avg = reviewsList.reduce((sum, r) => sum + r.rating, 0) / reviewsList.length;
+    return avg.toFixed(1);
+  }, [reviewsList, product.rating]);
+
+  const ratingBreakdown = useMemo(() => {
+    const total = reviewsList.length || 1;
+    return [5, 4, 3, 2].map((star) => {
+      const count = reviewsList.filter((r) => r.rating === star).length;
+      return { star, pct: Math.round((count / total) * 100) };
+    });
+  }, [reviewsList]);
+
+  const categorySpecs = useMemo(
+    () => getCategorySpecs(product, selectedVariant),
+    [product, selectedVariant]
+  );
 
   // Related products (same category, excluding current product)
   const relatedProducts = useMemo(() => {
@@ -290,10 +419,10 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
               className={styles.ratingLink}
               onClick={scrollToReviews}
             >
-              <span className={styles.ratingStars}>★ {product.rating}</span>
+              <span className={styles.ratingStars}>★ {averageRating}</span>
               <span>·</span>
               <span className={styles.reviewCount}>
-                {totalReviewsCount} Verified Reviews
+                {totalReviewsCount} Verified {totalReviewsCount === 1 ? 'Review' : 'Reviews'}
               </span>
             </button>
 
@@ -421,38 +550,12 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
           <div className={styles.specsCard}>
             <h2 className={styles.sectionHeading}>Technical Specifications</h2>
             <div className={styles.specsTable}>
-              <div className={styles.specRow}>
-                <span className={styles.specKey}>Category</span>
-                <span className={styles.specVal}>{product.category}</span>
-              </div>
-              <div className={styles.specRow}>
-                <span className={styles.specKey}>Chassis Finish</span>
-                <span className={styles.specVal}>{selectedVariant}</span>
-              </div>
-              <div className={styles.specRow}>
-                <span className={styles.specKey}>Structural Grade</span>
-                <span className={styles.specVal}>Aerospace Aluminum & Matte Polymer</span>
-              </div>
-              <div className={styles.specRow}>
-                <span className={styles.specKey}>Connectivity / Interface</span>
-                <span className={styles.specVal}>USB-C Fast Sync & Bluetooth 5.3</span>
-              </div>
-              <div className={styles.specRow}>
-                <span className={styles.specKey}>Battery / Longevity</span>
-                <span className={styles.specVal}>Up to 40 Hours Active Reserve</span>
-              </div>
-              <div className={styles.specRow}>
-                <span className={styles.specKey}>Official Warranty</span>
-                <span className={styles.specVal}>12 Months Comprehensive Coverage</span>
-              </div>
-              <div className={styles.specRow}>
-                <span className={styles.specKey}>Studio Batch</span>
-                <span className={styles.specVal}>SN-{product._id.toUpperCase()}-2026</span>
-              </div>
-              <div className={styles.specRow}>
-                <span className={styles.specKey}>Origin</span>
-                <span className={styles.specVal}>Designed in Studio · Hand-Inspected</span>
-              </div>
+              {categorySpecs.map((spec) => (
+                <div key={spec.key} className={styles.specRow}>
+                  <span className={styles.specKey}>{spec.key}</span>
+                  <span className={styles.specVal}>{spec.val}</span>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -463,49 +566,74 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
               <button
                 type="button"
                 className={styles.writeReviewBtn}
-                onClick={() => setDrawerOpen(true)}
+                onClick={() => setShowInlineReviewForm((prev) => !prev)}
               >
-                Write a Review
+                {showInlineReviewForm ? 'Cancel' : 'Write a Review'}
               </button>
             </div>
+
+            {showInlineReviewForm && (
+              <form onSubmit={handleSubmitReview} className={`${styles.writeReviewForm} ${styles.inlineReviewForm}`}>
+                <div className={styles.starRatingPicker}>
+                  {[1, 2, 3, 4, 5].map((starVal) => (
+                    <button
+                      key={starVal}
+                      type="button"
+                      onClick={() => setNewRating(starVal)}
+                      className={starVal <= newRating ? styles.starSelected : ''}
+                      aria-label={`${starVal} star rating`}
+                    >
+                      ★
+                    </button>
+                  ))}
+                  <span style={{ fontSize: '12.5px', color: '#71717A', marginLeft: '6px' }}>
+                    {newRating} / 5 Stars
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  placeholder="Your Name (optional)"
+                  className={styles.formInput}
+                  value={newAuthor}
+                  onChange={(e) => setNewAuthor(e.target.value)}
+                />
+                <textarea
+                  placeholder="Share your thoughts on this product..."
+                  className={styles.formTextarea}
+                  value={newComment}
+                  onChange={(e) => setNewComment(e.target.value)}
+                  required
+                />
+                <button
+                  type="submit"
+                  className={styles.submitReviewBtn}
+                  disabled={!newComment.trim()}
+                >
+                  Submit Review
+                </button>
+              </form>
+            )}
 
             {/* Rating Summary */}
             <div className={styles.ratingSummary}>
               <div className={styles.bigScore}>
-                <span className={styles.bigNumber}>{product.rating}</span>
+                <span className={styles.bigNumber}>{averageRating}</span>
                 <span className={styles.starsRow}>★★★★★</span>
-                <span className={styles.scoreSub}>Based on {totalReviewsCount} reviews</span>
+                <span className={styles.scoreSub}>
+                  Based on {totalReviewsCount} {totalReviewsCount === 1 ? 'review' : 'reviews'}
+                </span>
               </div>
 
               <div className={styles.breakdownBars}>
-                <div className={styles.barRow}>
-                  <span className={styles.barStar}>5★</span>
-                  <div className={styles.barTrack}>
-                    <div className={styles.barFill} style={{ width: '82%' }} />
+                {ratingBreakdown.map((row) => (
+                  <div key={row.star} className={styles.barRow}>
+                    <span className={styles.barStar}>{row.star}★</span>
+                    <div className={styles.barTrack}>
+                      <div className={styles.barFill} style={{ width: `${row.pct}%` }} />
+                    </div>
+                    <span className={styles.barPct}>{row.pct}%</span>
                   </div>
-                  <span className={styles.barPct}>82%</span>
-                </div>
-                <div className={styles.barRow}>
-                  <span className={styles.barStar}>4★</span>
-                  <div className={styles.barTrack}>
-                    <div className={styles.barFill} style={{ width: '13%' }} />
-                  </div>
-                  <span className={styles.barPct}>13%</span>
-                </div>
-                <div className={styles.barRow}>
-                  <span className={styles.barStar}>3★</span>
-                  <div className={styles.barTrack}>
-                    <div className={styles.barFill} style={{ width: '4%' }} />
-                  </div>
-                  <span className={styles.barPct}>4%</span>
-                </div>
-                <div className={styles.barRow}>
-                  <span className={styles.barStar}>2★</span>
-                  <div className={styles.barTrack}>
-                    <div className={styles.barFill} style={{ width: '1%' }} />
-                  </div>
-                  <span className={styles.barPct}>1%</span>
-                </div>
+                ))}
               </div>
             </div>
 

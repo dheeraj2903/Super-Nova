@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { ArrowRight, Zap } from 'lucide-react';
-import AiSparkleIcon from '../AiSparkleIcon';
+import { RobotHeadIcon } from '../AIFloatingTrigger/AIFloatingTrigger';
 import { useRevealOnScroll } from '../../hooks/useStorefront';
 import { GLOBAL_SKELETON_MS } from '../../constants/ui';
 import styles from './Hero.module.scss';
@@ -138,8 +138,9 @@ export default function Hero({ onBuddyClick, loading: propLoading }) {
           <a href="#shop-grid" className={styles.ctaSolid}>
             Shop Collection <ArrowRight size={16} strokeWidth={2} />
           </a>
-          <button className={styles.ctaOutline} onClick={onBuddyClick}>
-            <AiSparkleIcon size={16} /> Ask AI-Buddy
+          <button type="button" className={styles.ctaOutline} onClick={onBuddyClick}>
+            <RobotHeadIcon size={18} color="#F59E0B" />
+            <span>Ask AI-Buddy</span>
           </button>
         </div>
 
