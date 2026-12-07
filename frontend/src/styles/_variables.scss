@@ -1,29 +1,42 @@
-// ─── SUPERNOVA Design Tokens ─────────────────────────────────────────────────
+// ─── SUPERNOVA Design Tokens (Work2Hire Career Portal System) ─────────────────
 
 // Colors
-$bg-canvas:            #FAF8F5; // Warm Stone page background
-$bg-surface:           #F2EFE9; // Soft Sand surface / hero / truststrip
-$bg-surface-hover:     #E8E4DC;
-$bg-card:              #FFFFFF;
-$bg-image:             #F4F1EA; // Card image backdrop
-$text-primary:         #18181B; // Deep Charcoal
-$text-secondary:       #57534E; // Warm Slate
-$text-muted:           #57534E; // Warm Slate
-$border-subtle:        #E6E1D6;
+$bg-canvas:            #F7F6F2; // Warm Alabaster page background
+$bg-surface:           #F3F0EA; // Subtle warm sand divider / secondary surface
+$bg-surface-hover:     #EAE6DF;
+$bg-card:              #FFFFFF; // Pure Card Surface
+$bg-image:             #F3F0EA; // Card image backdrop
+
+// Ink Hierarchy
+$text-primary:         #18181B; // Primary headings / numbers
+$text-secondary:       #52525B; // Card subheadings / nav inactive
+$text-muted:           #71717A; // Thin muted descriptions
+$text-eyebrow:         #A1A1AA; // Eyebrow / micro labels
+
+// Borders
+$border-subtle:        #EAE6DF; // Ultra-subtle card & layout border
+$border-input:         #E4E0D8; // Crisp input / secondary button border
+$border-hover:         #D6D0C4; // Tactile hover border darken
 $border-strong:        #18181B;
-$accent-primary:       #C46210; // Burnt Bronze
-$accent-primary-hover: #A8500A;
+
+// Brand & Status Accents
+$accent-primary:       #EA580C; // Primary Burnt Orange
+$accent-primary-hover: #C2410C; // Burnt Orange Hover
+$accent-soft:          #FFF7ED; // Soft Peach tint
+$accent-soft-border:   #FED7AA; // Soft Peach border
+$status-green:         #15803D; // Forest Green active status
+$status-green-bg:      #DCFCE7; // Forest Green tint
 $accent-rating:        #F59E0B;
 $accent-wishlist:      #E11D48;
 
 // Typography
-$font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-$font-body:    'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+$font-heading: 'Neue Machina', 'Syne', -apple-system, BlinkMacSystemFont, sans-serif;
+$font-body:    'Manrope', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 
 // Border Radius
-$radius-xl:   24px;
-$radius-lg:   20px;
-$radius-md:   12px;
+$radius-xl:   20px;
+$radius-lg:   16px;
+$radius-md:   10px;
 $radius-sm:   8px;
 $radius-pill: 9999px;
 
@@ -31,10 +44,12 @@ $radius-pill: 9999px;
 $ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
 $ease-std:    cubic-bezier(0.4, 0, 0.2, 1);
 
-// Shadows
-$shadow-float: 0 16px 36px -8px rgba(24, 24, 27, 0.12), 0 4px 12px -2px rgba(24, 24, 27, 0.05);
-$shadow-card:  0 2px 8px -2px rgba(24, 24, 27, 0.06), 0 1px 3px rgba(24, 24, 27, 0.04);
-$shadow-nav:   0 1px 0 0 $border-subtle;
+// Shadows & Focus
+$shadow-float:      0 16px 36px -8px rgba(24, 24, 27, 0.12), 0 4px 12px -2px rgba(24, 24, 27, 0.05);
+$shadow-card:       0 1px 3px rgba(24, 24, 27, 0.03);
+$shadow-card-hover: 0 6px 20px rgba(24, 24, 27, 0.05);
+$shadow-focus:      0 0 0 3px rgba(234, 88, 12, 0.14);
+$shadow-nav:        0 1px 0 0 $border-subtle;
 
 // Layout
 $max-width:    1420px;

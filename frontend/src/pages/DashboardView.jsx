@@ -16,6 +16,7 @@ import { mockProducts } from '../data/mockProducts';
 import Toast from '../components/Toast/Toast';
 import ConfirmModal from '../components/ConfirmModal/ConfirmModal';
 import { navigate, goBack } from '../utils/navigation';
+import styles from './DashboardView.module.scss';
 
 export default function DashboardView({ type = 'addresses' }) {
   const { user, updateUserAddresses } = useAuth();
@@ -848,146 +849,64 @@ export default function DashboardView({ type = 'addresses' }) {
               </div>
             </div>
           ) : (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                gap: 24,
-              }}
-            >
+            <div className={styles.wishlistGrid}>
               {wishlistedProducts.map((prod) => (
-                <div
-                  key={prod._id}
-                  style={{
-                    background: '#FFFFFF',
-                    border: '1px solid #E6E1D6',
-                    borderRadius: 18,
-                    overflow: 'hidden',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    boxShadow: '0 4px 16px rgba(24, 24, 27, 0.04)',
-                    transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-                  }}
-                >
+                <div key={prod._id} className={styles.wishlistCard}>
                   {/* Image container */}
-                  <div style={{ position: 'relative', width: '100%', height: 210, background: '#F4F1EA', overflow: 'hidden' }}>
+                  <div className={styles.wishlistImgWrap}>
                     <img
                       src={prod.image}
                       alt={prod.title}
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        cursor: 'pointer',
-                      }}
+                      className={styles.wishlistImg}
                       onClick={() => navigate(`/product/${prod._id}`)}
                     />
-                    <span
-                      style={{
-                        position: 'absolute',
-                        top: 12,
-                        left: 12,
-                        background: '#18181B',
-                        color: '#FFFFFF',
-                        borderRadius: 9999,
-                        padding: '3px 8px',
-                        fontSize: 11,
-                        fontWeight: 700,
-                      }}
-                    >
+                    <span className={styles.wishlistDiscountBadge}>
                       {prod.discount}% OFF
                     </span>
-                    <span
-                      style={{
-                        position: 'absolute',
-                        top: 12,
-                        right: 12,
-                        background: 'rgba(255, 255, 255, 0.94)',
-                        color: '#18181B',
-                        borderRadius: 9999,
-                        padding: '3px 8px',
-                        fontSize: 11,
-                        fontWeight: 600,
-                        boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
-                      }}
-                    >
+                    <span className={styles.wishlistCatBadge}>
                       {prod.category}
                     </span>
                   </div>
 
                   {/* Body details */}
-                  <div style={{ padding: '20px 22px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#F59E0B', fontWeight: 700, marginBottom: 6 }}>
+                  <div className={styles.wishlistBody}>
+                    <div className={styles.wishlistRatingRow}>
                       <span>★</span>
-                      <span style={{ color: '#18181B' }}>{prod.rating}</span>
-                      <span style={{ color: '#71717A', fontWeight: 500 }}>({prod.reviewCount})</span>
+                      <span className={styles.wishlistRatingVal}>{prod.rating}</span>
+                      <span className={styles.wishlistReviewCount}>({prod.reviewCount})</span>
                     </div>
 
                     <h4
-                      style={{
-                        fontFamily: "'Plus Jakarta Sans', sans-serif",
-                        fontSize: 15,
-                        fontWeight: 700,
-                        color: '#18181B',
-                        margin: '0 0 12px',
-                        lineHeight: 1.35,
-                        cursor: 'pointer',
-                      }}
+                      className={styles.wishlistTitle}
                       onClick={() => navigate(`/product/${prod._id}`)}
                     >
                       {prod.title}
                     </h4>
 
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 'auto', marginBottom: 18 }}>
-                      <span style={{ fontSize: 18, fontWeight: 800, color: '#18181B' }}>
+                    <div className={styles.wishlistPriceRow}>
+                      <span className={styles.wishlistPrice}>
                         ₹{prod.price.toLocaleString('en-IN')}
                       </span>
-                      <span style={{ fontSize: 13, color: '#A1A1AA', textDecoration: 'line-through' }}>
+                      <span className={styles.wishlistMrp}>
                         ₹{prod.mrp.toLocaleString('en-IN')}
                       </span>
                     </div>
 
                     {/* Action buttons: Move to Cart & Remove */}
-                    <div style={{ display: 'flex', gap: 8 }}>
+                    <div className={styles.wishlistActions}>
                       <button
                         onClick={() => handleMoveToCart(prod)}
-                        style={{
-                          flex: 1,
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: 6,
-                          padding: '10px 14px',
-                          background: '#18181B',
-                          color: '#FFFFFF',
-                          border: 'none',
-                          borderRadius: 9999,
-                          fontSize: 12.5,
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                        }}
+                        className={styles.moveToCartBtn}
                       >
-                        <ShoppingBag size={14} /> Move to Cart
+                        <ShoppingBag size={13} /> Move to Cart
                       </button>
 
                       <button
                         onClick={() => handleRemoveFromWishlist(prod)}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          padding: '10px 14px',
-                          background: '#FAF8F5',
-                          border: '1px solid #E6E1D6',
-                          color: '#71717A',
-                          borderRadius: 9999,
-                          fontSize: 12.5,
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                        }}
+                        className={styles.removeWishBtn}
                         title="Remove from Wishlist"
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={13} />
                       </button>
                     </div>
                   </div>

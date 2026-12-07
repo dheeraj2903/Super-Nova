@@ -231,9 +231,11 @@ export default function SellerDashboard() {
   const [editingProductId, setEditingProductId] = useState(null);
   const [formTitle, setFormTitle] = useState('');
   const [formPrice, setFormPrice] = useState('');
+  const [formMrp, setFormMrp] = useState('');
   const [formStock, setFormStock] = useState('25');
   const [formCategory, setFormCategory] = useState('Audio');
   const [formDescription, setFormDescription] = useState('');
+  const [formSpecs, setFormSpecs] = useState([{ label: '', value: '' }]);
   const [formImageFiles, setFormImageFiles] = useState([]);
   const [formImagePreviews, setFormImagePreviews] = useState([]);
   const [existingImages, setExistingImages] = useState([]);
@@ -287,7 +289,7 @@ export default function SellerDashboard() {
     } catch {
       // ignore
     }
-    showToast('Storefront settings saved');
+    showToast('Settings saved');
   };
 
   // Check seller role protection
@@ -298,6 +300,9 @@ export default function SellerDashboard() {
       _id: p._id,
       title: p.title,
       price: p.price,
+      mrp: p.mrp,
+      discount: p.discount,
+      specifications: p.specifications || [],
       category: p.category === 'Footwear' ? 'Apparel' : p.category === 'Bags' ? 'Accessories' : p.category,
       description: p.description,
       stock: idx % 4 === 1 ? 2 : 28,
@@ -328,6 +333,9 @@ export default function SellerDashboard() {
           _id: p._id || p.id || `p_${idx}`,
           title: p.title || p.name || 'Untitled Product',
           price: Number(p.price?.amount || p.price || 1999),
+          mrp: p.mrp ? Number(p.mrp) : undefined,
+          discount: p.discount,
+          specifications: Array.isArray(p.specifications) ? p.specifications : [],
           category: p.category || 'Accessories',
           description: p.description || '',
           stock: p.stock !== undefined ? Number(p.stock) : (idx % 3 === 0 ? 3 : 24),
@@ -417,9 +425,11 @@ export default function SellerDashboard() {
     setEditingProductId(null);
     setFormTitle('');
     setFormPrice('');
+    setFormMrp('');
     setFormStock('25');
     setFormCategory('Audio');
     setFormDescription('');
+    setFormSpecs([{ label: '', value: '' }]);
     setFormImageFiles([]);
     setFormImagePreviews([]);
     setExistingImages([]);
@@ -432,15 +442,47 @@ export default function SellerDashboard() {
     setEditingProductId(product._id);
     setFormTitle(product.title);
     setFormPrice(String(product.price));
+    setFormMrp(product.mrp ? String(product.mrp) : '');
     setFormStock(String(product.stock || 25));
     setFormCategory(product.category || 'Audio');
     setFormDescription(product.description || '');
+    setFormSpecs(
+      Array.isArray(product.specifications) && product.specifications.length > 0
+        ? product.specifications.map((s) => ({
+            label: s.label || s.key || '',
+            value: s.value || s.val || '',
+          }))
+        : [{ label: '', value: '' }]
+    );
     setFormImageFiles([]);
     setFormImagePreviews([]);
     setExistingImages(product.image ? [product.image] : []);
     setModalError('');
     setModalOpen(true);
   };
+
+  const handleAddSpecRow = () => {
+    setFormSpecs((prev) => [...prev, { label: '', value: '' }]);
+  };
+
+  const handleSpecChange = (index, field, val) => {
+    setFormSpecs((prev) =>
+      prev.map((row, idx) => (idx === index ? { ...row, [field]: val } : row))
+    );
+  };
+
+  const handleRemoveSpecRow = (index) => {
+    setFormSpecs((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
+  const computedDiscount = useMemo(() => {
+    const priceNum = Number(formPrice);
+    const mrpNum = Number(formMrp);
+    if (mrpNum > 0 && priceNum > 0 && mrpNum > priceNum) {
+      return Math.round(((mrpNum - priceNum) / mrpNum) * 100);
+    }
+    return 0;
+  }, [formPrice, formMrp]);
 
   const handleImageSelect = (e) => {
     const files = Array.from(e.target.files || []);
@@ -480,15 +522,27 @@ export default function SellerDashboard() {
       return;
     }
 
+    const parsedMrp = formMrp && Number(formMrp) > 0 ? Number(formMrp) : undefined;
+    const cleanedSpecs = formSpecs
+      .map((s) => ({ label: s.label.trim(), value: s.value.trim() }))
+      .filter((s) => s.label && s.value);
+
     try {
       setModalLoading(true);
 
       const formData = new FormData();
       formData.append('title', formTitle.trim());
       formData.append('price', String(formPrice));
+      if (parsedMrp !== undefined) {
+        formData.append('mrp', String(parsedMrp));
+      }
+      if (computedDiscount > 0) {
+        formData.append('discount', String(computedDiscount));
+      }
       formData.append('stock', String(formStock || 10));
       formData.append('category', formCategory);
       formData.append('description', formDescription.trim());
+      formData.append('specifications', JSON.stringify(cleanedSpecs));
 
       // Append files with field name 'images' for Multer / ImageKit
       formImageFiles.forEach(file => {
@@ -508,9 +562,12 @@ export default function SellerDashboard() {
             _id: 'prod_' + Date.now(),
             title: formTitle.trim(),
             price: Number(formPrice),
+            mrp: parsedMrp,
+            discount: computedDiscount,
             stock: Number(formStock),
             category: formCategory,
             description: formDescription.trim(),
+            specifications: cleanedSpecs,
             image: formImagePreviews[0] || 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=420&q=70',
             status: 'ACTIVE',
           };
@@ -521,23 +578,30 @@ export default function SellerDashboard() {
             _id: createdProduct._id || 'prod_' + Date.now(),
             title: createdProduct.title || formTitle.trim(),
             price: Number(createdProduct.price || formPrice),
+            mrp: createdProduct.mrp !== undefined ? Number(createdProduct.mrp) : parsedMrp,
+            discount: createdProduct.discount !== undefined ? Number(createdProduct.discount) : computedDiscount,
             stock: Number(createdProduct.stock || formStock),
             category: createdProduct.category || formCategory,
             description: createdProduct.description || formDescription.trim(),
+            specifications: Array.isArray(createdProduct.specifications) ? createdProduct.specifications : cleanedSpecs,
             image: formImagePreviews[0] || createdProduct.images?.[0]?.url || 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=420&q=70',
             status: 'ACTIVE',
           },
           ...prev,
         ]);
+        showToast('Product added to catalog');
       } else {
         // Edit Mode
         try {
           await productApi.patch(`/${editingProductId}`, {
             title: formTitle.trim(),
             price: Number(formPrice),
+            ...(parsedMrp !== undefined ? { mrp: parsedMrp } : { mrp: null }),
+            discount: computedDiscount,
             stock: Number(formStock),
             category: formCategory,
             description: formDescription.trim(),
+            specifications: cleanedSpecs,
           });
         } catch {
           // Fallback optimistic update
@@ -550,14 +614,18 @@ export default function SellerDashboard() {
                   ...p,
                   title: formTitle.trim(),
                   price: Number(formPrice),
+                  mrp: parsedMrp,
+                  discount: computedDiscount,
                   stock: Number(formStock),
                   category: formCategory,
                   description: formDescription.trim(),
+                  specifications: cleanedSpecs,
                   image: formImagePreviews[0] || existingImages[0] || p.image,
                 }
               : p
           )
         );
+        showToast('Product updated');
       }
 
       setModalOpen(false);
@@ -584,6 +652,7 @@ export default function SellerDashboard() {
       // Optimistic delete on failure
     }
     setProducts(prev => prev.filter(p => p._id !== id));
+    showToast('Product removed');
   };
 
   // ── Update Order Fulfillment Status ──
@@ -596,6 +665,7 @@ export default function SellerDashboard() {
     setOrders(prev =>
       prev.map(o => (o._id === orderId ? { ...o, status: newStatus } : o))
     );
+    showToast('Order status updated');
   };
 
   // ── Filtered Products for Catalog ──
@@ -1067,7 +1137,7 @@ export default function SellerDashboard() {
                   />
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div className={styles.catalogToolbarActions}>
                   <span className={styles.countTag}>{filteredProducts.length} Products Active</span>
                   <button
                     type="button"
@@ -1262,41 +1332,8 @@ export default function SellerDashboard() {
               TAB 4: SETTINGS
           ─────────────────────────────────────────────────────────── */}
           {activeTab === 'settings' && (
-            <div className={styles.settingsTwoCol}>
-              {/* Left Identity Card (reflects savedSettings) */}
-              <div className={styles.settingsIdentityCard}>
-                <div className={styles.settingsAvatar}>
-                  {getStoreInitials(savedSettings.storeName)}
-                </div>
-                <h3 className={styles.settingsIdentityName}>{savedSettings.storeName}</h3>
-                <p className={styles.settingsIdentityHandle}>
-                  @{user?.username || 'supernova_atelier'}
-                </p>
-                <div className={styles.settingsIdentityBadges}>
-                  <span className={styles.rolePillDark}>{user?.role || 'seller'}</span>
-                  <span className={savedSettings.isStoreOpen ? styles.activeBadge : styles.vacationBadge}>
-                    <span className={savedSettings.isStoreOpen ? styles.greenDot : styles.amberDot} />
-                    {savedSettings.isStoreOpen ? 'Verified Active' : 'Vacation Mode'}
-                  </span>
-                </div>
-                <div className={styles.settingsMetaDivider} />
-                <div className={styles.settingsMetaRow}>
-                  <span className={styles.settingsMetaLabel}>Commission Tier</span>
-                  <strong className={styles.settingsMetaValue}>0% Listing Fee</strong>
-                </div>
-                <div className={styles.settingsMetaRow}>
-                  <span className={styles.settingsMetaLabel}>Store URL</span>
-                  <strong
-                    className={styles.settingsMetaValue}
-                    style={{ color: '#C46210' }}
-                    title={`supernova.store/${user?.username || 'supernova_atelier'}`}
-                  >
-                    supernova.store/{user?.username || 'supernova_atelier'}
-                  </strong>
-                </div>
-              </div>
-
-              {/* Right Editable Form (reads/writes draftSettings) */}
+            <div className={styles.settingsContainer}>
+              {/* Clean & Airy Settings Form Card */}
               <form className={styles.profileCardLarge} onSubmit={handleSaveSettings}>
                 <h3 className={styles.settingsSectionTitle}>Storefront Settings</h3>
                 <p className={styles.settingsSectionDesc}>
@@ -1306,7 +1343,7 @@ export default function SellerDashboard() {
                 <div className={styles.settingsFormGrid}>
                   <div className={styles.formGroup}>
                     <label className={styles.formLabel} htmlFor="sellerStoreName">
-                      STORE NAME
+                      Store Name
                     </label>
                     <input
                       id="sellerStoreName"
@@ -1320,7 +1357,7 @@ export default function SellerDashboard() {
 
                   <div className={styles.formGroup}>
                     <label className={styles.formLabel} htmlFor="sellerContactEmail">
-                      CONTACT EMAIL
+                      Contact Email
                     </label>
                     <input
                       id="sellerContactEmail"
@@ -1334,7 +1371,7 @@ export default function SellerDashboard() {
 
                   <div className={styles.formGroup}>
                     <label className={styles.formLabel} htmlFor="sellerDispatchHub">
-                      DISPATCH HUB / ADDRESS
+                      Dispatch Hub
                     </label>
                     <input
                       id="sellerDispatchHub"
@@ -1371,7 +1408,7 @@ export default function SellerDashboard() {
 
                 <div className={styles.settingsSaveRow}>
                   <button type="submit" className={styles.primaryAddBtn}>
-                    Save Settings
+                    Save Changes
                   </button>
                 </div>
               </form>
@@ -1439,7 +1476,7 @@ export default function SellerDashboard() {
                     />
                   </div>
 
-                  <div className={styles.twoColRow}>
+                  <div className={styles.threeColRow}>
                     <div className={styles.formGroup}>
                       <label className={styles.formLabel} htmlFor="prodPrice">
                         PRICE (₹) *
@@ -1453,6 +1490,28 @@ export default function SellerDashboard() {
                         value={formPrice}
                         onChange={(e) => setFormPrice(e.target.value)}
                         required
+                      />
+                    </div>
+
+                    <div className={styles.formGroup}>
+                      <div className={styles.labelWithBadge}>
+                        <label className={styles.formLabel} htmlFor="prodMrp">
+                          MRP (₹)
+                        </label>
+                        {computedDiscount > 0 && (
+                          <span className={styles.discountPreviewPill}>
+                            {computedDiscount}% OFF
+                          </span>
+                        )}
+                      </div>
+                      <input
+                        id="prodMrp"
+                        type="number"
+                        min="0"
+                        className={styles.formInput}
+                        placeholder="4499"
+                        value={formMrp}
+                        onChange={(e) => setFormMrp(e.target.value)}
                       />
                     </div>
 
@@ -1507,60 +1566,106 @@ export default function SellerDashboard() {
                   </div>
                 </div>
 
-                {/* Right Column (40%): Product Images Upload & Strip */}
-                <div className={styles.formGroup}>
-                  <span className={styles.formLabel}>PRODUCT IMAGES</span>
-                  <input
-                    type="file"
-                    multiple
-                    accept="image/*"
-                    ref={fileInputRef}
-                    style={{ display: 'none' }}
-                    onChange={handleImageSelect}
-                  />
-                  <div
-                    className={styles.dropzoneBoxCompact}
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <UploadCloud size={22} style={{ color: '#71717A', marginBottom: 4 }} />
-                    <div style={{ fontSize: 12.5, fontWeight: 600, color: '#18181B' }}>
-                      Click to upload images
+                {/* Right Column (40%): Product Images Upload & Technical Specs */}
+                <div className={styles.modalRightCol}>
+                  <div className={styles.formGroup}>
+                    <span className={styles.formLabel}>PRODUCT IMAGES</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*"
+                      ref={fileInputRef}
+                      style={{ display: 'none' }}
+                      onChange={handleImageSelect}
+                    />
+                    <div
+                      className={styles.dropzoneBoxCompact}
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <UploadCloud size={22} style={{ color: '#71717A', marginBottom: 4 }} />
+                      <div style={{ fontSize: 12.5, fontWeight: 600, color: '#18181B' }}>
+                        Click to upload images
+                      </div>
+                      <div style={{ fontSize: 11, color: '#71717A' }}>
+                        PNG, JPG, WEBP up to 5MB
+                      </div>
                     </div>
-                    <div style={{ fontSize: 11, color: '#71717A' }}>
-                      PNG, JPG, WEBP up to 5MB
-                    </div>
+
+                    {(existingImages.length > 0 || formImagePreviews.length > 0) && (
+                      <div className={styles.previewThumbRow}>
+                        {existingImages.map((src, i) => (
+                          <div key={`ex-${i}`} className={styles.previewThumbWrap}>
+                            <img src={src} alt="Existing" className={styles.previewThumbImg} />
+                            <button
+                              type="button"
+                              className={styles.removeThumbBtn}
+                              onClick={() => removeExistingImage(i)}
+                              title="Remove image"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                        {formImagePreviews.map((src, i) => (
+                          <div key={`new-${i}`} className={styles.previewThumbWrap}>
+                            <img src={src} alt="Upload preview" className={styles.previewThumbImg} />
+                            <button
+                              type="button"
+                              className={styles.removeThumbBtn}
+                              onClick={() => removeSelectedImage(i)}
+                              title="Remove image"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
-                  {(existingImages.length > 0 || formImagePreviews.length > 0) && (
-                    <div className={styles.previewThumbRow}>
-                      {existingImages.map((src, i) => (
-                        <div key={`ex-${i}`} className={styles.previewThumbWrap}>
-                          <img src={src} alt="Existing" className={styles.previewThumbImg} />
+                  {/* Technical Specifications Key-Value Builder */}
+                  <div className={styles.specsBuilderSection}>
+                    <div className={styles.specsBuilderHeader}>
+                      <span className={styles.formLabel}>TECHNICAL SPECIFICATIONS</span>
+                      <button
+                        type="button"
+                        className={styles.addSpecBtn}
+                        onClick={handleAddSpecRow}
+                      >
+                        + Add Row
+                      </button>
+                    </div>
+
+                    <div className={styles.specsBuilderList}>
+                      {formSpecs.map((spec, idx) => (
+                        <div key={idx} className={styles.specBuilderRow}>
+                          <input
+                            type="text"
+                            className={styles.specInput}
+                            placeholder="Label (e.g. Material)"
+                            value={spec.label}
+                            onChange={(e) => handleSpecChange(idx, 'label', e.target.value)}
+                          />
+                          <input
+                            type="text"
+                            className={styles.specInput}
+                            placeholder="Value (e.g. Full-Grain Leather)"
+                            value={spec.value}
+                            onChange={(e) => handleSpecChange(idx, 'value', e.target.value)}
+                          />
                           <button
                             type="button"
-                            className={styles.removeThumbBtn}
-                            onClick={() => removeExistingImage(i)}
-                            title="Remove image"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      ))}
-                      {formImagePreviews.map((src, i) => (
-                        <div key={`new-${i}`} className={styles.previewThumbWrap}>
-                          <img src={src} alt="Upload preview" className={styles.previewThumbImg} />
-                          <button
-                            type="button"
-                            className={styles.removeThumbBtn}
-                            onClick={() => removeSelectedImage(i)}
-                            title="Remove image"
+                            className={styles.removeSpecBtn}
+                            onClick={() => handleRemoveSpecRow(idx)}
+                            title="Remove row"
+                            aria-label="Remove specification row"
                           >
                             ×
                           </button>
                         </div>
                       ))}
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1594,8 +1699,8 @@ export default function SellerDashboard() {
       ─────────────────────────────────────────────────────────── */}
       {selectedOrderDetails && (
         <div className={styles.modalOverlay} role="dialog" aria-modal="true">
-          <div className={styles.modalCard} style={{ maxWidth: 540 }}>
-            <div className={styles.modalHeader}>
+          <div className={styles.orderModalCard}>
+            <div className={styles.orderModalHeader}>
               <h3 className={styles.modalTitle}>
                 Order #{selectedOrderDetails.orderNumber}
               </h3>
@@ -1603,51 +1708,43 @@ export default function SellerDashboard() {
                 type="button"
                 className={styles.closeModalBtn}
                 onClick={() => setSelectedOrderDetails(null)}
+                aria-label="Close order details"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ background: '#FAF8F5', borderRadius: 12, padding: 14 }}>
+            <div className={styles.orderModalBody}>
+              <div className={styles.orderCustomerCard}>
                 <span className={styles.fieldLabel}>CUSTOMER &amp; DELIVERY ADDRESS</span>
-                <div style={{ fontWeight: 600, color: '#18181B', marginTop: 4 }}>
+                <div className={styles.orderCustomerName}>
                   {selectedOrderDetails.customer.name}
                 </div>
-                <div style={{ fontSize: 13, color: '#57534E', marginTop: 2 }}>
+                <div className={styles.orderCustomerAddress}>
                   {selectedOrderDetails.customer.address}
                 </div>
-                <div style={{ fontSize: 12, color: '#71717A', marginTop: 4 }}>
+                <div className={styles.orderCustomerContact}>
                   {selectedOrderDetails.customer.email} • {selectedOrderDetails.customer.phone}
                 </div>
               </div>
 
-              <div>
+              <div className={styles.orderItemsSection}>
                 <span className={styles.fieldLabel}>ITEMIZED BREAKDOWN</span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
+                <div className={styles.orderItemsList}>
                   {selectedOrderDetails.items.map((it, idx) => (
-                    <div
-                      key={idx}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        borderBottom: '1px solid #F2EFE9',
-                        paddingBottom: 8,
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div key={idx} className={styles.orderItemRow}>
+                      <div className={styles.orderItemLeft}>
                         <img
                           src={it.image}
                           alt=""
-                          style={{ width: 36, height: 36, borderRadius: 6, objectFit: 'cover' }}
+                          className={styles.orderItemThumb}
                         />
-                        <div>
-                          <div style={{ fontSize: 13, fontWeight: 600 }}>{it.title}</div>
-                          <div style={{ fontSize: 11, color: '#71717A' }}>Qty: {it.quantity}</div>
+                        <div className={styles.orderItemInfo}>
+                          <div className={styles.orderItemTitle}>{it.title}</div>
+                          <div className={styles.orderItemQty}>Qty: {it.quantity}</div>
                         </div>
                       </div>
-                      <div style={{ fontWeight: 700, fontSize: 13.5 }}>
+                      <div className={styles.orderItemPrice}>
                         ₹{(it.price * it.quantity).toLocaleString('en-IN')}
                       </div>
                     </div>
@@ -1655,29 +1752,21 @@ export default function SellerDashboard() {
                 </div>
               </div>
 
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  paddingTop: 8,
-                  borderTop: '1px solid #E7E3DC',
-                }}
-              >
-                <span style={{ fontWeight: 700 }}>Total Paid:</span>
-                <span style={{ fontSize: 18, fontWeight: 800, color: '#18181B' }}>
+              <div className={styles.orderTotalRow}>
+                <span className={styles.orderTotalLabel}>Total Paid</span>
+                <span className={styles.orderTotalValue}>
                   ₹{selectedOrderDetails.totalAmount.toLocaleString('en-IN')}
                 </span>
               </div>
             </div>
 
-            <div className={styles.modalFooter}>
+            <div className={styles.orderModalFooter}>
               <button
                 type="button"
-                className={styles.submitBtn}
+                className={styles.orderCloseBtn}
                 onClick={() => setSelectedOrderDetails(null)}
               >
-                Close Details
+                Close
               </button>
             </div>
           </div>

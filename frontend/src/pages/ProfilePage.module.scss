@@ -2,18 +2,24 @@
 
 .page {
   min-height: 78vh;
-  background: #FAF8F5;
+  width: 100%;
+  min-width: 0;
+  background: #F7F6F2;
   padding: 24px 24px 56px;
   box-sizing: border-box;
+  overflow-x: hidden;
 
-  @media (max-width: 640px) {
-    padding: 16px 16px 40px;
+  @media (max-width: 768px) {
+    padding: 16px 14px 40px;
   }
 }
 
 .container {
   max-width: 1120px;
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 .header {
@@ -24,26 +30,27 @@
   display: inline-block;
   font-family: $font-body;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #C25E24;
+  color: $accent-primary;
   margin-bottom: 4px;
 }
 
 .title {
   font-family: $font-heading;
   font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #18181B;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: $text-primary;
   margin: 0 0 4px;
 }
 
 .subtitle {
   font-family: $font-body;
   font-size: 13.5px;
-  color: #57534E;
+  font-weight: 300;
+  color: $text-muted;
   margin: 0;
 }
 
@@ -52,22 +59,28 @@
   grid-template-columns: minmax(0, 65%) minmax(0, 35%);
   gap: 24px;
   align-items: start;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 
   @media (max-width: 860px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 }
 
 .card {
-  background: #FFFFFF;
-  border: 1px solid #EAE3D9;
-  border-radius: 16px;
+  width: 100%;
+  min-width: 0;
+  background: $bg-card;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-lg;
   padding: 24px;
   box-sizing: border-box;
-  box-shadow: 0 2px 10px rgba(24, 24, 27, 0.02);
+  box-shadow: $shadow-card;
 
-  @media (max-width: 640px) {
-    padding: 18px;
+  @media (max-width: 768px) {
+    padding: 16px;
   }
 }
 
@@ -87,6 +100,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
+  flex: 1;
   min-width: 0;
 }
 
@@ -94,9 +108,9 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #FDF3EB;
-  border: 1px solid #F5DEC9;
-  color: #C25E24;
+  background: $accent-soft;
+  border: 1px solid $accent-soft-border;
+  color: $accent-primary;
   font-family: $font-heading;
   font-size: 17px;
   font-weight: 700;
@@ -132,42 +146,73 @@
   text-overflow: ellipsis;
 }
 
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .editBtn {
   padding: 8px 18px;
   border-radius: 999px;
-  border: 1px solid #EAE3D9;
-  background: #FFFFFF;
-  color: #18181B;
+  border: 1px solid $border-input;
+  background: $bg-card;
+  color: $text-primary;
   font-family: $font-body;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.18s ease;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 
   &:hover {
-    border-color: #C25E24;
-    color: #C25E24;
-    background: #FDF3EB;
+    border-color: $accent-primary;
+    color: $accent-primary;
+    background: $accent-soft;
+  }
+}
+
+.cancelBtn {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid #E7E3DC;
+  background: #FFFFFF;
+  color: #57534E;
+  font-family: $font-body;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease;
+
+  &:hover:not(:disabled) {
+    background: #F7F6F2;
+    color: #18181B;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 }
 
 .saveBtn {
   padding: 8px 18px;
   border-radius: 999px;
-  border: 1px solid #C25E24;
-  background: #C25E24;
+  border: 1px solid $accent-primary;
+  background: $accent-primary;
   color: #FFFFFF;
   font-family: $font-body;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.18s ease, border-color 0.18s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s $ease-luxury;
 
   &:hover:not(:disabled) {
-    background: #B45309;
-    border-color: #B45309;
+    background: $accent-primary-hover;
+    border-color: $accent-primary-hover;
   }
 
   &:disabled {
@@ -193,12 +238,12 @@
 }
 
 .peachIconBox {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: #FDF3EB;
-  border: 1px solid #F5DEC9;
-  color: #C25E24;
+  width: 32px;
+  height: 32px;
+  border-radius: $radius-sm;
+  background: $accent-soft;
+  border: 1px solid $accent-soft-border;
+  color: $accent-primary;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -216,16 +261,23 @@
 
 .fieldsGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+  width: 100%;
+  min-width: 0;
+
+  > div {
+    min-width: 0;
+  }
 
   @media (max-width: 580px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .fieldFull {
   grid-column: 1 / -1;
+  min-width: 0;
 }
 
 .fieldLabel {
@@ -239,24 +291,37 @@
 
 .fieldInput {
   width: 100%;
+  height: 42px;
+  min-width: 0;
+  max-width: 100%;
   padding: 10px 13px;
-  border-radius: 10px;
-  border: 1px solid #EAE3D9;
-  background: #FAF8F5;
+  border-radius: $radius-md;
+  border: 1px solid $border-input;
+  background: $bg-canvas;
   font-family: $font-body;
   font-size: 13.5px;
-  color: #18181B;
+  font-weight: 400;
+  color: $text-primary;
   box-sizing: border-box;
   outline: none;
-  transition: border-color 0.16s ease, background 0.16s ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:not(:read-only) {
+    background: $bg-card;
+    border-color: $border-input;
+    cursor: text;
+  }
 
   &:focus:not(:read-only) {
-    border-color: #C25E24;
-    background: #FFFFFF;
+    border-color: $accent-primary;
+    background: $bg-card;
+    box-shadow: $shadow-focus;
   }
 
   &:read-only {
-    color: #57534E;
+    color: $text-secondary;
     cursor: default;
   }
 }
@@ -283,16 +348,18 @@
   align-items: flex-start;
   gap: 10px;
   padding: 14px;
-  border-radius: 12px;
-  border: 1px solid #EAE3D9;
-  background: #FAF8F5;
+  border-radius: $radius-lg;
+  border: 1px solid $border-subtle;
+  background: $bg-card;
+  box-shadow: $shadow-card;
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s $ease-luxury;
 
   &:hover {
-    border-color: #F5DEC9;
-    background: #FFFFFF;
+    border-color: $border-hover;
+    box-shadow: $shadow-card-hover;
+    background: $bg-card;
     transform: translateY(-2px);
   }
 }

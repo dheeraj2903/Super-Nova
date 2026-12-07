@@ -91,7 +91,7 @@
 
   &.confirmed {
     background: rgba(196, 98, 16, 0.12);
-    color: #C46210;
+    color: #EA580C;
     border: 1px solid rgba(196, 98, 16, 0.25);
   }
 
@@ -186,8 +186,8 @@
   }
 
   .current & {
-    background: #C46210;
-    border-color: #C46210;
+    background: #EA580C;
+    border-color: #EA580C;
     color: #FFFFFF;
     box-shadow: 0 0 0 4px rgba(196, 98, 16, 0.2);
   }
@@ -209,7 +209,7 @@
   color: #A1A1AA;
 
   .current & {
-    color: #C46210;
+    color: #EA580C;
     font-weight: 600;
   }
 }

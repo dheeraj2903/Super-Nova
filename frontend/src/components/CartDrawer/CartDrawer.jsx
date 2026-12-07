@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { X, Plus, Minus, ShoppingBag } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import styles from './CartDrawer.module.scss';
@@ -10,7 +11,7 @@ export default function CartDrawer({ isOpen, onClose, items, setItems, onCheckou
 
   const subtotal = currentItems.reduce((s, i) => s + (i.price || 0) * (i.qty || 1), 0);
 
-  return (
+  const drawerContent = (
     <>
       {/* Overlay */}
       {isOpen && (
@@ -23,16 +24,16 @@ export default function CartDrawer({ isOpen, onClose, items, setItems, onCheckou
 
       <aside
         className={`${styles.drawer} ${isOpen ? styles.open : ''}`}
-        aria-label="Shopping cart"
+        aria-label="Your Bag"
         role="dialog"
         aria-modal="true"
       >
         <div className={styles.head}>
           <div>
-            <h2 className={styles.title}>Your Cart</h2>
+            <h2 className={styles.title}>Your Bag</h2>
             <p className={styles.count}>{currentItems.length} {currentItems.length === 1 ? 'item' : 'items'}</p>
           </div>
-          <button className={styles.closeBtn} onClick={onClose} aria-label="Close cart">
+          <button className={styles.closeBtn} onClick={onClose} aria-label="Close bag">
             <X size={18} strokeWidth={2} />
           </button>
         </div>
@@ -96,4 +97,9 @@ export default function CartDrawer({ isOpen, onClose, items, setItems, onCheckou
       </aside>
     </>
   );
+
+  if (typeof document !== 'undefined') {
+    return createPortal(drawerContent, document.body);
+  }
+  return drawerContent;
 }

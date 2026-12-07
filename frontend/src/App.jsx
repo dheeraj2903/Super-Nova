@@ -102,7 +102,10 @@ function AppContent() {
   useEffect(() => {
     if (currentPath === '/cart') {
       setCartOpen(true);
+    } else {
+      setCartOpen(false);
     }
+    setBuddyOpen(false);
   }, [currentPath, setCartOpen]);
 
   useEffect(() => {
@@ -114,92 +117,6 @@ function AppContent() {
   useEffect(() => {
     const timer = setTimeout(() => setPageLoading(false), GLOBAL_SKELETON_MS);
     return () => clearTimeout(timer);
-  }, []);
-
-  // Lightweight global smooth-scroll inertia controller (damped lerp on desktop wheel events)
-  useEffect(() => {
-    if (typeof window === 'undefined' || window.matchMedia('(pointer: coarse)').matches) {
-      return;
-    }
-
-    let currentY = window.scrollY;
-    let targetY = window.scrollY;
-    let isRunning = false;
-    let rafId = null;
-
-    const isScrollableElement = (target) => {
-      let el = target;
-      while (el && el !== document.body && el !== document.documentElement) {
-        if (
-          el.getAttribute('role') === 'dialog' ||
-          el.getAttribute('aria-modal') === 'true'
-        ) {
-          return true;
-        }
-        const style = window.getComputedStyle(el);
-        const overflowY = style.overflowY;
-        if ((overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 2) {
-          return true;
-        }
-        el = el.parentElement;
-      }
-      return false;
-    };
-
-    const updateScroll = () => {
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      targetY = Math.max(0, Math.min(maxScroll, targetY));
-      const diff = targetY - currentY;
-
-      if (Math.abs(diff) > 0.5) {
-        currentY += diff * 0.1;
-        window.scrollTo({ top: currentY, behavior: 'instant' });
-        rafId = requestAnimationFrame(updateScroll);
-      } else {
-        currentY = targetY;
-        window.scrollTo({ top: currentY, behavior: 'instant' });
-        isRunning = false;
-        rafId = null;
-        document.documentElement.style.scrollBehavior = 'smooth';
-      }
-    };
-
-    const handleWheel = (e) => {
-      if (isScrollableElement(e.target) || e.ctrlKey) {
-        targetY = window.scrollY;
-        currentY = window.scrollY;
-        return;
-      }
-
-      e.preventDefault();
-      document.documentElement.style.scrollBehavior = 'auto';
-
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      targetY = Math.max(0, Math.min(maxScroll, targetY + e.deltaY));
-
-      if (!isRunning) {
-        isRunning = true;
-        currentY = window.scrollY;
-        rafId = requestAnimationFrame(updateScroll);
-      }
-    };
-
-    const handleScrollSync = () => {
-      if (!isRunning) {
-        targetY = window.scrollY;
-        currentY = window.scrollY;
-      }
-    };
-
-    window.addEventListener('wheel', handleWheel, { passive: false });
-    window.addEventListener('scroll', handleScrollSync, { passive: true });
-
-    return () => {
-      window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('scroll', handleScrollSync);
-      if (rafId) cancelAnimationFrame(rafId);
-      document.documentElement.style.scrollBehavior = 'smooth';
-    };
   }, []);
 
   // Subtle IntersectionObserver scroll-reveal for below-the-fold sections
@@ -252,13 +169,67 @@ function AppContent() {
       ) {
         const url = new URL(anchor.href);
         e.preventDefault();
+        setCartOpen(false);
         window.history.pushState({}, '', url.pathname + url.search + url.hash);
         setCurrentPath(url.pathname);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }
     };
     document.addEventListener('click', handleLinkClick);
     return () => document.removeEventListener('click', handleLinkClick);
+  }, [setCartOpen]);
+
+  // Left-edge horizontal swipe-back gesture for mobile/touchscreens
+  useEffect(() => {
+    let startX = null;
+    let startY = null;
+
+    const isHorizontallyScrollable = (target) => {
+      let el = target instanceof Element ? target : null;
+      while (el && el !== document.body && el !== document.documentElement) {
+        const style = window.getComputedStyle(el);
+        const canScrollX =
+          (style.overflowX === 'auto' || style.overflowX === 'scroll') &&
+          el.scrollWidth > el.clientWidth;
+        if (canScrollX || el.tagName === 'TABLE') {
+          return true;
+        }
+        el = el.parentElement;
+      }
+      return false;
+    };
+
+    const handleTouchStart = (e) => {
+      if (e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      if (touch.clientX <= 28 && !isHorizontallyScrollable(e.target)) {
+        startX = touch.clientX;
+        startY = touch.clientY;
+      } else {
+        startX = null;
+        startY = null;
+      }
+    };
+
+    const handleTouchEnd = (e) => {
+      if (startX === null || startY === null || e.changedTouches.length === 0) return;
+      const touch = e.changedTouches[0];
+      const deltaX = touch.clientX - startX;
+      const deltaY = Math.abs(touch.clientY - startY);
+      startX = null;
+      startY = null;
+
+      if (deltaX > 70 && deltaY < 45 && window.history.length > 1) {
+        window.history.back();
+      }
+    };
+
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchend', handleTouchEnd);
+    };
   }, []);
 
   /* ── Category selection from strip ── */

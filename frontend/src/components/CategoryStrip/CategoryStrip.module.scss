@@ -23,7 +23,7 @@
 }
 
 .subtitle {
-  @include body-text(14px, $text-secondary);
+  @include body-text(14px, $text-muted, 300);
 }
 
 .viewAll {
@@ -66,25 +66,32 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  background: $bg-surface;
-  border: 1.5px solid $border-subtle;
+  background: $bg-card;
+  border: 1px solid $border-subtle;
   border-radius: $radius-lg;
+  box-shadow: $shadow-card;
   overflow: hidden;
   cursor: pointer;
   text-align: left;
   padding: 0;
   text-decoration: none;
   color: inherit;
-  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.18s $ease-luxury, box-shadow 0.2s ease;
 
-  &:hover {
-    border-color: $accent-primary;
-    box-shadow: 0 10px 24px -4px rgba(24, 24, 27, 0.08);
-    transform: translateY(-4px);
+  &:hover,
+  &:active {
+    border-color: $border-hover;
+    box-shadow: $shadow-card-hover;
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: scale(0.98);
   }
 
   &.active {
     border-color: $accent-primary;
+    background: $accent-soft;
     box-shadow: 0 0 0 1px $accent-primary;
   }
 }

@@ -23,7 +23,7 @@ export default function ProductCard({ product, onAddToCart, onBuyNow, onShowToas
     setAdded(true);
     setTimeout(() => {
       setAdded(false);
-    }, 1400);
+    }, 900);
   };
 
   const handleQuickBuy = (e) => {

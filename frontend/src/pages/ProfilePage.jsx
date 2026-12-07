@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   User,
   MapPin,
@@ -49,6 +49,7 @@ export default function ProfilePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const [supportOpen, setSupportOpen] = useState(false);
+  const fullNameInputRef = useRef(null);
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -58,7 +59,7 @@ export default function ProfilePage() {
   const [pincode, setPincode] = useState('');
   const [landmark, setLandmark] = useState('');
 
-  useEffect(() => {
+  const syncFieldsFromUser = useCallback(() => {
     if (!user) return;
     const saved = getSavedDetails(user.id || user._id);
     const derivedName = user.fullName
@@ -66,7 +67,7 @@ export default function ProfilePage() {
       : user.username || '';
 
     setFullName(saved.fullName || derivedName);
-    setEmail(user.email || saved.email || '');
+    setEmail(saved.email || user.email || '');
     setPhone(saved.phone || user.phone || '+91 98201 44521');
     setCityState(saved.cityState || 'Mumbai, Maharashtra');
     setStreetAddress(saved.streetAddress || '42 Kala Ghoda, Fort');
@@ -74,9 +75,24 @@ export default function ProfilePage() {
     setLandmark(saved.landmark || 'Near Jehangir Art Gallery');
   }, [user]);
 
+  useEffect(() => {
+    syncFieldsFromUser();
+  }, [syncFieldsFromUser]);
+
+  const handleStartEdit = () => {
+    setIsEditing(true);
+    requestAnimationFrame(() => {
+      fullNameInputRef.current?.focus();
+    });
+  };
+
+  const handleCancelEdit = () => {
+    syncFieldsFromUser();
+    setIsEditing(false);
+  };
+
   const showToast = (msg) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(''), 2800);
   };
 
   const handleSave = async (e) => {
@@ -131,7 +147,7 @@ export default function ProfilePage() {
 
     setIsSaving(false);
     setIsEditing(false);
-    showToast('Profile saved');
+    showToast('Profile updated');
   };
 
   if (authLoading || !user) {
@@ -178,14 +194,24 @@ export default function ProfilePage() {
               </div>
 
               {isEditing ? (
-                <button type="submit" className={styles.saveBtn} disabled={isSaving}>
-                  {isSaving ? 'Saving...' : 'Save Changes'}
-                </button>
+                <div className={styles.headerActions}>
+                  <button
+                    type="button"
+                    className={styles.cancelBtn}
+                    onClick={handleCancelEdit}
+                    disabled={isSaving}
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" className={styles.saveBtn} disabled={isSaving}>
+                    {isSaving ? 'Saving...' : 'Save Changes'}
+                  </button>
+                </div>
               ) : (
                 <button
                   type="button"
                   className={styles.editBtn}
-                  onClick={() => setIsEditing(true)}
+                  onClick={handleStartEdit}
                 >
                   Edit Profile
                 </button>
@@ -207,6 +233,7 @@ export default function ProfilePage() {
                     Full Name
                   </label>
                   <input
+                    ref={fullNameInputRef}
                     id="profile-fullname"
                     type="text"
                     className={styles.fieldInput}
@@ -381,7 +408,7 @@ export default function ProfilePage() {
         onClose={() => setSupportOpen(false)}
       />
 
-      {toastMessage && <Toast message={toastMessage} />}
+      {toastMessage && <Toast message={toastMessage} onClose={() => setToastMessage('')} />}
     </div>
   );
 }

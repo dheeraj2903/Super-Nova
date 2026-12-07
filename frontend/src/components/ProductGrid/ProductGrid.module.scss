@@ -45,7 +45,7 @@
 }
 
 .subtitle {
-  @include body-text(13.5px, $text-muted);
+  @include body-text(13.5px, $text-muted, 300);
 }
 
 // ── Controls ──────────────────────────────────────────────────────────────────
@@ -67,16 +67,18 @@
   font-size: 13px;
   font-weight: 500;
   color: $text-primary;
-  background: $bg-surface;
-  border: 1px solid $border-subtle;
+  background: $bg-card;
+  border: 1px solid $border-input;
   border-radius: $radius-pill;
   padding: 7px 14px;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  box-shadow: $shadow-card;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
-    border-color: $text-muted;
-    background: $bg-surface-hover;
+    border-color: $border-hover;
+    background: $bg-canvas;
+    box-shadow: $shadow-card-hover;
   }
 
   svg {
@@ -178,9 +180,20 @@
 // ── Product Grid ──────────────────────────────────────────────────────────────
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
   align-items: stretch;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+
+  @media (max-width: 1099px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
 }
 
 .cardReveal {

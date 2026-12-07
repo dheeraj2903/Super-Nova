@@ -15,25 +15,34 @@
 }
 
 .text {
-  font-family: $font-heading;
-  font-size: 20px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 16px;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.14em;
   color: #18181B;
   line-height: 1;
   display: inline-block;
+
+  @media (max-width: 768px) {
+    font-size: 15px;
+  }
 }
 
 .emblem {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 26px;
-  margin: 0 1.5px;
+  width: 28px;
+  height: 22px;
+  margin: 0 2px;
   position: relative;
   flex-shrink: 0;
   vertical-align: middle;
+
+  @media (max-width: 768px) {
+    width: 24px;
+    height: 18px;
+  }
 }
 
 .svg {

@@ -37,16 +37,43 @@
   font-family: $font-heading;
   font-size: $size;
   font-weight: $weight;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   line-height: 1.15;
   color: $text-primary;
 }
 
-@mixin body-text($size: 14px, $color: $text-secondary) {
+@mixin body-text($size: 14px, $color: $text-muted, $weight: 300) {
   font-family: $font-body;
   font-size: $size;
+  font-weight: $weight;
   color: $color;
-  line-height: 1.6;
+  line-height: 1.55;
+}
+
+@mixin eyebrow {
+  font-family: $font-body;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $accent-primary;
+}
+
+@mixin card-surface {
+  background: $bg-card;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s $ease-luxury;
+}
+
+@mixin card-interactive {
+  @include card-surface;
+
+  &:hover {
+    border-color: $border-hover;
+    box-shadow: $shadow-card-hover;
+  }
 }
 
 // ─── Line Clamp ───────────────────────────────────────────────────────────────
@@ -143,8 +170,6 @@
 
 // ─── Glass Card ──────────────────────────────────────────────────────────────
 @mixin glass-card {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(250, 248, 245, 0.96);
+  border: 1px solid rgba(230, 225, 214, 0.8);
 }

@@ -29,7 +29,7 @@
     transition: color 0.15s;
 
     &:hover {
-      color: #C46210;
+      color: #EA580C;
     }
   }
 
@@ -48,13 +48,13 @@
 // ── Header Row ────────────────────────────────────────────────────────────────
 .headerRow {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
   flex-wrap: wrap;
-  padding: 8px 0 12px;
-  border-bottom: 1px solid #E6E1D6;
-  margin-bottom: 12px;
+  padding: 8px 0 14px;
+  border-bottom: 1px solid #EAE6DF;
+  margin-bottom: 18px;
 }
 
 .titleArea {
@@ -66,9 +66,9 @@
 
 .title {
   font-family: $font-heading;
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   color: $text-primary;
   margin: 0;
   line-height: 1.15;
@@ -99,7 +99,7 @@
   gap: 4px;
   background: rgba(196, 98, 16, 0.08);
   border: 1px solid rgba(196, 98, 16, 0.25);
-  color: #C46210;
+  color: #EA580C;
   font-family: $font-body;
   font-size: 12px;
   font-weight: 600;
@@ -109,9 +109,9 @@
   transition: all 0.2s ease;
 
   &:hover {
-    background: #C46210;
+    background: #EA580C;
     color: #FFFFFF;
-    border-color: #C46210;
+    border-color: #EA580C;
   }
 }
 
@@ -128,8 +128,8 @@
   gap: 7px;
   height: 40px;
   padding: 0 16px;
-  background: #F2EFE9;
-  border: 1px solid #E6E1D6;
+  background: #F3F0EA;
+  border: 1px solid #EAE6DF;
   border-radius: $radius-pill;
   font-family: $font-body;
   font-size: 13.5px;
@@ -148,7 +148,7 @@
 }
 
 .filterBadge {
-  background: #C46210;
+  background: #EA580C;
   color: #FFFFFF;
   font-size: 11px;
   font-weight: 700;
@@ -172,7 +172,7 @@
   height: 40px;
   padding: 0 16px;
   background: #FFFFFF;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   border-radius: $radius-pill;
   font-family: $font-body;
   font-size: 13.5px;
@@ -201,7 +201,7 @@
   right: 0;
   min-width: 190px;
   background: #FFFFFF;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(24, 24, 27, 0.08);
   padding: 6px;
@@ -227,13 +227,13 @@
   transition: all 0.15s;
 
   &:hover {
-    background: #F2EFE9;
+    background: #F3F0EA;
     color: $text-primary;
   }
 
   &.sortActive {
-    background: #F2EFE9;
-    color: #C46210;
+    background: #F3F0EA;
+    color: #EA580C;
     font-weight: 600;
   }
 }
@@ -261,8 +261,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #F2EFE9;
-  border: 1px solid #E6E1D6;
+  background: #F3F0EA;
+  border: 1px solid #EAE6DF;
   border-radius: $radius-pill;
   padding: 4px 12px;
   font-family: $font-body;
@@ -284,14 +284,14 @@
   transition: color 0.15s;
 
   &:hover {
-    color: #C46210;
+    color: #EA580C;
   }
 }
 
 .clearAllBtn {
   background: none;
   border: none;
-  color: #C46210;
+  color: #EA580C;
   font-family: $font-body;
   font-size: 12.5px;
   font-weight: 600;
@@ -308,7 +308,7 @@
 // ── Main Two-Column Layout ────────────────────────────────────────────────────
 .layout {
   display: flex;
-  gap: 32px;
+  gap: 24px;
   align-items: flex-start;
   width: 100%;
   max-width: 1360px;
@@ -318,16 +318,16 @@
 
 // ── Left Sticky Sidebar ───────────────────────────────────────────────────────
 .sidebar {
-  width: 260px;
+  width: 220px;
   flex-shrink: 0;
   position: sticky;
   top: 78px;
   height: fit-content;
   align-self: start;
   background: #FFFFFF;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   border-radius: 16px;
-  box-shadow: 0 4px 20px -2px rgba(24, 24, 27, 0.05);
+  box-shadow: $shadow-card;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -386,13 +386,13 @@
   }
 
   &.catActive {
-    background: #F3EFEA;
-    color: #1C1917;
+    background: #FFF7ED;
+    color: #EA580C;
     font-weight: 600;
-    border-radius: 6px;
+    border-radius: 8px;
 
     .catCount {
-      color: #57534E;
+      color: #EA580C;
       font-weight: 600;
     }
   }
@@ -432,7 +432,7 @@
   height: 32px;
   padding: 0 6px 0 20px;
   background: #FFFFFF;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   border-radius: 6px;
   font-family: $font-body;
   font-size: 12px;
@@ -441,7 +441,7 @@
   transition: border-color 0.15s;
 
   &:focus {
-    border-color: #C46210;
+    border-color: #EA580C;
   }
 
   &::placeholder {
@@ -456,21 +456,25 @@
 
 .applyPriceBtn {
   width: 100%;
-  height: 32px;
+  height: 36px;
   padding: 0 12px;
-  background: #292524;
-  border: 1px solid #292524;
-  border-radius: 999px;
+  background: #EA580C;
+  border: 1px solid #EA580C;
+  border-radius: 10px;
   font-family: $font-body;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: #FAF8F5;
+  color: #FFFFFF;
   cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
 
   &:hover {
-    background: #1C1917;
-    border-color: #1C1917;
+    background: #C2410C;
+    border-color: #C2410C;
+  }
+
+  &:active {
+    transform: scale(0.98);
   }
 }
 
@@ -492,7 +496,7 @@
   user-select: none;
 
   input {
-    accent-color: #C46210;
+    accent-color: #EA580C;
     cursor: pointer;
   }
 
@@ -505,9 +509,9 @@
 .resetBtn {
   width: 100%;
   height: 34px;
-  background: #FAF8F5;
+  background: #F7F6F2;
   color: #18181B;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   border-radius: 6px;
   font-family: $font-body;
   font-size: 12px;
@@ -516,8 +520,8 @@
   transition: all 0.2s $ease-luxury;
 
   &:hover {
-    border-color: #C46210;
-    color: #C46210;
+    border-color: #EA580C;
+    color: #EA580C;
   }
 }
 
@@ -526,7 +530,6 @@
   position: fixed;
   inset: 0;
   background: rgba(17, 17, 17, 0.45);
-  backdrop-filter: blur(4px);
   z-index: 70;
   animation: fadeIn 0.2s ease-out;
 }
@@ -542,7 +545,7 @@
   left: 0;
   bottom: 0;
   width: min(340px, 85vw);
-  background: #FAF8F5;
+  background: #F7F6F2;
   z-index: 71;
   display: flex;
   flex-direction: column;
@@ -560,8 +563,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 20px 24px;
-  background: #F2EFE9;
-  border-bottom: 1px solid #E6E1D6;
+  background: #F3F0EA;
+  border-bottom: 1px solid #EAE6DF;
 
   h3 {
     margin: 0;
@@ -596,14 +599,14 @@
 
 .mobileDrawerFoot {
   padding: 16px 24px;
-  border-top: 1px solid #E6E1D6;
-  background: #F2EFE9;
+  border-top: 1px solid #EAE6DF;
+  background: #F3F0EA;
 }
 
 .mobileApplyBtn {
   width: 100%;
   height: 44px;
-  background: #C46210;
+  background: #EA580C;
   color: #FFFFFF;
   border: none;
   border-radius: $radius-pill;
@@ -614,7 +617,7 @@
   transition: background 0.15s;
 
   &:hover {
-    background: #A8500A;
+    background: #C2410C;
   }
 }
 
@@ -629,16 +632,17 @@
 
 .productGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
   align-items: stretch;
 
-  @media (max-width: 1120px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (max-width: 1099px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  @media (max-width: 640px) {
-    grid-template-columns: 1fr;
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 }
 
@@ -650,8 +654,8 @@
   justify-content: center;
   text-align: center;
   padding: 64px 20px;
-  background: #F2EFE9;
-  border: 1px solid #E6E1D6;
+  background: #F3F0EA;
+  border: 1px solid #EAE6DF;
   border-radius: 16px;
   gap: 16px;
 }
@@ -680,9 +684,9 @@
 .emptyResetBtn {
   height: 40px;
   padding: 0 22px;
-  background: #FAF8F5;
+  background: #F7F6F2;
   color: #18181B;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   border-radius: $radius-pill;
   font-family: $font-body;
   font-size: 13.5px;
@@ -691,15 +695,15 @@
   transition: all 0.2s $ease-luxury;
 
   &:hover {
-    border-color: #C46210;
-    color: #C46210;
+    border-color: #EA580C;
+    color: #EA580C;
   }
 }
 
 // ── Skeleton Shimmer (220ms filter transition) ────────────────────────────────
 .skeleton {
   background: #FFFFFF;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   border-radius: $radius-lg;
   overflow: hidden;
   display: flex;
@@ -751,7 +755,7 @@
   height: 38px;
   padding: 0 16px;
   background: #FFFFFF;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   border-radius: 8px;
   font-family: $font-body;
   font-size: 13px;
@@ -762,7 +766,7 @@
 
   &:hover:not(:disabled) {
     border-color: #D4CEBF;
-    background: #F2EFE9;
+    background: #F3F0EA;
   }
 
   &:disabled {
@@ -775,7 +779,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   background: #FFFFFF;
   font-family: $font-body;
   font-size: 13px;
@@ -790,12 +794,12 @@
 
   &:hover {
     border-color: #D4CEBF;
-    background: #F2EFE9;
+    background: #F3F0EA;
   }
 
   &.pageActive {
-    background: #C46210;
-    border-color: #C46210;
+    background: #EA580C;
+    border-color: #EA580C;
     color: #FFFFFF;
   }
 }

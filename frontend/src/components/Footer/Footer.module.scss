@@ -2,10 +2,16 @@
 @use '../../styles/mixins' as *;
 
 .footer {
-  border-top: 1px solid #E6E1D6;
-  background: #F2EFE9;
-  padding: 26px 0 18px;
+  border-top: 1px solid $border-subtle;
+  background: $bg-card;
+  padding: 28px 0 20px;
   margin-top: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+
+  @media (max-width: 768px) {
+    padding: 28px 16px;
+  }
 }
 
 .inner {
@@ -13,6 +19,10 @@
   width: 94%;
   margin: 0 auto;
   padding: 0;
+
+  @media (max-width: 768px) {
+    width: 100%;
+  }
 }
 
 .top {
@@ -27,9 +37,10 @@
     gap: 24px;
   }
 
-  @media (max-width: 520px) {
-    grid-template-columns: 1fr;
-    gap: 20px;
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-bottom: 18px;
   }
 }
 
@@ -37,24 +48,29 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+
+  @media (max-width: 768px) {
+    grid-column: 1 / -1;
+    gap: 8px;
+  }
 }
 
 .wordmark {
-  font-family: $font-heading;
-  font-size: 19px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 16px;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.14em;
   color: $text-primary;
   text-decoration: none;
 }
 
 .dot {
-  color: #C46210;
+  color: $accent-primary;
   display: inline-block;
 }
 
 .tagline {
-  @include body-text(13px, $text-muted);
+  @include body-text(13px, $text-muted, 300);
   max-width: 220px;
   line-height: 1.6;
 }
@@ -104,11 +120,11 @@
 }
 
 .highlightLink {
-  color: #C46210 !important;
+  color: #EA580C !important;
   font-weight: 600;
 
   &:hover {
-    color: #A8500A !important;
+    color: #C2410C !important;
     text-decoration: underline;
   }
 }

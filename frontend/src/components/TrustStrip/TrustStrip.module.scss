@@ -11,10 +11,11 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 24px;
-  background: #F2EFE9;
-  border: 1px solid #E6E1D6;
-  border-radius: $radius-xl;
-  padding: 32px 40px;
+  background: $bg-card;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  padding: 28px 36px;
 
   @media (max-width: 960px) {
     grid-template-columns: repeat(2, 1fr);
@@ -36,20 +37,26 @@
 }
 
 .icon {
-  color: $text-primary;
+  color: $accent-primary;
+  background: $accent-soft;
+  border: 1px solid $accent-soft-border;
+  border-radius: $radius-sm;
+  padding: 6px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   margin-top: 2px;
 }
 
 .label {
-  font-family: $font-heading;
+  font-family: $font-body;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   color: $text-primary;
   margin-bottom: 3px;
 }
 
 .sub {
-  @include body-text(12px, $text-muted);
+  @include body-text(12.5px, $text-muted, 300);
 }

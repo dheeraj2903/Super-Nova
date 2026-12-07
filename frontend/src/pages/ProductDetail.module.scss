@@ -3,7 +3,7 @@
 
 .detailPage {
   min-height: 100vh;
-  background: #FAF8F5;
+  background: #F7F6F2;
   padding: 20px 0 64px;
 }
 
@@ -97,35 +97,39 @@
 }
 
 .thumbBtn {
-  width: 64px;
-  height: 64px;
-  border-radius: 10px;
-  border: 1.5px solid #E6E1D6;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  border: 1px solid #E5DFD5;
   background: #FFFFFF;
-  padding: 3px;
+  padding: 2px;
   cursor: pointer;
   overflow: hidden;
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
 
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 7px;
+    border-radius: 9px;
   }
 
   &:hover {
-    border-color: #18181B;
+    border-color: #292524;
+  }
+
+  &:active {
+    transform: scale(0.96);
   }
 
   &.thumbActive {
-    border-color: #C46210;
-    box-shadow: 0 0 0 2px rgba(196, 98, 16, 0.2);
+    border-color: #D97706;
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.22);
   }
 
   @media (max-width: 640px) {
-    width: 58px;
-    height: 58px;
+    width: 56px;
+    height: 56px;
     flex-shrink: 0;
   }
 }
@@ -133,11 +137,12 @@
 .studioStage {
   position: relative;
   flex: 1;
-  height: 430px;
-  max-height: 430px;
-  background: #FFFFFF;
-  border: 1px solid #E6E1D6;
-  border-radius: 18px;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 520px;
+  background: #F5F2EC;
+  border: 1px solid #E5DFD5;
+  border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 12px 30px rgba(24, 24, 27, 0.04);
   display: flex;
@@ -145,8 +150,7 @@
   justify-content: center;
 
   @media (max-width: 640px) {
-    height: auto;
-    max-height: 380px;
+    max-height: 400px;
     aspect-ratio: 1 / 1;
   }
 }
@@ -199,9 +203,9 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #57534E;
-  background: #F2EFE9;
-  border: 1px solid #E6E1D6;
-  padding: 3px 10px;
+  background: #F5F2EC;
+  border: 1px solid #E5DFD5;
+  padding: 4px 11px;
   border-radius: $radius-pill;
 }
 
@@ -210,7 +214,7 @@
   height: 36px;
   border-radius: 50%;
   background: #FFFFFF;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -257,7 +261,7 @@
   transition: color 0.18s ease;
 
   &:hover {
-    color: #C46210;
+    color: #EA580C;
   }
 
   .ratingStars {
@@ -275,9 +279,9 @@
 // ── Price Block ──
 .priceBlock {
   background: #FFFFFF;
-  border: 1px solid #E6E1D6;
-  border-radius: 12px;
-  padding: 12px 16px;
+  border: 1px solid #E5DFD5;
+  border-radius: 14px;
+  padding: 14px 18px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -286,13 +290,14 @@
 .priceRow {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
 .currentPrice {
-  font-family: $font-heading;
+  font-family: 'Manrope', sans-serif;
   font-size: 26px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: #18181B;
   font-variant-numeric: tabular-nums;
@@ -312,10 +317,10 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #C46210;
-  background: rgba(196, 98, 16, 0.1);
-  border: 1px solid rgba(196, 98, 16, 0.25);
-  padding: 2px 8px;
+  color: #EA580C;
+  background: #FFF7ED;
+  border: 1px solid #FED7AA;
+  padding: 3px 9px;
   border-radius: $radius-pill;
   font-variant-numeric: tabular-nums;
 }
@@ -370,7 +375,7 @@
   gap: 7px;
   padding: 6px 14px;
   border-radius: $radius-pill;
-  border: 1.5px solid #E6E1D6;
+  border: 1.5px solid #EAE6DF;
   background: #FFFFFF;
   color: #57534E;
   font-family: $font-body;
@@ -413,7 +418,7 @@
 .stepper {
   display: inline-flex;
   align-items: center;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   background: #FFFFFF;
   border-radius: $radius-pill;
   overflow: hidden;
@@ -487,7 +492,7 @@
   gap: 9px;
   height: 46px;
   background: #292524;
-  color: #FAF8F5;
+  color: #F7F6F2;
   border: 1px solid #292524;
   border-radius: 999px;
   font-family: $font-body;
@@ -495,13 +500,17 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
 
   &:hover {
     background: #1C1917;
     border-color: #1C1917;
     transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(28, 25, 23, 0.16);
+  }
+
+  &:active {
+    transform: scale(0.97);
   }
 }
 
@@ -511,22 +520,26 @@
   justify-content: center;
   gap: 9px;
   height: 46px;
-  background: #D97706;
+  background: #EA580C;
   color: #FFFFFF;
-  border: 1px solid #D97706;
+  border: 1px solid #EA580C;
   border-radius: 999px;
   font-family: $font-body;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.02em;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
 
   &:hover {
-    background: #B45309;
-    border-color: #B45309;
+    background: #A84E1B;
+    border-color: #A84E1B;
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(217, 119, 6, 0.28);
+    box-shadow: 0 8px 20px rgba(194, 94, 36, 0.28);
+  }
+
+  &:active {
+    transform: scale(0.97);
   }
 }
 
@@ -535,10 +548,10 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  padding: 10px 14px;
-  background: #F2EFE9;
-  border: 1px solid #E6E1D6;
-  border-radius: 12px;
+  padding: 12px 14px;
+  background: #F5F2EC;
+  border: 1px solid #E5DFD5;
+  border-radius: 14px;
 
   @media (max-width: 580px) {
     grid-template-columns: 1fr;
@@ -552,7 +565,7 @@
   gap: 8px;
 
   .assuranceIcon {
-    color: #C46210;
+    color: #EA580C;
     flex-shrink: 0;
   }
 
@@ -577,9 +590,9 @@
 
 // ── Specs & Reviews Split ──
 .detailsSection {
-  margin-top: 16px;
-  padding-top: 36px;
-  border-top: 1px solid #E6E1D6;
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid #E5DFD5;
   display: grid;
   grid-template-columns: 1fr 1.15fr;
   gap: 28px;
@@ -592,8 +605,8 @@
 
 .specsCard {
   background: #FFFFFF;
-  border: 1px solid #E6E1D6;
-  border-radius: 16px;
+  border: 1px solid #E5DFD5;
+  border-radius: 18px;
   padding: 24px;
   box-shadow: 0 4px 16px rgba(24, 24, 27, 0.02);
 
@@ -646,7 +659,7 @@
 // ── Reviews Block ──
 .reviewsBlock {
   background: #FFFFFF;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 4px 16px rgba(24, 24, 27, 0.02);
@@ -722,14 +735,14 @@
   .barTrack {
     flex: 1;
     height: 5px;
-    background: #F2EFE9;
+    background: #F3F0EA;
     border-radius: 3px;
     overflow: hidden;
   }
 
   .barFill {
     height: 100%;
-    background: #C46210;
+    background: #EA580C;
     border-radius: 3px;
   }
 
@@ -745,8 +758,8 @@
   font-size: 12.5px;
   font-weight: 700;
   color: #18181B;
-  background: #F2EFE9;
-  border: 1px solid #E6E1D6;
+  background: #F3F0EA;
+  border: 1px solid #EAE6DF;
   border-radius: $radius-pill;
   padding: 7px 16px;
   cursor: pointer;
@@ -839,7 +852,7 @@
   font-family: $font-body;
   font-size: 13px;
   font-weight: 700;
-  color: #C46210;
+  color: #EA580C;
   cursor: pointer;
   transition: color 0.18s ease;
 
@@ -853,7 +866,7 @@
 .relatedSection {
   margin-top: 64px;
   padding-top: 48px;
-  border-top: 1px solid #E6E1D6;
+  border-top: 1px solid #EAE6DF;
 }
 
 .relatedTitle {
@@ -884,7 +897,6 @@
   position: fixed;
   inset: 0;
   background: rgba(24, 24, 27, 0.45);
-  backdrop-filter: blur(4px);
   z-index: 1000;
   animation: fadeIn 0.25s ease;
 }
@@ -896,7 +908,7 @@
   bottom: 0;
   width: 100%;
   max-width: 520px;
-  background: #FAF8F5;
+  background: #F7F6F2;
   box-shadow: -10px 0 35px rgba(24, 24, 27, 0.15);
   z-index: 1001;
   display: flex;
@@ -909,7 +921,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 20px 24px;
-  border-bottom: 1px solid #E6E1D6;
+  border-bottom: 1px solid #EAE6DF;
   background: #FFFFFF;
 
   h3 {
@@ -926,8 +938,8 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    border: 1px solid #E6E1D6;
-    background: #FAF8F5;
+    border: 1px solid #EAE6DF;
+    background: #F7F6F2;
     color: #71717A;
     display: flex;
     align-items: center;
@@ -964,7 +976,7 @@
   font-weight: 600;
   padding: 6px 14px;
   border-radius: $radius-pill;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   background: #FFFFFF;
   color: #57534E;
   cursor: pointer;
@@ -979,7 +991,7 @@
 
 .writeReviewForm {
   background: #FFFFFF;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   border-radius: 14px;
   padding: 20px;
   display: flex;
@@ -1023,15 +1035,15 @@
   padding: 10px 14px;
   font-family: $font-body;
   font-size: 13.5px;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   border-radius: 8px;
-  background: #FAF8F5;
+  background: #F7F6F2;
   color: #18181B;
   outline: none;
   transition: border-color 0.18s ease;
 
   &:focus {
-    border-color: #C46210;
+    border-color: #EA580C;
     background: #FFFFFF;
   }
 }
@@ -1042,7 +1054,7 @@
 }
 
 .inlineReviewForm {
-  background: #FAF8F5;
+  background: #F7F6F2;
   padding: 16px;
   margin-bottom: 18px;
   gap: 10px;

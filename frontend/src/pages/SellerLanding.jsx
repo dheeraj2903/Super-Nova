@@ -271,7 +271,7 @@ export default function SellerLanding() {
               <input
                 type="text"
                 className={styles.heroEmailInput}
-                placeholder="Enter your store or brand name (e.g. Urban Craft)..."
+                placeholder="Enter store name..."
                 value={storeName}
                 onChange={(e) => setStoreName(e.target.value)}
                 autoComplete="organization"

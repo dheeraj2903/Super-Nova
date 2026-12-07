@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Send } from 'lucide-react';
 import { RobotHeadIcon } from '../AIFloatingTrigger/AIFloatingTrigger';
 import { mockProducts } from '../../data/mockProducts';
@@ -15,12 +16,46 @@ export default function AIBuddyDrawer({ isOpen, onClose, onAddToCart }) {
   const [addedId, setAddedId] = useState(null);
   const [messages, setMessages] = useState([]);
   const bodyRef = useRef(null);
+  const lastPathRef = useRef(typeof window !== 'undefined' ? window.location.pathname : '/');
 
   useEffect(() => {
     if (isOpen && bodyRef.current) {
       bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
     }
   }, [messages, isOpen]);
+
+  // Auto-close on Escape key
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose?.();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  // Auto-close on route change (location.pathname)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!isOpen) {
+      lastPathRef.current = window.location.pathname;
+      return;
+    }
+    const checkRouteChange = () => {
+      if (window.location.pathname !== lastPathRef.current) {
+        lastPathRef.current = window.location.pathname;
+        onClose?.();
+      }
+    };
+    window.addEventListener('popstate', checkRouteChange);
+    document.addEventListener('click', checkRouteChange);
+    return () => {
+      window.removeEventListener('popstate', checkRouteChange);
+      document.removeEventListener('click', checkRouteChange);
+    };
+  }, [isOpen, onClose]);
 
   const handleCartAction = (product) => {
     if (onAddToCart) {
@@ -77,7 +112,7 @@ export default function AIBuddyDrawer({ isOpen, onClose, onAddToCart }) {
     }
   };
 
-  return (
+  const drawerContent = (
     <>
       {isOpen && (
         <div className={styles.overlay} onClick={onClose} aria-hidden="true" />
@@ -99,7 +134,7 @@ export default function AIBuddyDrawer({ isOpen, onClose, onAddToCart }) {
               <p className={styles.subtitle}>Shopping assistant</p>
             </div>
           </div>
-          <button className={styles.closeBtn} onClick={onClose} aria-label="Close AI-Buddy">
+          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close AI-Buddy">
             <X size={18} strokeWidth={2} />
           </button>
         </div>
@@ -214,4 +249,7 @@ export default function AIBuddyDrawer({ isOpen, onClose, onAddToCart }) {
       </aside>
     </>
   );
+
+  if (typeof document === 'undefined') return null;
+  return createPortal(drawerContent, document.body);
 }

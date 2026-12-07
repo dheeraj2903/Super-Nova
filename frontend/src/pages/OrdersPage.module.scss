@@ -60,7 +60,7 @@
   transition: all 0.18s ease;
 
   &:hover {
-    background: #F2EFE9;
+    background: #F3F0EA;
     color: #18181B;
   }
 
@@ -160,7 +160,7 @@
 
   &.confirmed {
     background: rgba(196, 98, 16, 0.12);
-    color: #C46210;
+    color: #EA580C;
     border: 1px solid rgba(196, 98, 16, 0.25);
   }
 
@@ -248,7 +248,7 @@
 .moreItemsBadge {
   font-size: 12px;
   font-weight: 600;
-  color: #C46210;
+  color: #EA580C;
   background: rgba(196, 98, 16, 0.08);
   padding: 3px 8px;
   border-radius: 6px;
@@ -323,7 +323,7 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: #FAF8F5;
+  background: #F7F6F2;
   border: 1px solid #E7E3DC;
   color: #71717A;
   display: flex;

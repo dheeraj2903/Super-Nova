@@ -4,10 +4,8 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(17, 17, 17, 0.4);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  z-index: 55;
+  background: rgba(17, 17, 17, 0.45);
+  z-index: 1200;
   animation: fadeIn 0.25s $ease-luxury;
 }
 
@@ -23,14 +21,14 @@
   bottom: 0;
   width: min(420px, 100vw);
   max-width: 100vw;
-  background: #FAF8F5;
-  z-index: 60;
+  background: $bg-card;
+  z-index: 1200;
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
   opacity: 0;
   transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: -20px 0 60px rgba(17, 17, 17, 0.14);
+  box-shadow: -20px 0 60px rgba(24, 24, 27, 0.12);
 
   &.open {
     transform: translateX(0);
@@ -44,10 +42,13 @@
 
 // ── Header ────────────────────────────────────────────────────────────────────
 .head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   @include flex-between;
   padding: 16px 18px 14px;
-  background: #FAF8F5;
-  border-bottom: 1px solid #E6E1D6;
+  background: $bg-card;
+  border-bottom: 1px solid $border-subtle;
   flex-shrink: 0;
 }
 
@@ -60,8 +61,8 @@
   width: 36px;
   height: 36px;
   @include flex-center;
-  background: #F3EFEA;
-  border: 1px solid #E6E1D6;
+  background: $accent-soft;
+  border: 1px solid $accent-soft-border;
   border-radius: 10px;
   flex-shrink: 0;
 }
@@ -117,7 +118,7 @@
 
   &::-webkit-scrollbar { width: 4px; }
   &::-webkit-scrollbar-track { background: transparent; }
-  &::-webkit-scrollbar-thumb { background: #E6E1D6; border-radius: 4px; }
+  &::-webkit-scrollbar-thumb { background: #EAE6DF; border-radius: 4px; }
 }
 
 // ── Centered Empty State ──────────────────────────────────────────────────────
@@ -136,7 +137,7 @@
   height: 40px;
   border-radius: 50%;
   background: #F3EFEA;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -263,7 +264,7 @@
   margin: 0;
 
   .user & {
-    color: #FAF8F5;
+    color: #F7F6F2;
   }
 
   .assistant & {
@@ -382,7 +383,7 @@
   font-weight: 500;
   color: #57534E;
   background: #FFFFFF;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   border-radius: $radius-pill;
   padding: 5px 10px;
   text-decoration: none;
@@ -420,7 +421,7 @@
   align-items: center;
   gap: 6px;
   padding: 8px 18px;
-  background: #FAF8F5;
+  background: #F7F6F2;
   flex-shrink: 0;
   flex-wrap: nowrap;
   overflow-x: auto;
@@ -456,7 +457,7 @@
 // ── Bottom Pill Input Dock (Single Clean Border) ──────────────────────────────
 .inputWrap {
   padding: 4px 18px 18px;
-  background: #FAF8F5;
+  background: #F7F6F2;
   flex-shrink: 0;
 }
 
@@ -464,7 +465,7 @@
   display: flex;
   align-items: center;
   background: #FFFFFF;
-  border: 1px solid #E6E1D6;
+  border: 1px solid #EAE6DF;
   border-radius: 999px;
   padding: 4px 5px 4px 16px;
   transition: border-color 0.2s $ease-luxury;

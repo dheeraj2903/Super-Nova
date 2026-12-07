@@ -78,9 +78,10 @@
   grid-template-columns: 1fr 1fr;
   gap: 40px;
   align-items: center;
-  background: #F2EFE9;
-  border: 1px solid #E6E1D6;
-  border-radius: $radius-xl;
+  background: linear-gradient(135deg, #FFFFFF 0%, #FAF8F4 62%, #FFF7ED 100%);
+  border: 1px solid $border-subtle;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
   padding: 48px 52px 48px 56px;
   overflow: hidden;
 
@@ -108,9 +109,9 @@
   letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
   text-transform: uppercase;
-  color: $text-secondary;
-  background: $bg-canvas;
-  border: 1px solid $border-subtle;
+  color: $accent-primary;
+  background: $accent-soft;
+  border: 1px solid $accent-soft-border;
   border-radius: $radius-pill;
   padding: 6px 14px;
   width: fit-content;
@@ -118,16 +119,12 @@
 }
 
 .headline {
-  @include heading(52px, 800);
-  line-height: 1.08;
-
-  @include lg {
-    font-size: 40px;
-  }
-
-  @include sm {
-    font-size: 32px;
-  }
+  font-family: $font-heading;
+  font-weight: 700;
+  font-size: clamp(2rem, 3.5vw, 2.95rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  color: $text-primary;
 }
 
 .lineMask {
@@ -156,7 +153,7 @@
   width: 10px;
   height: 10px;
   border-radius: 3px;
-  background: #C46210;
+  background: $accent-primary;
   margin-left: 6px;
   vertical-align: middle;
   animation: spinSlow 8s linear infinite;
@@ -164,9 +161,9 @@
 }
 
 .subtitle {
-  @include body-text(16px, $text-secondary);
-  max-width: 380px;
-  line-height: 1.65;
+  @include body-text(16px, $text-muted, 300);
+  max-width: 390px;
+  line-height: 1.6;
   animation: heroReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
 }
 
@@ -175,6 +172,13 @@
   gap: 12px;
   flex-wrap: wrap;
   animation: heroReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
+
+  @media (max-width: 640px) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
 }
 
 .ctaSolid {
@@ -187,7 +191,16 @@
   border-radius: $radius-pill;
   gap: 8px;
   text-decoration: none;
-  transition: transform 0.25s $ease-luxury, background 0.25s $ease-luxury, box-shadow 0.25s $ease-luxury;
+  transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+
+  @media (max-width: 640px) {
+    width: 100%;
+    justify-content: center;
+    padding: 11px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
 
   svg {
     transition: transform 0.25s $ease-luxury;
@@ -195,12 +208,17 @@
 
   &:hover {
     background: $accent-primary-hover;
-    transform: translateY(-2px);
-    box-shadow: 0 12px 24px -6px rgba(196, 98, 16, 0.38);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -6px rgba(234, 88, 12, 0.35);
 
     svg {
       transform: translateX(5px);
     }
+  }
+
+  &:active {
+    background: $accent-primary-hover;
+    transform: scale(0.98);
   }
 }
 
@@ -210,21 +228,36 @@
   justify-content: center;
   gap: 8px;
   padding: 10px 20px;
-  background: #292524;
-  color: #FAF8F5;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 999px;
-  font-family: $font-heading;
+  background: $bg-card;
+  color: $text-primary;
+  border: 1px solid $border-input;
+  border-radius: $radius-pill;
+  font-family: $font-body;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
-  transition: transform 0.22s $ease-luxury, box-shadow 0.22s $ease-luxury, background 0.2s $ease-std;
+  box-shadow: $shadow-card;
+  transition: transform 0.18s $ease-luxury, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+
+  @media (max-width: 640px) {
+    width: 100%;
+    justify-content: center;
+    padding: 11px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
 
   &:hover {
-    background: #1C1917;
-    transform: translateY(-2px);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+    background: $bg-canvas;
+    border-color: $border-hover;
+    box-shadow: $shadow-card-hover;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    background: $bg-surface;
+    transform: scale(0.98);
   }
 }
 
@@ -236,18 +269,26 @@
   padding-top: 4px;
   flex-wrap: wrap;
   animation: heroReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+  }
 }
 
 .trustItem {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-family: $font-body;
   font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
   text-transform: uppercase;
+  line-height: 1.35;
   color: $text-muted;
 }
 
@@ -303,10 +344,27 @@
   pointer-events: none;
 }
 
-.floatingPill {
+.overlayBottomBar {
   position: absolute;
-  bottom: 18px;
   left: 18px;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 2;
+  pointer-events: none;
+
+  @media (max-width: 640px) {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    gap: 8px;
+  }
+}
+
+.floatingPill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -319,23 +377,36 @@
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
   color: $text-primary;
-  z-index: 2;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  pointer-events: auto;
+  min-width: 0;
+
+  span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 640px) {
+    font-size: 10.5px;
+    padding: 6px 10px;
+  }
 }
 
 .progressPills {
-  position: absolute;
-  bottom: 18px;
-  right: 18px;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 6px 10px;
-  background: rgba(17, 17, 17, 0.32);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(17, 17, 17, 0.48);
   border-radius: $radius-pill;
-  z-index: 2;
+  pointer-events: auto;
+  flex-shrink: 0;
+
+  @media (max-width: 640px) {
+    gap: 5px;
+    padding: 5px 8px;
+  }
 }
 
 .progressPill {
@@ -350,6 +421,10 @@
   overflow: hidden;
   transition: width 0.3s $ease-luxury, background 0.3s $ease-luxury;
 
+  @media (max-width: 640px) {
+    width: 14px;
+  }
+
   &:hover {
     background: rgba(255, 255, 255, 0.6);
   }
@@ -357,6 +432,10 @@
   &.progressPillActive {
     width: 36px;
     background: rgba(255, 255, 255, 0.25);
+
+    @media (max-width: 640px) {
+      width: 24px;
+    }
   }
 }
 
@@ -365,7 +444,7 @@
   top: 0;
   left: 0;
   height: 100%;
-  background: #C46210;
+  background: #EA580C;
   border-radius: $radius-pill;
   animation: progressFill 4.5s linear forwards;
 }

@@ -283,9 +283,7 @@ export default function AdminDashboard() {
       prev.map((seller) => {
         if (seller.id === id) {
           const nextStatus = seller.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
-          showToast(
-            `${seller.name} is now ${nextStatus === 'ACTIVE' ? 'activated' : 'suspended'}`
-          );
+          showToast('Seller status updated');
           return { ...seller, status: nextStatus };
         }
         return seller;
@@ -305,10 +303,10 @@ export default function AdminDashboard() {
 
   const confirmRemoveProduct = () => {
     if (!productToDelete) return;
-    const { _id, title } = productToDelete;
+    const { _id } = productToDelete;
     setProductToDelete(null);
     setProducts((prev) => prev.filter((p) => p._id !== _id));
-    showToast(`"${title.slice(0, 20)}…" removed from catalog`);
+    showToast('Product removed');
   };
 
   const adminName = user?.fullName
@@ -496,12 +494,12 @@ export default function AdminDashboard() {
                 {/* 1. PLATFORM REVENUE */}
                 <div className={styles.kpiCard}>
                   <div className={styles.kpiTop}>
-                    <span className={styles.kpiLabel}>Platform Revenue</span>
                     <div className={styles.kpiIconWrap}>
                       <CreditCard size={16} />
                     </div>
+                    <div className={styles.kpiValue}>₹{platformMetrics.revenue.toLocaleString('en-IN')}</div>
                   </div>
-                  <div className={styles.kpiValue}>₹{platformMetrics.revenue.toLocaleString('en-IN')}</div>
+                  <div className={styles.kpiLabel}>Platform Revenue</div>
                   <div className={styles.kpiTrend}>
                     <TrendingUp size={13} /> From {platformMetrics.orderCount} active orders
                   </div>
@@ -510,12 +508,12 @@ export default function AdminDashboard() {
                 {/* 2. TOTAL ORDERS */}
                 <div className={styles.kpiCard}>
                   <div className={styles.kpiTop}>
-                    <span className={styles.kpiLabel}>Total Orders</span>
                     <div className={styles.kpiIconWrap}>
                       <ShoppingCart size={16} />
                     </div>
+                    <div className={styles.kpiValue}>{platformMetrics.orderCount}</div>
                   </div>
-                  <div className={styles.kpiValue}>{platformMetrics.orderCount}</div>
+                  <div className={styles.kpiLabel}>Total Orders</div>
                   <div className={styles.kpiTrend}>
                     <CheckCircle2 size={13} /> {platformMetrics.deliveredCount} delivered
                   </div>
@@ -524,12 +522,12 @@ export default function AdminDashboard() {
                 {/* 3. ACTIVE SELLERS */}
                 <div className={styles.kpiCard}>
                   <div className={styles.kpiTop}>
-                    <span className={styles.kpiLabel}>Active Sellers</span>
                     <div className={styles.kpiIconWrap}>
                       <Store size={16} />
                     </div>
+                    <div className={styles.kpiValue}>{platformMetrics.activeSellersCount} Ateliers</div>
                   </div>
-                  <div className={styles.kpiValue}>{platformMetrics.activeSellersCount} Ateliers</div>
+                  <div className={styles.kpiLabel}>Active Sellers</div>
                   <div className={styles.kpiTrend} style={{ color: '#71717A' }}>
                     <ShieldCheck size={13} /> Verified merchant network
                   </div>
@@ -538,13 +536,13 @@ export default function AdminDashboard() {
                 {/* 4. LIVE PRODUCTS */}
                 <div className={styles.kpiCard}>
                   <div className={styles.kpiTop}>
-                    <span className={styles.kpiLabel}>Live Products</span>
                     <div className={styles.kpiIconWrap}>
                       <Package size={16} />
                     </div>
+                    <div className={styles.kpiValue}>{products.length} Items</div>
                   </div>
-                  <div className={styles.kpiValue}>{products.length} Items</div>
-                  <div className={styles.kpiTrend} style={{ color: '#C46210' }}>
+                  <div className={styles.kpiLabel}>Live Products</div>
+                  <div className={styles.kpiTrend} style={{ color: '#EA580C' }}>
                     <Sparkles size={13} /> Across 6 categories
                   </div>
                 </div>
@@ -975,7 +973,7 @@ export default function AdminDashboard() {
         </div>
       </main>
 
-      {toast && <Toast message={toast} />}
+      {toast && <Toast message={toast} onClose={() => setToast('')} />}
 
       {/* ── Reusable Classy Minimalist ConfirmModal ── */}
       <ConfirmModal

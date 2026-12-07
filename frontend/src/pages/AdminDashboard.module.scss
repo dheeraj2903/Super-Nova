@@ -3,9 +3,9 @@
 .dashboardLayout {
   display: flex;
   min-height: 100vh;
-  background-color: #FAF8F5;
-  color: #18181B;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: $bg-canvas;
+  color: $text-primary;
+  font-family: $font-body;
   position: relative;
 }
 
@@ -16,8 +16,8 @@
   position: fixed;
   top: 0;
   left: 0;
-  background-color: #FAF8F5;
-  border-right: 1px solid #E7E3DC;
+  background-color: $bg-card;
+  border-right: 1px solid $border-subtle;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -29,7 +29,9 @@
 
   @media (max-width: 767px) {
     transform: translateX(-100%);
-    width: 264px;
+    width: 284px;
+    max-width: 84vw;
+    padding: 0 0 20px;
     box-shadow: 0 20px 48px rgba(0, 0, 0, 0.16);
 
     &.sidebarOpen {
@@ -46,7 +48,6 @@
     position: fixed;
     inset: 0;
     background: rgba(24, 24, 27, 0.4);
-    backdrop-filter: blur(2px);
     z-index: 50;
   }
 }
@@ -62,24 +63,35 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 16px 0 6px;
+  width: 100%;
+  padding: 14px 14px 14px 16px;
   min-width: 0;
+  box-sizing: border-box;
 }
 
 .brandLink {
   display: flex;
   align-items: center;
   gap: 6px;
+  margin-left: 0;
   min-width: 0;
   text-decoration: none;
   cursor: pointer;
   transition: opacity 0.18s ease;
 
   > a {
-    transform: scale(0.86);
-    transform-origin: left center;
     flex-shrink: 0;
-    margin-right: -14px;
+    margin-left: 0;
+
+    > span:first-child,
+    > span:last-child {
+      font-size: 16.5px;
+    }
+
+    > span:nth-child(2) {
+      width: 23px;
+      height: 17px;
+    }
   }
 
   &:hover {
@@ -89,12 +101,16 @@
 
 .mobileCloseBtn {
   display: none;
+  position: static;
+  width: 32px;
+  height: 32px;
   background: transparent;
-  border: 1px solid #E7E3DC;
+  border: 1px solid #EAE6DF;
   border-radius: 8px;
-  padding: 5px;
+  padding: 0;
   color: #57534E;
   cursor: pointer;
+  flex-shrink: 0;
 
   @media (max-width: 767px) {
     display: inline-flex;
@@ -112,7 +128,7 @@
 }
 
 .adminBadge {
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -121,6 +137,7 @@
   border: 1px solid #BBF7D0;
   padding: 2px 7px;
   border-radius: 999px;
+  white-space: nowrap;
   flex-shrink: 0;
 }
 
@@ -128,6 +145,10 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+
+  @media (max-width: 767px) {
+    padding: 0 16px;
+  }
 }
 
 .navTabBtn {
@@ -135,25 +156,27 @@
   align-items: center;
   gap: 11px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: $radius-md;
   background: transparent;
-  border: none;
-  color: #57534E;
+  border: 1px solid transparent;
+  color: $text-secondary;
+  font-family: $font-body;
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 400;
   cursor: pointer;
   text-align: left;
-  transition: all 0.18s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 
   &:hover {
-    background: #F2EFE9;
-    color: #18181B;
+    background: $bg-canvas;
+    color: $text-primary;
   }
 
   &.activeTab {
-    background: #FDF3EB;
-    color: #C25E24;
-    border: 1px solid #F5DEC9;
+    background: $accent-soft;
+    color: $accent-primary;
+    border: 1px solid $accent-soft-border;
+    font-weight: 500;
     box-shadow: none;
   }
 }
@@ -170,7 +193,11 @@
   flex-direction: column;
   gap: 14px;
   padding-top: 18px;
-  border-top: 1px solid #E7E3DC;
+  border-top: 1px solid #EAE6DF;
+
+  @media (max-width: 767px) {
+    padding: 18px 16px 0;
+  }
 }
 
 .viewStoreLink {
@@ -196,7 +223,7 @@
 
 .adminProfileCard {
   background: #FFFFFF;
-  border: 1px solid #E7E3DC;
+  border: 1px solid #EAE6DF;
   border-radius: 14px;
   padding: 12px;
   display: flex;
@@ -259,8 +286,8 @@
   gap: 5px;
   padding: 6px 10px;
   border-radius: 8px;
-  border: 1px solid #E7E3DC;
-  background: #FAF8F5;
+  border: 1px solid #EAE6DF;
+  background: #F7F6F2;
   color: #18181B;
   font-size: 11.5px;
   font-weight: 600;
@@ -278,8 +305,8 @@
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  border: 1px solid #E7E3DC;
-  background: #FAF8F5;
+  border: 1px solid #EAE6DF;
+  background: #F7F6F2;
   color: #71717A;
   cursor: pointer;
   flex-shrink: 0;
@@ -347,7 +374,7 @@
 .topBar {
   height: 60px;
   background: #FFFFFF;
-  border-bottom: 1px solid #E7E3DC;
+  border-bottom: 1px solid #EAE6DF;
   position: sticky;
   top: 0;
   z-index: 30;
@@ -371,8 +398,8 @@
 
 .mobileMenuBtn {
   display: none;
-  background: #FAF8F5;
-  border: 1px solid #E7E3DC;
+  background: #F7F6F2;
+  border: 1px solid #EAE6DF;
   border-radius: 8px;
   padding: 6px;
   color: #18181B;
@@ -412,8 +439,8 @@
   gap: 7px;
   padding: 4px 12px;
   border-radius: 999px;
-  background: #FAF8F5;
-  border: 1px solid #E7E3DC;
+  background: #F7F6F2;
+  border: 1px solid #EAE6DF;
   font-size: 12px;
   font-weight: 600;
   color: #57534E;
@@ -423,6 +450,9 @@
   padding: 32px;
   box-sizing: border-box;
   flex: 1;
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
 
   @media (max-width: 640px) {
     padding: 20px 16px;
@@ -457,76 +487,88 @@
 .kpiGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-  margin-bottom: 32px;
+  gap: 16px;
+  margin-bottom: 24px;
 
   @media (max-width: 1100px) {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  @media (max-width: 580px) {
-    grid-template-columns: 1fr;
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
   }
 }
 
 .kpiCard {
-  background: #FFFFFF;
-  border: 1px solid #EAE3D9;
-  border-radius: 16px;
-  padding: 20px 22px;
+  background: $bg-card;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-lg;
+  padding: 16px 18px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.02);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: $shadow-card;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(24, 24, 27, 0.04);
+    border-color: $border-hover;
+    box-shadow: $shadow-card-hover;
   }
 }
 
 .kpiTop {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 10px;
 }
 
 .kpiLabel {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #71717A;
+  font-family: $font-body;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: $text-primary;
+  margin-bottom: 4px;
 }
 
 .kpiIconWrap {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: #FDF3EB;
-  border: 1px solid #F5DEC9;
+  width: 32px;
+  height: 32px;
+  border-radius: $radius-sm;
+  background: $accent-soft;
+  border: 1px solid $accent-soft-border;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #C25E24;
+  color: $accent-primary;
+  flex-shrink: 0;
 }
 
 .kpiValue {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 26px;
-  font-weight: 800;
-  color: #18181B;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  margin-bottom: 6px;
+  font-family: $font-heading;
+  font-size: 22px;
+  font-weight: 700;
+  color: $text-primary;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+
+  @media (max-width: 768px) {
+    font-size: 20px;
+  }
 }
 
 .kpiTrend {
+  font-family: $font-body;
   font-size: 12px;
-  font-weight: 600;
-  color: #059669;
+  font-weight: 300;
+  color: $status-green;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -534,18 +576,19 @@
 
 // ── Platform Activity Card ───────────────────────────────────────────────────
 .activityCard {
-  background: #FFFFFF;
-  border: 1px solid #EAE3D9;
-  border-radius: 16px;
+  background: $bg-card;
+  border: 1px solid $border-subtle;
+  border-radius: $radius-lg;
   padding: 24px 28px;
-  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.02);
+  box-shadow: $shadow-card;
 }
 
 .cardHead {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 17px;
+  font-family: $font-heading;
+  font-size: 18px;
   font-weight: 700;
-  color: #18181B;
+  letter-spacing: -0.03em;
+  color: $text-primary;
   margin: 0 0 16px;
   display: flex;
   align-items: center;
@@ -575,7 +618,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #C46210;
+  background: #EA580C;
   margin-top: 6px;
   flex-shrink: 0;
 }
@@ -626,7 +669,7 @@
   width: 100%;
   padding: 9px 14px 9px 36px;
   border-radius: 10px;
-  border: 1px solid #E7E3DC;
+  border: 1px solid #EAE6DF;
   background: #FFFFFF;
   font-size: 13.5px;
   color: #18181B;
@@ -647,35 +690,40 @@
   color: #57534E;
   font-weight: 600;
   background: #FFFFFF;
-  border: 1px solid #E7E3DC;
+  border: 1px solid #EAE6DF;
   padding: 6px 12px;
   border-radius: 999px;
 }
 
 // ── Clean Editorial Data Tables ──────────────────────────────────────────────
 .tableWrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
   background: #FFFFFF;
-  border: 1px solid #E7E3DC;
+  border: 1px solid #EAE6DF;
   border-radius: 16px;
-  overflow: visible;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   box-shadow: 0 2px 8px rgba(24, 24, 27, 0.02);
-
-  @media (max-width: 1023px) {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
 }
 
 .table {
   width: 100%;
+  margin: 0;
   border-collapse: collapse;
   text-align: left;
   font-size: 13.5px;
+
+  @media (max-width: 1150px) {
+    min-width: 680px;
+  }
 }
 
 .table th {
-  background: #FAF8F5;
-  border-bottom: 1px solid #E7E3DC;
+  background: #F7F6F2;
+  border-bottom: 1px solid #EAE6DF;
   padding: 13px 18px;
   font-size: 11px;
   font-weight: 700;
@@ -690,6 +738,10 @@
   border-bottom: 1px solid #F5F3EF;
   color: #18181B;
   vertical-align: middle;
+
+  &:not(:first-child) {
+    white-space: nowrap;
+  }
 }
 
 .table tr:last-child td {
@@ -728,6 +780,7 @@
   color: #059669;
   background: rgba(16, 185, 129, 0.1);
   border: 1px solid rgba(16, 185, 129, 0.25);
+  white-space: nowrap;
 }
 
 .statusSuspended {
@@ -742,6 +795,7 @@
   color: #DC2626;
   background: rgba(239, 68, 68, 0.1);
   border: 1px solid rgba(239, 68, 68, 0.25);
+  white-space: nowrap;
 }
 
 .statusDotGreen {
@@ -760,7 +814,7 @@
 
 .suspendBtn {
   background: transparent;
-  border: 1px solid #E7E3DC;
+  border: 1px solid #EAE6DF;
   color: #71717A;
   border-radius: 999px;
   padding: 5px 13px;
@@ -777,8 +831,8 @@
 }
 
 .activateBtn {
-  background: #C25E24;
-  border: 1px solid #C25E24;
+  background: #EA580C;
+  border: 1px solid #EA580C;
   color: #FFFFFF;
   border-radius: 999px;
   padding: 5px 13px;
@@ -806,7 +860,7 @@
   border-radius: 8px;
   object-fit: cover;
   background: #F4F1EA;
-  border: 1px solid #E7E3DC;
+  border: 1px solid #EAE6DF;
 }
 
 .productTitle {
@@ -883,7 +937,7 @@
 
 .adminIdentityCard {
   background: #FFFFFF;
-  border: 1px solid #E7E3DC;
+  border: 1px solid #EAE6DF;
   border-radius: 16px;
   padding: 20px;
   display: flex;
@@ -924,7 +978,7 @@
 
 .adminFormCard {
   background: #FFFFFF;
-  border: 1px solid #E7E3DC;
+  border: 1px solid #EAE6DF;
   border-radius: 16px;
   padding: 20px;
 }
@@ -944,11 +998,11 @@
 
 .adminInput {
   padding: 10px 12px;
-  border: 1px solid #E7E3DC;
+  border: 1px solid #EAE6DF;
   border-radius: 10px;
   font-size: 13.5px;
   color: #18181B;
-  background: #FAF8F5;
+  background: #F7F6F2;
   outline: none;
 
   &:focus {
@@ -958,7 +1012,7 @@
 }
 
 .adminSaveBtn {
-  background: #C25E24;
+  background: #EA580C;
   color: #FFFFFF;
   border: none;
   border-radius: 9999px;
@@ -1012,13 +1066,15 @@
 }
 
 .manageLinkBtn {
-  background: #C25E24;
+  background: #EA580C;
   border: none;
   border-radius: 999px;
-  padding: 6px 14px;
+  padding: 7px 14px;
   font-size: 12px;
   font-weight: 600;
   color: #FFFFFF;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: background 0.15s ease;
 
@@ -1104,8 +1160,8 @@
   width: 24px;
   height: 24px;
   border-radius: 8px;
-  background: #FAF8F5;
-  border: 1px solid #E7E3DC;
+  background: #F7F6F2;
+  border: 1px solid #EAE6DF;
   font-size: 11.5px;
   font-weight: 700;
   color: #57534E;

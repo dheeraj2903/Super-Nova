@@ -311,10 +311,15 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
     });
   }, [reviewsList]);
 
-  const categorySpecs = useMemo(
-    () => getCategorySpecs(product, selectedVariant),
-    [product, selectedVariant]
-  );
+  const categorySpecs = useMemo(() => {
+    if (Array.isArray(product.specifications) && product.specifications.length > 0) {
+      return product.specifications.map((s) => ({
+        key: s.label || s.key,
+        val: s.value || s.val,
+      }));
+    }
+    return getCategorySpecs(product, selectedVariant);
+  }, [product, selectedVariant]);
 
   // Related products (same category, excluding current product)
   const relatedProducts = useMemo(() => {

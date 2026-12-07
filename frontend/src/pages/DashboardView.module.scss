@@ -1,0 +1,225 @@
+@use '../styles/variables' as *;
+
+.wishlistGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+
+  @media (max-width: 1099px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+.wishlistCard {
+  background: #FFFFFF;
+  border: 1px solid #EAE6DF;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.03);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s $ease-luxury;
+
+  &:hover {
+    border-color: #D6D0C4;
+    box-shadow: 0 8px 20px rgba(24, 24, 27, 0.05);
+  }
+}
+
+.wishlistImgWrap {
+  position: relative;
+  width: 100%;
+  height: 185px;
+  background: #FAF9F6;
+  overflow: hidden;
+  flex-shrink: 0;
+
+  @media (max-width: 640px) {
+    height: 140px;
+  }
+}
+
+.wishlistImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  cursor: pointer;
+  transition: transform 0.35s ease;
+
+  .wishlistCard:hover & {
+    transform: scale(1.04);
+  }
+}
+
+.wishlistDiscountBadge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #EA580C;
+  color: #FFFFFF;
+  border-radius: 9999px;
+  padding: 3px 8px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.wishlistCatBadge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #18181B;
+  border: 1px solid #EAE6DF;
+  border-radius: 9999px;
+  padding: 3px 8px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: capitalize;
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.05);
+}
+
+.wishlistBody {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+
+  @media (max-width: 640px) {
+    padding: 10px;
+  }
+}
+
+.wishlistRatingRow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 11px;
+  color: #F59E0B;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.wishlistRatingVal {
+  color: #18181B;
+}
+
+.wishlistReviewCount {
+  color: #71717A;
+  font-weight: 500;
+}
+
+.wishlistTitle {
+  font-family: 'Manrope', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #18181B;
+  margin: 0 0 8px;
+  line-height: 1.35;
+  cursor: pointer;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 0.16s ease;
+
+  &:hover {
+    color: #EA580C;
+  }
+}
+
+.wishlistPriceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: auto;
+  margin-bottom: 10px;
+}
+
+.wishlistPrice {
+  font-family: 'Manrope', sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: #18181B;
+}
+
+.wishlistMrp {
+  font-family: 'Manrope', sans-serif;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: #A1A1AA;
+  text-decoration: line-through;
+}
+
+.wishlistActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.moveToCartBtn {
+  flex: 1;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 10px;
+  background: #EA580C;
+  color: #FFFFFF;
+  border: 1px solid #EA580C;
+  border-radius: 9999px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+
+  &:hover {
+    background: #C2410C;
+    border-color: #C2410C;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.removeWishBtn {
+  height: 30px;
+  width: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  border: 1px solid #E4E0D8;
+  color: #71717A;
+  border-radius: 9999px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease, transform 0.16s ease;
+
+  &:hover {
+    border-color: #D6D0C4;
+    color: #18181B;
+    background: #FAF9F6;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}

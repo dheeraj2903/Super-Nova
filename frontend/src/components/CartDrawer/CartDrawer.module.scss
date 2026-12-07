@@ -4,9 +4,8 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(17, 17, 17, 0.4);
-  backdrop-filter: blur(4px);
-  z-index: 60;
+  background: rgba(17, 17, 17, 0.45);
+  z-index: 1200;
   animation: fadeIn 0.25s $ease-luxury;
 }
 
@@ -32,13 +31,13 @@
   bottom: 0;
   width: 420px;
   max-width: 100vw;
-  background: $bg-canvas;
-  z-index: 61;
+  background: $bg-card;
+  z-index: 1201;
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
   transition: transform 0.38s $ease-luxury;
-  box-shadow: -20px 0 60px rgba(17, 17, 17, 0.12);
+  box-shadow: -20px 0 60px rgba(24, 24, 27, 0.12);
 
   &.open {
     transform: translateX(0);
@@ -114,7 +113,7 @@
 
 .shopBtn {
   @include btn-solid;
-  background: #C46210;
+  background: #EA580C;
   color: #FFFFFF;
   padding: 11px 22px;
   font-size: 13.5px;
@@ -122,7 +121,7 @@
   transition: all 0.25s $ease-luxury;
 
   &:hover {
-    background: #A8500A;
+    background: #C2410C;
     color: #FFFFFF;
     transform: translateY(-1px);
     box-shadow: 0 4px 14px rgba(196, 98, 16, 0.35);
@@ -183,10 +182,11 @@
 }
 
 .itemPrice {
-  font-family: $font-heading;
+  font-family: 'Manrope', sans-serif;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   color: $text-primary;
 }
 
@@ -244,10 +244,11 @@
 }
 
 .subtotal {
-  font-family: $font-heading;
+  font-family: 'Manrope', sans-serif;
   font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   color: $text-primary;
 }
 

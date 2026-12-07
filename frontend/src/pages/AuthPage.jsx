@@ -1,5 +1,5 @@
-import { useState, useEffect, useId } from 'react';
-import { Eye, EyeOff, ArrowLeft, ShieldCheck, Lock, AlertCircle, Check } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Eye, EyeOff, ArrowLeft, AlertCircle, Lock, ShieldCheck, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { navigate } from '../utils/navigation';
 import BrandLogo from '../components/BrandLogo';
@@ -33,40 +33,11 @@ const AUTH_INFO_CONTENT = {
   },
 };
 
-const SHOWCASE_SLIDES = [
-  {
-    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=85',
-    badge: 'STUDIO AUDIO',
-    quote: 'Precision sound, crafted for everyday listening.',
-  },
-  {
-    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1000&q=85',
-    badge: 'TIMELESS ACCESSORIES',
-    quote: 'Minimalist objects designed to endure.',
-  },
-  {
-    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=85',
-    badge: 'MODERN FOOTWEAR',
-    quote: 'Effortless form meets daily comfort.',
-  },
-];
-
 export default function AuthPage({ initialMode = 'login' }) {
   const { register, login, loginDemo } = useAuth();
-  const clipId = useId();
 
   // Mode: 'login' or 'signup'
   const [mode, setMode] = useState(initialMode);
-
-  // Carousel slide state for customer auth (auto-advances every 3.8s)
-  const [activeSlide, setActiveSlide] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % SHOWCASE_SLIDES.length);
-    }, 3800);
-    return () => clearInterval(timer);
-  }, []);
 
   // Role: defaults to 'user' unless explicitly passed in query string (?role=seller or ?tab=seller) or path is /sell
   const [role, setRole] = useState(() => {
@@ -225,80 +196,37 @@ export default function AuthPage({ initialMode = 'login' }) {
   };
 
   // ─────────────────────────────────────────────────────────────────────────────
-  // RENDER: SELLER STUDIO SPLIT LAYOUT (when role === 'seller' in query params)
+  // RENDER: SELLER PORTAL CENTERED STUDIO LAYOUT (when role === 'seller')
   // ─────────────────────────────────────────────────────────────────────────────
   if (isSellerRole) {
     return (
       <div className={styles.authLayout}>
-        {/* ── Left Panel (Bright #F3EDE2 Warm Sand with Minimalist Studio Craft Photo) ── */}
-        <aside className={`${styles.leftCol} ${styles.sellerSandLeftCol}`}>
-          {/* Top row: Back to Seller Overview + SUPERNOVA Brand Logo + SELLER badge */}
-          <div className={styles.sellerLeftTopRow}>
-            <a
-              href="/sell"
-              className={styles.sellerBackLink}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate('/sell');
-              }}
-            >
-              <ArrowLeft size={14} />
-              <span>Back</span>
-            </a>
-
-            <div className={styles.sellerBrandWrap}>
-              <BrandLogo href="/sell" />
-              <span className={styles.sellerBadgePill}>SELLER</span>
-            </div>
+        <header className={styles.topBar}>
+          <div className={styles.brandWrap}>
+            <BrandLogo href="/sell" />
+            <span className={styles.sellerBadgePill}>SELLER</span>
           </div>
 
-          {/* Centerpiece: Refined Minimal Warm-Stone Architectural / Matte-Desk Object Photograph */}
-          <div className={styles.sellerCenterpiece}>
-            <div className={styles.sellerPhotoFrame}>
-              <img
-                src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=85"
-                alt="Minimalist warm stone architectural objects"
-                className={styles.sellerPhotoImg}
-              />
-            </div>
+          <a
+            href="/sell"
+            className={styles.backLink}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate('/sell');
+            }}
+          >
+            <ArrowLeft size={14} />
+            <span>Back to Store</span>
+          </a>
+        </header>
 
-            <div className={styles.sellerCaptionBlock}>
-              <p className={styles.sellerEditorialCaption}>
-                Manage your catalog and orders effortlessly.
-              </p>
-            </div>
-          </div>
-
-          {/* Bottom spacer for balance */}
-          <div className={styles.sellerBottomSpacer} aria-hidden="true" />
-        </aside>
-
-        {/* ── Right Panel (Warm Stone #FAF8F5 with Crisp White #FFFFFF elevated form container) ── */}
-        <main className={styles.rightCol}>
-          <div className={styles.mobileHeader}>
-            <a
-              href="/sell"
-              className={styles.mobileReturn}
-              onClick={(e) => {
-                e.preventDefault();
-                navigate('/sell');
-              }}
-            >
-              <ArrowLeft size={14} /> Back
-            </a>
-            <div className={styles.sellerBrandWrap}>
-              <BrandLogo href="/sell" />
-              <span className={styles.sellerBadgePill}>SELLER</span>
-            </div>
-          </div>
-
-          {/* Elevated Crisp White Form Container */}
-          <div className={`${styles.formCard} ${styles.elevatedSellerFormCard}`}>
+        <main className={styles.mainCenter}>
+          <div className={styles.formCard}>
             {/* Header */}
             <div className={styles.formHeader}>
-              <div className={styles.sellerStudioBadge}>
-                <span className={styles.sellerBadgeDot}>•</span>
-                <span>{mode === 'signup' ? 'SELLER REGISTRATION' : 'SELLER SIGN IN'}</span>
+              <div className={styles.eyebrowPill}>
+                <span className={styles.eyebrowDot}>•</span>
+                <span>SELLER PORTAL</span>
               </div>
               <h1 className={styles.heading}>
                 {mode === 'signup' ? 'Create your seller account' : 'Seller Sign In'}
@@ -582,168 +510,56 @@ export default function AuthPage({ initialMode = 'login' }) {
               </button>
             </div>
           </div>
+
+          <div className={styles.trustFooter}>
+            <span className={styles.trustItem}>
+              <Lock size={12} /> 256-bit SSL Secure
+            </span>
+            <span className={styles.trustDot}>•</span>
+            <span className={styles.trustItem}>
+              <ShieldCheck size={12} /> Verified Studios
+            </span>
+            <span className={styles.trustDot}>•</span>
+            <span className={styles.trustItem}>
+              <Zap size={12} /> Express Dispatch
+            </span>
+          </div>
         </main>
       </div>
     );
   }
 
   // ─────────────────────────────────────────────────────────────────────────────
-  // RENDER: CUSTOMER / STANDARD AUTH LAYOUT (when role !== 'seller')
+  // RENDER: CUSTOMER CENTERED STUDIO AUTH LAYOUT (when role !== 'seller')
   // ─────────────────────────────────────────────────────────────────────────────
   return (
     <div className={styles.authLayout}>
-      {/* ── Left Column (50% width, Deep Charcoal #141413) ── */}
-      <aside className={styles.leftCol}>
-        {/* Top row */}
-        <div className={styles.leftTopRow}>
-          <a
-            href="/"
-            className={styles.returnLink}
-            onClick={(e) => {
-              e.preventDefault();
-              navigate('/');
-            }}
-          >
-            <ArrowLeft size={14} />
-            <span>RETURN TO STOREFRONT</span>
-          </a>
-
-          {/* SUPERNOVA. wordmark with Saturn emblem */}
-          <a
-            href="/"
-            className={styles.brandWordmark}
-            onClick={(e) => {
-              e.preventDefault();
-              navigate('/');
-            }}
-          >
-            <span className={styles.brandText}>SUPERN</span>
-            <span className={styles.brandEmblem} aria-hidden="true">
-              <svg viewBox="-18 -14 36 28" className={styles.brandSvg}>
-                <defs>
-                  <clipPath id={clipId}>
-                    <rect x="-25" y="0" width="50" height="25" />
-                  </clipPath>
-                </defs>
-                <g transform="rotate(-22)">
-                  <path
-                    d="M -15,0 A 15 5.2 0 0 1 15 0"
-                    fill="none"
-                    stroke="#C46210"
-                    strokeWidth="1.8"
-                    strokeOpacity="0.85"
-                  />
-                  <circle r="2.8" fill="#C46210">
-                    <animateMotion
-                      path="M -15,0 a 15,5.2 0 1,0 30,0 a 15,5.2 0 1,0 -30,0"
-                      dur="7s"
-                      repeatCount="indefinite"
-                    />
-                  </circle>
-                </g>
-                <circle cx="0" cy="0" r="8.5" fill="#141413" />
-                <g transform="rotate(-22)">
-                  <path
-                    d="M -15,0 A 15 5.2 0 0 0 15 0"
-                    fill="none"
-                    stroke="#C46210"
-                    strokeWidth="1.8"
-                  />
-                  <g clipPath={`url(#${clipId})`}>
-                    <circle r="2.8" fill="#C46210">
-                      <animateMotion
-                        path="M -15,0 a 15,5.2 0 1,0 30,0 a 15,5.2 0 1,0 -30,0"
-                        dur="7s"
-                        repeatCount="indefinite"
-                      />
-                    </circle>
-                  </g>
-                </g>
-              </svg>
-            </span>
-            <span className={styles.brandText}>VA.</span>
-          </a>
+      <header className={styles.topBar}>
+        <div className={styles.brandWrap}>
+          <BrandLogo href="/" />
         </div>
 
-        {/* Centerpiece: 3-Slide Auto-Crossfade Ken Burns Motion Carousel */}
-        <div className={styles.centerpiece}>
-          <div className={styles.showcaseFrame}>
-            {SHOWCASE_SLIDES.map((slide, idx) => (
-              <div
-                key={slide.image}
-                className={`${styles.slide} ${idx === activeSlide ? styles.slideActive : ''}`}
-                aria-hidden={idx !== activeSlide}
-              >
-                <img
-                  src={slide.image}
-                  alt={slide.badge}
-                  className={styles.showcaseImg}
-                />
-              </div>
-            ))}
+        <a
+          href="/"
+          className={styles.backLink}
+          onClick={(e) => {
+            e.preventDefault();
+            navigate('/');
+          }}
+        >
+          <ArrowLeft size={14} />
+          <span>Back to Store</span>
+        </a>
+      </header>
 
-            {/* Bottom-left subtle glass badge */}
-            <div className={styles.showcaseBadge}>
-              <span className={styles.bronzeDot} />
-              <span>{SHOWCASE_SLIDES[activeSlide].badge}</span>
-            </div>
-          </div>
-
-          <div className={styles.quoteBlock}>
-            <p className={styles.editorialQuote}>
-              &ldquo;{SHOWCASE_SLIDES[activeSlide].quote}&rdquo;
-            </p>
-            <span className={styles.quoteAuthor}>— SUPERNOVA</span>
-
-            {/* 3 sleek minimal clickable indicator bars */}
-            <div className={styles.carouselIndicators} role="tablist" aria-label="Showcase slides">
-              {SHOWCASE_SLIDES.map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  className={`${styles.indicatorBar} ${idx === activeSlide ? styles.indicatorActive : ''}`}
-                  onClick={() => setActiveSlide(idx)}
-                  aria-label={`Slide ${idx + 1}`}
-                  role="tab"
-                  aria-selected={idx === activeSlide}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Trust Footer */}
-        <div className={styles.leftTrustFooter}>
-          <span className={styles.trustItem}>
-            <Lock size={12} strokeWidth={2.2} />
-            256-Bit Encrypted Session
-          </span>
-          <span className={styles.trustItem}>
-            <ShieldCheck size={13} strokeWidth={2.2} />
-            End-to-End Buyer Protection
-          </span>
-        </div>
-      </aside>
-
-      {/* ── Right Column (50% width, Warm Stone #FAF8F5, Zero-Scroll 100vh Fit) ── */}
-      <main className={styles.rightCol}>
-        <div className={styles.mobileHeader}>
-          <a
-            href="/"
-            className={styles.mobileReturn}
-            onClick={(e) => {
-              e.preventDefault();
-              navigate('/');
-            }}
-          >
-            <ArrowLeft size={14} /> Back to Store
-          </a>
-          <span style={{ fontWeight: 800, fontSize: 16 }}>SUPERNOVA.</span>
-        </div>
-
+      <main className={styles.mainCenter}>
         <div className={styles.formCard}>
           {/* Heading & Subtitle */}
           <div className={styles.formHeader}>
+            <div className={styles.eyebrowPill}>
+              <span className={styles.eyebrowDot}>•</span>
+              <span>MEMBER ACCESS</span>
+            </div>
             <h1 className={styles.heading}>
               {mode === 'signup' ? 'Create your account' : 'Welcome back'}
             </h1>
@@ -1005,6 +821,20 @@ export default function AuthPage({ initialMode = 'login' }) {
               <span>Demo Admin</span>
             </button>
           </div>
+        </div>
+
+        <div className={styles.trustFooter}>
+          <span className={styles.trustItem}>
+            <Lock size={12} /> 256-bit SSL Secure
+          </span>
+          <span className={styles.trustDot}>•</span>
+          <span className={styles.trustItem}>
+            <ShieldCheck size={12} /> Verified Studios
+          </span>
+          <span className={styles.trustDot}>•</span>
+          <span className={styles.trustItem}>
+            <Zap size={12} /> Express Dispatch
+          </span>
         </div>
       </main>
       <InfoModal

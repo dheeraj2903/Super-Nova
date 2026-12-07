@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Check } from 'lucide-react';
 import styles from './Toast.module.scss';
 
-export default function Toast({ message, product, title, subtext, onClose, onOpenCart }) {
+export default function Toast({ message, product, title, subtext, onClose }) {
   useEffect(() => {
     const timer = setTimeout(() => {
       if (onClose) onClose();
@@ -10,19 +10,8 @@ export default function Toast({ message, product, title, subtext, onClose, onOpe
     return () => clearTimeout(timer);
   }, [onClose, message, product, title]);
 
-  const handleBagClick = (e) => {
-    e.preventDefault();
-    if (onOpenCart) {
-      onOpenCart();
-    } else if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('supernova:open-cart'));
-    }
-    if (onClose) onClose();
-  };
-
   // Determine concise single-line text
   let displayTitle = '';
-  let showBagLink = true;
 
   if (product && product.title) {
     displayTitle = `${product.title} added`;
@@ -38,11 +27,9 @@ export default function Toast({ message, product, title, subtext, onClose, onOpe
       displayTitle = name ? `${name} added` : 'Added to bag';
     } else {
       displayTitle = message;
-      showBagLink = false;
     }
   } else if (message && typeof message === 'object') {
     displayTitle = message.title || message.message || '';
-    showBagLink = message.showBagLink !== false;
   }
 
   return (
@@ -54,12 +41,6 @@ export default function Toast({ message, product, title, subtext, onClose, onOpe
       <span className={styles.productTitle} title={displayTitle}>
         {displayTitle}
       </span>
-
-      {showBagLink && (
-        <a href="/cart" className={styles.viewBagLink} onClick={handleBagClick}>
-          View Bag &rarr;
-        </a>
-      )}
     </div>
   );
 }

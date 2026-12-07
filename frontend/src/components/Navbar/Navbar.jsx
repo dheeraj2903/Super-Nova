@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import {
   Search,
   ShoppingBag,
@@ -67,7 +67,7 @@ export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch,
   const [searchFocused, setSearchFocused] = useState(false);
   const [localQuery, setLocalQuery] = useState('');
   const [accountOpen, setAccountOpen] = useState(false);
-  const [scrollPercent, setScrollPercent] = useState(35);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isCompactSearch, setIsCompactSearch] = useState(() => {
     if (typeof window !== 'undefined') {
       return window.innerWidth < 1100;
@@ -77,28 +77,44 @@ export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch,
   const debouncedQuery = useDebounce(localQuery, 280);
   const searchRef = useRef(null);
   const accountRef = useRef(null);
-
-  // Scroll-driven underline scaling against full document scrollable height (35% at top to 100% at bottom)
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY || 0;
-      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = scrollableHeight > 0 ? Math.min(1, Math.max(0, scrollY / scrollableHeight)) : 0;
-      setScrollPercent(Math.round(35 + progress * 65));
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll);
-    handleScroll();
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
-    };
-  }, []);
+  const mobileMenuRef = useRef(null);
+  const navTrackRef = useRef(null);
+  const homeRef = useRef(null);
+  const productsRef = useRef(null);
+  const dealsRef = useRef(null);
 
   // 100% route-locked active tab determination (no local state)
   const isHomeActive = pathname === '/' || pathname === '';
   const isProductsActive = pathname.startsWith('/products');
   const isDealsActive = pathname.startsWith('/deals');
+
+  const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0, opacity: 0 });
+
+  useLayoutEffect(() => {
+    const updateIndicator = () => {
+      const activeEl = isHomeActive
+        ? homeRef.current
+        : isProductsActive
+        ? productsRef.current
+        : isDealsActive
+        ? dealsRef.current
+        : null;
+
+      if (activeEl && navTrackRef.current) {
+        setIndicatorStyle({
+          left: activeEl.offsetLeft,
+          width: activeEl.offsetWidth,
+          opacity: 1,
+        });
+      } else {
+        setIndicatorStyle((prev) => ({ ...prev, opacity: 0 }));
+      }
+    };
+
+    updateIndicator();
+    window.addEventListener('resize', updateIndicator);
+    return () => window.removeEventListener('resize', updateIndicator);
+  }, [isHomeActive, isProductsActive, isDealsActive, pathname]);
 
   // Responsive placeholder
   useEffect(() => {
@@ -123,6 +139,9 @@ export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch,
       if (accountRef.current && !accountRef.current.contains(e.target)) {
         setAccountOpen(false);
       }
+      if (mobileMenuRef.current && !mobileMenuRef.current.contains(e.target)) {
+        setMobileMenuOpen(false);
+      }
     }
     document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
@@ -134,6 +153,7 @@ export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch,
       if (e.key === 'Escape') {
         setSearchFocused(false);
         setAccountOpen(false);
+        setMobileMenuOpen(false);
       }
     }
     document.addEventListener('keydown', handleKey);
@@ -160,10 +180,26 @@ export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch,
         />
       )}
 
-      <header className={styles.navbar}>
+      <header className={styles.navbar} ref={mobileMenuRef}>
         <div className={`${styles.inner} container`}>
-          {/* ── Left: Brand Logo ── */}
+          {/* ── Left: 2-Line Mobile Menu Toggle + Brand Logo ── */}
           <div className={styles.left}>
+            <button
+              type="button"
+              className={styles.mobileMenuBtn}
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? (
+                <X size={20} strokeWidth={2} color="#1C1917" />
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <line x1="3" y1="7" x2="17" y2="7" stroke="#1C1917" strokeWidth="1.9" strokeLinecap="round" />
+                  <line x1="3" y1="13" x2="17" y2="13" stroke="#1C1917" strokeWidth="1.9" strokeLinecap="round" />
+                </svg>
+              )}
+            </button>
             <BrandLogo />
           </div>
 
@@ -284,27 +320,38 @@ export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch,
 
           {/* ── Right: Clean 3 Nav Links + Cart ── */}
           <nav className={styles.right} aria-label="Main navigation">
-            <a
-              href="/"
-              className={`${styles.navLink} ${isHomeActive ? styles.navLinkActive : ''}`}
-              style={isHomeActive ? { '--underline-width': `${scrollPercent}%` } : undefined}
-            >
-              Home
-            </a>
-            <a
-              href="/products"
-              className={`${styles.navLink} ${isProductsActive ? styles.navLinkActive : ''}`}
-              style={isProductsActive ? { '--underline-width': `${scrollPercent}%` } : undefined}
-            >
-              Products
-            </a>
-            <a
-              href="/deals"
-              className={`${styles.navLink} ${isDealsActive ? styles.navLinkActive : ''}`}
-              style={isDealsActive ? { '--underline-width': `${scrollPercent}%` } : undefined}
-            >
-              Deals
-            </a>
+            <div className={styles.navLinksTrack} ref={navTrackRef}>
+              <a
+                ref={homeRef}
+                href="/"
+                className={`${styles.navLink} ${isHomeActive ? styles.navLinkActive : ''}`}
+              >
+                Home
+              </a>
+              <a
+                ref={productsRef}
+                href="/products"
+                className={`${styles.navLink} ${isProductsActive ? styles.navLinkActive : ''}`}
+              >
+                Products
+              </a>
+              <a
+                ref={dealsRef}
+                href="/deals"
+                className={`${styles.navLink} ${isDealsActive ? styles.navLinkActive : ''}`}
+              >
+                Deals
+              </a>
+              <span
+                className={styles.navIndicator}
+                style={{
+                  transform: `translateX(${indicatorStyle.left}px)`,
+                  width: `${indicatorStyle.width}px`,
+                  opacity: indicatorStyle.opacity,
+                }}
+                aria-hidden="true"
+              />
+            </div>
 
             {/* Clean Icon-Only Cart Trigger with Burnt Bronze Badge */}
             <button
@@ -533,6 +580,33 @@ export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch,
             )}
           </nav>
         </div>
+
+        {/* Mobile Dropdown Menu (<= 768px) */}
+        {mobileMenuOpen && (
+          <nav className={styles.mobileMenuDrawer} aria-label="Mobile navigation">
+            {[
+              { label: 'Home', href: '/', active: isHomeActive },
+              { label: 'Products', href: '/products', active: isProductsActive },
+              { label: 'Deals', href: '/deals', active: isDealsActive },
+              { label: 'Wishlist', href: '/wishlist', active: pathname.startsWith('/wishlist') },
+              { label: 'My Orders', href: '/orders', active: pathname.startsWith('/orders') },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className={`${styles.mobileDrawerLink} ${item.active ? styles.mobileDrawerLinkActive : ''}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  navigate(item.href);
+                }}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        )}
+
       </header>
     </>
   );

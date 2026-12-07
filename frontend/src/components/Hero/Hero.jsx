@@ -3,6 +3,7 @@ import { ArrowRight, Zap } from 'lucide-react';
 import { RobotHeadIcon } from '../AIFloatingTrigger/AIFloatingTrigger';
 import { useRevealOnScroll } from '../../hooks/useStorefront';
 import { GLOBAL_SKELETON_MS } from '../../constants/ui';
+import { navigate } from '../../utils/navigation';
 import styles from './Hero.module.scss';
 
 const HERO_SLIDES = [
@@ -135,7 +136,14 @@ export default function Hero({ onBuddyClick, loading: propLoading }) {
         </p>
 
         <div className={styles.ctas}>
-          <a href="#shop-grid" className={styles.ctaSolid}>
+          <a
+            href="/products"
+            className={styles.ctaSolid}
+            onClick={(e) => {
+              e.preventDefault();
+              navigate('/products');
+            }}
+          >
             Shop Collection <ArrowRight size={16} strokeWidth={2} />
           </a>
           <button type="button" className={styles.ctaOutline} onClick={onBuddyClick}>
@@ -173,29 +181,30 @@ export default function Hero({ onBuddyClick, loading: propLoading }) {
           ))}
         </div>
 
-        {/* Sleek floating glass pill in bottom-left */}
-        <div className={styles.floatingPill}>
-          <span>{HERO_SLIDES[activeSlide].tag}</span>
-        </div>
+        {/* Bottom overlay bar: caption pill + indicator pills */}
+        <div className={styles.overlayBottomBar}>
+          <div className={styles.floatingPill}>
+            <span>{HERO_SLIDES[activeSlide].tag}</span>
+          </div>
 
-        {/* Live Bronze indicator pills in bottom-right */}
-        <div className={styles.progressPills} aria-label="Hero slider indicators">
-          {HERO_SLIDES.map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              className={`${styles.progressPill} ${idx === activeSlide ? styles.progressPillActive : ''}`}
-              onClick={() => goToSlide(idx)}
-              aria-label={`Go to slide ${idx + 1}`}
-            >
-              {idx === activeSlide && (
-                <span
-                  key={activeSlide}
-                  className={`${styles.progressBar} ${isPaused ? styles.paused : ''}`}
-                />
-              )}
-            </button>
-          ))}
+          <div className={styles.progressPills} aria-label="Hero slider indicators">
+            {HERO_SLIDES.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                className={`${styles.progressPill} ${idx === activeSlide ? styles.progressPillActive : ''}`}
+                onClick={() => goToSlide(idx)}
+                aria-label={`Go to slide ${idx + 1}`}
+              >
+                {idx === activeSlide && (
+                  <span
+                    key={activeSlide}
+                    className={`${styles.progressBar} ${isPaused ? styles.paused : ''}`}
+                  />
+                )}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </section>
