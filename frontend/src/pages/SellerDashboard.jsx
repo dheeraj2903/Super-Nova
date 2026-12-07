@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import {
   LayoutDashboard,
   Package,
@@ -22,7 +23,8 @@ import {
   IndianRupee,
   TrendingUp,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { loginSuccess, logout as logoutAction, DEMO_ACCOUNTS, getRedirectPath } from '../store/slices/authSlice';
+import api from '../api/axios';
 import { navigate } from '../utils/navigation';
 import productApi from '../api/productApi';
 import orderApi from '../api/orderApi';
@@ -208,7 +210,21 @@ function OrderStatusDropdown({ status, onChange, openUpward = false }) {
 }
 
 export default function SellerDashboard() {
-  const { user, loginDemo, logout } = useAuth();
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
+
+  const loginDemo = (demoRole = 'seller') => {
+    const demoUser = DEMO_ACCOUNTS[demoRole] || DEMO_ACCOUNTS.seller;
+    dispatch(loginSuccess(demoUser));
+    navigate(getRedirectPath(demoUser.role));
+    return demoUser;
+  };
+
+  const logout = () => {
+    dispatch(logoutAction());
+    navigate('/');
+    api.get('/logout').catch(() => {});
+  };
 
   // Navigation tab: 'overview' | 'products' | 'orders' | 'settings'
   const [activeTab, setActiveTab] = useState('overview');

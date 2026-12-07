@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import {
   LayoutDashboard,
   Store,
@@ -20,7 +21,8 @@ import {
   LogOut,
   ExternalLink,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { logout as logoutAction } from '../store/slices/authSlice';
+import api from '../api/axios';
 import { navigate } from '../utils/navigation';
 import productApi from '../api/productApi';
 import { mockProducts } from '../data/mockProducts';
@@ -158,7 +160,13 @@ const INITIAL_ADMIN_ORDERS = [
 ];
 
 export default function AdminDashboard() {
-  const { user, logout } = useAuth();
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
+  const logout = () => {
+    dispatch(logoutAction());
+    navigate('/');
+    api.get('/logout').catch(() => {});
+  };
   const [activeTab, setActiveTab] = useState('Overview'); // 'Overview' | 'Sellers' | 'Products' | 'Orders' | 'Profile'
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [sellers, setSellers] = useState(INITIAL_SELLERS);
@@ -917,7 +925,7 @@ export default function AdminDashboard() {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                   <Settings size={17} color="#18181B" />
-                  <h2 style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 18, fontWeight: 700, margin: 0 }}>
+                  <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 700, letterSpacing: '-0.025em', margin: 0 }}>
                     Admin Profile &amp; Preferences
                   </h2>
                 </div>

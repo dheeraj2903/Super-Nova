@@ -8,19 +8,19 @@ textarea,
 select,
 td,
 th {
-  font-family: $font-body;
+  font-family: var(--font-body);
 }
 
 // ── Editorial Display Typography ─────────────────────────────────────────────
-h1, h2, .h1, .h2 {
-  font-family: $font-heading;
+h1, h2, .h1, .h2, .page-title {
+  font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   line-height: 1.15;
 }
 
 h3, h4 {
-  font-family: $font-body;
+  font-family: var(--font-body);
   font-weight: 600;
   letter-spacing: -0.01em;
 }

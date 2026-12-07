@@ -385,7 +385,7 @@ export default function OrdersPage() {
                   </div>
                 </div>
 
-                {/* Middle Row */}
+                {/* Middle Row: Items + Inline Actions */}
                 <div className={styles.cardMiddleRow}>
                   <div className={styles.thumbsContainer}>
                     {firstTwoItems.map((it, idx) => (
@@ -413,31 +413,30 @@ export default function OrdersPage() {
                       {itemCount} total item{itemCount > 1 ? 's' : ''} • {ord.paymentMethod}
                     </div>
                   </div>
-                </div>
 
-                {/* Bottom Actions */}
-                <div className={styles.cardBottomActions}>
-                  {canCancel && (
-                    <button
-                      type="button"
-                      className={styles.cancelBtn}
-                      onClick={() => handleCancelOrder(ord._id, ord.orderNumber)}
+                  <div className={styles.inlineActions}>
+                    {canCancel && (
+                      <button
+                        type="button"
+                        className={styles.cancelBtn}
+                        onClick={() => handleCancelOrder(ord._id, ord.orderNumber)}
+                      >
+                        Cancel
+                      </button>
+                    )}
+
+                    <a
+                      href={`/orders/${ord._id}`}
+                      className={styles.trackDetailsBtn}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate(`/orders/${ord._id}`);
+                      }}
                     >
-                      Cancel Order
-                    </button>
-                  )}
-
-                  <a
-                    href={`/orders/${ord._id}`}
-                    className={styles.trackDetailsBtn}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigate(`/orders/${ord._id}`);
-                    }}
-                  >
-                    <span>Track &amp; View Details</span>
-                    <ArrowRight size={15} />
-                  </a>
+                      <span>Track &amp; View Details</span>
+                      <ArrowRight size={14} />
+                    </a>
+                  </div>
                 </div>
               </article>
             );

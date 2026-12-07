@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import Navbar from './components/Navbar/Navbar';
 import Hero from './components/Hero/Hero';
 import CategoryStrip from './components/CategoryStrip/CategoryStrip';
@@ -14,8 +15,15 @@ import Deals from './pages/Deals';
 import AuthPage from './pages/AuthPage';
 import Toast from './components/Toast/Toast';
 import SVGDefs from './components/SVGDefs';
-import { AuthProvider } from './context/AuthContext';
-import { CartProvider, useCart } from './context/CartContext';
+import { addToCart as addToCartAction } from './store/slices/cartSlice';
+import {
+  openCart,
+  closeCart,
+  openAIBuddy,
+  closeAIBuddy,
+  showToast,
+  hideToast,
+} from './store/slices/uiSlice';
 import { GLOBAL_SKELETON_MS } from './constants/ui';
 import { navigate } from './utils/navigation';
 import './styles/global.scss';
@@ -75,6 +83,8 @@ function RouteLoadingFallback() {
 }
 
 function AppContent() {
+  const dispatch = useDispatch();
+
   /* ── Global UI state ── */
   const [currentPath, setCurrentPath] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -83,36 +93,62 @@ function AppContent() {
     return '/';
   });
   const [pageLoading, setPageLoading] = useState(true);
-  const [buddyOpen, setBuddyOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState('All Categories');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const {
-    cartItems,
-    cartCount,
-    cartOpen,
-    setCartOpen,
-    globalToast,
-    hideToast,
-    addToCart,
-    buyNow: handleBuyNow,
-    proceedToCheckout,
-  } = useCart();
+  const cartItems = useSelector((state) => state.cart.items);
+  const cartOpen = useSelector((state) => state.ui.isCartOpen);
+  const buddyOpen = useSelector((state) => state.ui.isAIBuddyOpen);
+  const globalToast = useSelector((state) => state.ui.toast);
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+
+  const addToCart = useCallback(
+    (product, qty = 1, options = {}) => {
+      dispatch(addToCartAction({ product, qty }));
+      if (!options?.silent) {
+        dispatch(
+          showToast({
+            product,
+            title: product.title,
+            subtext: 'Added to your bag',
+          })
+        );
+      }
+    },
+    [dispatch]
+  );
+
+  const handleBuyNow = useCallback(
+    (product, qty = 1) => {
+      addToCart(product, qty);
+      dispatch(openCart());
+    },
+    [addToCart, dispatch]
+  );
+
+  const proceedToCheckout = useCallback(() => {
+    dispatch(closeCart());
+    if (isAuthenticated) {
+      navigate('/checkout');
+    } else {
+      navigate('/login?redirect=/checkout');
+    }
+  }, [dispatch, isAuthenticated]);
 
   useEffect(() => {
     if (currentPath === '/cart') {
-      setCartOpen(true);
+      dispatch(openCart());
     } else {
-      setCartOpen(false);
+      dispatch(closeCart());
     }
-    setBuddyOpen(false);
-  }, [currentPath, setCartOpen]);
+    dispatch(closeAIBuddy());
+  }, [currentPath, dispatch]);
 
   useEffect(() => {
-    const handleOpenCart = () => setCartOpen(true);
+    const handleOpenCart = () => dispatch(openCart());
     window.addEventListener('supernova:open-cart', handleOpenCart);
     return () => window.removeEventListener('supernova:open-cart', handleOpenCart);
-  }, [setCartOpen]);
+  }, [dispatch]);
 
   useEffect(() => {
     const timer = setTimeout(() => setPageLoading(false), GLOBAL_SKELETON_MS);
@@ -169,7 +205,7 @@ function AppContent() {
       ) {
         const url = new URL(anchor.href);
         e.preventDefault();
-        setCartOpen(false);
+        dispatch(closeCart());
         window.history.pushState({}, '', url.pathname + url.search + url.hash);
         setCurrentPath(url.pathname);
         window.scrollTo({ top: 0, behavior: 'auto' });
@@ -177,7 +213,7 @@ function AppContent() {
     };
     document.addEventListener('click', handleLinkClick);
     return () => document.removeEventListener('click', handleLinkClick);
-  }, [setCartOpen]);
+  }, [dispatch]);
 
   // Left-edge horizontal swipe-back gesture for mobile/touchscreens
   useEffect(() => {
@@ -293,9 +329,6 @@ function AppContent() {
       <Navbar
         searchQuery={searchQuery}
         onSearch={setSearchQuery}
-        cartCount={cartCount}
-        onCartClick={() => setCartOpen(true)}
-        onBuddyClick={() => setBuddyOpen(true)}
       />
 
       {currentPath.startsWith('/checkout') ? (
@@ -352,13 +385,13 @@ function AppContent() {
           <ProductsPage
             searchQuery={searchQuery}
             onAddToCart={addToCart}
-            onBuddyClick={() => setBuddyOpen(true)}
+            onBuddyClick={() => dispatch(openAIBuddy())}
           />
         </main>
       ) : currentPath === '/' || currentPath === '/cart' ? (
         <main style={{ width: '100%', margin: '0 auto', padding: '24px 0 0' }}>
           <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 clamp(16px, 3vw, 32px)', boxSizing: 'border-box' }}>
-            <Hero loading={pageLoading} onBuddyClick={() => setBuddyOpen(true)} />
+            <Hero loading={pageLoading} onBuddyClick={() => dispatch(openAIBuddy())} />
 
             <div className="scroll-reveal">
               <CategoryStrip
@@ -373,7 +406,7 @@ function AppContent() {
                 activeCategory={activeCategory}
                 searchQuery={searchQuery}
                 onAddToCart={addToCart}
-                onBuddyClick={() => setBuddyOpen(true)}
+                onBuddyClick={() => dispatch(openAIBuddy())}
               />
             </div>
 
@@ -386,7 +419,7 @@ function AppContent() {
         <main style={{ minHeight: '65vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 24px' }}>
           <div style={{ textAlign: 'center', maxWidth: 420, background: '#FFFFFF', border: '1px solid #E7E3DC', borderRadius: 16, padding: '32px 24px' }}>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', color: '#71717A', marginBottom: 8 }}>404</div>
-            <h1 style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: 22, fontWeight: 700, color: '#18181B', margin: '0 0 8px' }}>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700, letterSpacing: '-0.025em', color: 'var(--text-primary)', margin: '0 0 8px' }}>
               Page not found
             </h1>
             <p style={{ fontSize: 13.5, color: '#57534E', margin: '0 0 20px', lineHeight: 1.5 }}>
@@ -396,10 +429,10 @@ function AppContent() {
               type="button"
               onClick={() => navigate('/')}
               style={{
-                background: '#18181B',
+                background: 'var(--accent-primary)',
                 color: '#FFFFFF',
                 border: 'none',
-                borderRadius: 9999,
+                borderRadius: 10,
                 padding: '10px 22px',
                 fontSize: 13,
                 fontWeight: 600,
@@ -417,15 +450,11 @@ function AppContent() {
       </div>
 
       <CartDrawer
-        isOpen={cartOpen}
-        onClose={() => setCartOpen(false)}
         items={cartItems}
         onCheckout={proceedToCheckout}
       />
 
       <AIBuddyDrawer
-        isOpen={buddyOpen}
-        onClose={() => setBuddyOpen(false)}
         onAddToCart={addToCart}
       />
 
@@ -434,15 +463,15 @@ function AppContent() {
         <AIFloatingTrigger
           isOpen={buddyOpen}
           isCartOpen={cartOpen}
-          onClick={() => setBuddyOpen(true)}
+          onClick={() => dispatch(openAIBuddy())}
         />
       )}
 
       {globalToast && (
         <Toast
           message={globalToast}
-          onClose={hideToast}
-          onOpenCart={() => setCartOpen(true)}
+          onClose={() => dispatch(hideToast())}
+          onOpenCart={() => dispatch(openCart())}
         />
       )}
     </>
@@ -450,11 +479,5 @@ function AppContent() {
 }
 
 export default function App() {
-  return (
-    <AuthProvider>
-      <CartProvider>
-        <AppContent />
-      </CartProvider>
-    </AuthProvider>
-  );
+  return <AppContent />;
 }

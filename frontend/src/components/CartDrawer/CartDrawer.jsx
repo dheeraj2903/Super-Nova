@@ -1,13 +1,26 @@
 import { createPortal } from 'react-dom';
+import { useSelector, useDispatch } from 'react-redux';
 import { X, Plus, Minus, ShoppingBag } from 'lucide-react';
-import { useCart } from '../../context/CartContext';
+import { updateQuantity } from '../../store/slices/cartSlice';
+import { closeCart } from '../../store/slices/uiSlice';
+import { navigate } from '../../utils/navigation';
 import styles from './CartDrawer.module.scss';
 
-export default function CartDrawer({ isOpen, onClose, items, setItems, onCheckout }) {
-  const cartContext = useCart();
-  const currentItems = items || cartContext.cartItems;
-  const updateQty = cartContext.updateQty;
-  const proceedToCheckout = onCheckout || cartContext.proceedToCheckout;
+export default function CartDrawer({ items, onCheckout }) {
+  const dispatch = useDispatch();
+  const isOpen = useSelector((state) => state.ui.isCartOpen);
+  const storeItems = useSelector((state) => state.cart.items);
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+
+  const currentItems = items || storeItems;
+  const onClose = () => dispatch(closeCart());
+  const updateQty = (productId, delta) => dispatch(updateQuantity({ productId, delta }));
+  const proceedToCheckout =
+    onCheckout ||
+    (() => {
+      dispatch(closeCart());
+      navigate(isAuthenticated ? '/checkout' : '/login?redirect=/checkout');
+    });
 
   const subtotal = currentItems.reduce((s, i) => s + (i.price || 0) * (i.qty || 1), 0);
 

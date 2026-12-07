@@ -1,4 +1,5 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import {
   ArrowLeft,
   MapPin,
@@ -9,8 +10,9 @@ import {
   ShoppingBag,
   AlertCircle,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { useCart } from '../context/CartContext';
+import { updateProfile } from '../store/slices/authSlice';
+import { addToCart } from '../store/slices/cartSlice';
+import { openCart } from '../store/slices/uiSlice';
 import { useWishlist } from '../hooks/useStorefront';
 import { mockProducts } from '../data/mockProducts';
 import Toast from '../components/Toast/Toast';
@@ -19,8 +21,8 @@ import { navigate, goBack } from '../utils/navigation';
 import styles from './DashboardView.module.scss';
 
 export default function DashboardView({ type = 'addresses' }) {
-  const { user, updateUserAddresses } = useAuth();
-  const { addToCart, setCartOpen } = useCart();
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
   const { wishlist, toggle } = useWishlist();
 
   const [toast, setToast] = useState('');
@@ -73,9 +75,7 @@ export default function DashboardView({ type = 'addresses' }) {
     } catch {
       // ignore
     }
-    if (typeof updateUserAddresses === 'function') {
-      updateUserAddresses(newAddrs);
-    }
+    dispatch(updateProfile({ addresses: newAddrs }));
   };
 
   const [isAddingAddr, setIsAddingAddr] = useState(false);
@@ -165,9 +165,9 @@ export default function DashboardView({ type = 'addresses' }) {
   }, [wishlist]);
 
   const handleMoveToCart = (product) => {
-    addToCart(product, 1);
+    dispatch(addToCart({ product, qty: 1 }));
     toggle(product._id);
-    setCartOpen(true);
+    dispatch(openCart());
     showToast(`${product.title.slice(0, 24)}… moved to cart`);
   };
 
@@ -220,23 +220,15 @@ export default function DashboardView({ type = 'addresses' }) {
       {isAddresses ? (
         <div>
           {/* Clean, Lightweight Editorial Header Row */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              marginBottom: 24,
-              flexWrap: 'wrap',
-              gap: 16,
-            }}
-          >
+          <div className={styles.addressesHeaderRow}>
             <div>
               <h1
                 style={{
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  fontFamily: 'var(--font-display)',
                   fontSize: 24,
                   fontWeight: 700,
-                  color: '#18181B',
+                  letterSpacing: '-0.025em',
+                  color: 'var(--text-primary)',
                   margin: '0 0 4px',
                 }}
               >
@@ -248,26 +240,12 @@ export default function DashboardView({ type = 'addresses' }) {
             </div>
 
             <button
+              type="button"
+              className={styles.addAddressBtn}
               onClick={() => {
                 setIsAddingAddr((prev) => !prev);
                 setAddrError('');
               }}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '10px 20px',
-                background: '#18181B',
-                color: '#FFFFFF',
-                border: 'none',
-                borderRadius: 9999,
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'opacity 0.2s ease',
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.9')}
-              onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
             >
               {isAddingAddr ? 'Cancel' : <><Plus size={15} /> Add New Address</>}
             </button>
@@ -287,10 +265,10 @@ export default function DashboardView({ type = 'addresses' }) {
             >
               <h3
                 style={{
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  fontFamily: 'var(--font-body)',
                   fontSize: 17,
                   fontWeight: 700,
-                  color: '#18181B',
+                  color: 'var(--text-primary)',
                   margin: '0 0 16px',
                 }}
               >
@@ -555,11 +533,11 @@ export default function DashboardView({ type = 'addresses' }) {
                   <button
                     type="submit"
                     style={{
-                      padding: '11px 24px',
-                      background: '#18181B',
+                      padding: '10px 22px',
+                      background: 'var(--accent-primary)',
                       color: '#FFFFFF',
                       border: 'none',
-                      borderRadius: 9999,
+                      borderRadius: 10,
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -608,43 +586,17 @@ export default function DashboardView({ type = 'addresses' }) {
               </p>
               <button
                 onClick={() => setIsAddingAddr(true)}
-                style={{
-                  padding: '10px 22px',
-                  background: '#18181B',
-                  color: '#FFFFFF',
-                  borderRadius: 9999,
-                  border: 'none',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
+                className={styles.addAddressBtn}
               >
                 + Add Address
               </button>
             </div>
           ) : (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-                gap: 20,
-              }}
-            >
+            <div className={styles.addressesGrid}>
               {addresses.map((addr) => (
                 <div
                   key={addr._id}
-                  style={{
-                    background: '#FFFFFF',
-                    border: addr.isDefault ? '2px solid #C46210' : '1px solid #E6E1D6',
-                    borderRadius: 18,
-                    padding: '24px 26px',
-                    boxShadow: addr.isDefault
-                      ? '0 6px 20px rgba(196, 98, 16, 0.08)'
-                      : '0 2px 8px rgba(24, 24, 27, 0.04)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                  }}
+                  className={`${styles.addressCard} ${addr.isDefault ? styles.addressCardDefault : ''}`}
                 >
                   <div>
                     <div
@@ -652,41 +604,32 @@ export default function DashboardView({ type = 'addresses' }) {
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
-                        marginBottom: 14,
+                        marginBottom: 10,
+                        gap: 8,
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <MapPin size={18} color={addr.isDefault ? '#C46210' : '#71717A'} />
-                        <span style={{ fontWeight: 700, fontSize: 15, color: '#18181B' }}>
+                        <span className={styles.addressIconBadge}>
+                          <MapPin size={15} />
+                        </span>
+                        <span style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--text-primary)' }}>
                           {addr.fullName || 'Primary Residence'}
                         </span>
                       </div>
 
                       {addr.isDefault && (
-                        <span
-                          style={{
-                            background: 'rgba(196, 98, 16, 0.1)',
-                            border: '1px solid rgba(196, 98, 16, 0.28)',
-                            color: '#C46210',
-                            borderRadius: 9999,
-                            padding: '3px 9px',
-                            fontSize: 11,
-                            fontWeight: 700,
-                            letterSpacing: '0.04em',
-                            textTransform: 'uppercase',
-                          }}
-                        >
+                        <span className={styles.defaultPill}>
                           ● Default
                         </span>
                       )}
                     </div>
 
-                    <div style={{ fontSize: 13.5, color: '#57534E', lineHeight: 1.6, marginBottom: 20 }}>
+                    <div style={{ fontSize: 13, color: '#57534E', lineHeight: 1.5, marginBottom: 14 }}>
                       <div>{addr.street}</div>
                       <div>
                         {addr.city}, {addr.state} {addr.zip || addr.pincode}
                       </div>
-                      <div style={{ fontWeight: 600, color: '#18181B', marginTop: 2 }}>
+                      <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginTop: 2 }}>
                         {addr.country || 'France'}
                       </div>
                     </div>
@@ -698,7 +641,7 @@ export default function DashboardView({ type = 'addresses' }) {
                       alignItems: 'center',
                       gap: 10,
                       borderTop: '1px solid #F2EFE9',
-                      paddingTop: 14,
+                      paddingTop: 10,
                     }}
                   >
                     {!addr.isDefault ? (
@@ -769,10 +712,11 @@ export default function DashboardView({ type = 'addresses' }) {
             <div>
               <h1
                 style={{
-                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  fontFamily: 'var(--font-display)',
                   fontSize: 28,
                   fontWeight: 700,
-                  color: '#18181B',
+                  letterSpacing: '-0.025em',
+                  color: 'var(--text-primary)',
                   margin: '0 0 6px',
                 }}
               >
@@ -834,11 +778,11 @@ export default function DashboardView({ type = 'addresses' }) {
                 <button
                   onClick={() => navigate('/products')}
                   style={{
-                    padding: '11px 22px',
-                    background: '#18181B',
+                    padding: '10px 22px',
+                    background: 'var(--accent-primary)',
                     color: '#FFFFFF',
                     border: 'none',
-                    borderRadius: 9999,
+                    borderRadius: 10,
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',

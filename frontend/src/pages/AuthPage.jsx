@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import { Eye, EyeOff, ArrowLeft, AlertCircle, Lock, ShieldCheck, Zap } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import api from '../api/axios';
+import { loginSuccess, DEMO_ACCOUNTS, getRedirectPath } from '../store/slices/authSlice';
 import { navigate } from '../utils/navigation';
 import BrandLogo from '../components/BrandLogo';
 import InfoModal from '../components/InfoModal/InfoModal';
@@ -34,7 +36,49 @@ const AUTH_INFO_CONTENT = {
 };
 
 export default function AuthPage({ initialMode = 'login' }) {
-  const { register, login, loginDemo } = useAuth();
+  const dispatch = useDispatch();
+
+  const register = async ({ firstName, lastName, username, email, password, role = 'user' }) => {
+    const payload = { username, email, password, fullName: { firstName, lastName }, role };
+    try {
+      const res = await api.post('/register', payload);
+      const registeredUser = res.data?.user || {
+        id: 'usr_' + Date.now(),
+        username,
+        email,
+        fullName: { firstName, lastName },
+        role,
+        addresses: [],
+      };
+      dispatch(loginSuccess(registeredUser));
+      navigate(getRedirectPath(registeredUser.role));
+      return { success: true, user: registeredUser };
+    } catch (err) {
+      throw new Error(err.response?.data?.message || err.message || 'Registration failed');
+    }
+  };
+
+  const login = async ({ identifier, password }) => {
+    const isEmail = identifier.includes('@');
+    const payload = isEmail ? { email: identifier, password } : { username: identifier, password };
+    try {
+      const res = await api.post('/login', payload);
+      const loggedInUser = res.data?.user;
+      if (!loggedInUser) throw new Error('No user data returned');
+      dispatch(loginSuccess(loggedInUser));
+      navigate(getRedirectPath(loggedInUser.role));
+      return { success: true, user: loggedInUser };
+    } catch (err) {
+      throw new Error(err.response?.data?.message || err.message || 'Invalid credentials');
+    }
+  };
+
+  const loginDemo = (demoRole = 'user') => {
+    const demoUser = DEMO_ACCOUNTS[demoRole] || DEMO_ACCOUNTS.user;
+    dispatch(loginSuccess(demoUser));
+    navigate(getRedirectPath(demoUser.role));
+    return demoUser;
+  };
 
   // Mode: 'login' or 'signup'
   const [mode, setMode] = useState(initialMode);

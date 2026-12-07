@@ -1,4 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import {
   Search,
   ShoppingBag,
@@ -16,8 +17,10 @@ import {
 import BrandLogo from '../BrandLogo';
 import { mockProducts, categories } from '../../data/mockProducts';
 import { useDebounce } from '../../hooks/useStorefront';
-import { useAuth } from '../../context/AuthContext';
+import { logout } from '../../store/slices/authSlice';
+import { openCart, openAIBuddy } from '../../store/slices/uiSlice';
 import { navigate } from '../../utils/navigation';
+import api from '../../api/axios';
 import styles from './Navbar.module.scss';
 
 // Hook to sync location pathname strictly across popstate and client-side pushState
@@ -61,9 +64,20 @@ function useLocation() {
   return location;
 }
 
-export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch, searchQuery }) {
+export default function Navbar({ onSearch }) {
+  const dispatch = useDispatch();
   const { pathname } = useLocation();
-  const { user, logout } = useAuth();
+  const user = useSelector((state) => state.auth.user);
+  const cartItems = useSelector((state) => state.cart.items);
+  const cartCount = cartItems.reduce((sum, item) => sum + (item.qty || 1), 0);
+
+  const handleCartClick = () => dispatch(openCart());
+  const handleBuddyClick = () => dispatch(openAIBuddy());
+  const handleLogout = () => {
+    dispatch(logout());
+    navigate('/');
+    api.get('/logout').catch(() => {});
+  };
   const [searchFocused, setSearchFocused] = useState(false);
   const [localQuery, setLocalQuery] = useState('');
   const [accountOpen, setAccountOpen] = useState(false);
@@ -88,22 +102,28 @@ export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch,
   const isProductsActive = pathname.startsWith('/products');
   const isDealsActive = pathname.startsWith('/deals');
 
+  const [hoveredNav, setHoveredNav] = useState(null);
   const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0, opacity: 0 });
 
   useLayoutEffect(() => {
     const updateIndicator = () => {
-      const activeEl = isHomeActive
-        ? homeRef.current
-        : isProductsActive
-        ? productsRef.current
-        : isDealsActive
-        ? dealsRef.current
-        : null;
+      const targetKey =
+        hoveredNav ||
+        (isHomeActive ? 'home' : isProductsActive ? 'products' : isDealsActive ? 'deals' : null);
 
-      if (activeEl && navTrackRef.current) {
+      const targetEl =
+        targetKey === 'home'
+          ? homeRef.current
+          : targetKey === 'products'
+          ? productsRef.current
+          : targetKey === 'deals'
+          ? dealsRef.current
+          : null;
+
+      if (targetEl && navTrackRef.current) {
         setIndicatorStyle({
-          left: activeEl.offsetLeft,
-          width: activeEl.offsetWidth,
+          left: targetEl.offsetLeft,
+          width: targetEl.offsetWidth,
           opacity: 1,
         });
       } else {
@@ -113,8 +133,11 @@ export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch,
 
     updateIndicator();
     window.addEventListener('resize', updateIndicator);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(updateIndicator).catch(() => {});
+    }
     return () => window.removeEventListener('resize', updateIndicator);
-  }, [isHomeActive, isProductsActive, isDealsActive, pathname]);
+  }, [hoveredNav, isHomeActive, isProductsActive, isDealsActive, pathname]);
 
   // Responsive placeholder
   useEffect(() => {
@@ -308,7 +331,7 @@ export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch,
                     )}
                     <button
                       className={styles.aiBuddyBtn}
-                      onClick={() => { setSearchFocused(false); onBuddyClick(); }}
+                      onClick={() => { setSearchFocused(false); handleBuddyClick(); }}
                     >
                       ✦ Ask AI-Buddy about "{debouncedQuery}"
                     </button>
@@ -320,11 +343,16 @@ export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch,
 
           {/* ── Right: Clean 3 Nav Links + Cart ── */}
           <nav className={styles.right} aria-label="Main navigation">
-            <div className={styles.navLinksTrack} ref={navTrackRef}>
+            <div
+              className={styles.navLinksTrack}
+              ref={navTrackRef}
+              onMouseLeave={() => setHoveredNav(null)}
+            >
               <a
                 ref={homeRef}
                 href="/"
                 className={`${styles.navLink} ${isHomeActive ? styles.navLinkActive : ''}`}
+                onMouseEnter={() => setHoveredNav('home')}
               >
                 Home
               </a>
@@ -332,6 +360,7 @@ export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch,
                 ref={productsRef}
                 href="/products"
                 className={`${styles.navLink} ${isProductsActive ? styles.navLinkActive : ''}`}
+                onMouseEnter={() => setHoveredNav('products')}
               >
                 Products
               </a>
@@ -339,6 +368,7 @@ export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch,
                 ref={dealsRef}
                 href="/deals"
                 className={`${styles.navLink} ${isDealsActive ? styles.navLinkActive : ''}`}
+                onMouseEnter={() => setHoveredNav('deals')}
               >
                 Deals
               </a>
@@ -356,7 +386,7 @@ export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch,
             {/* Clean Icon-Only Cart Trigger with Burnt Bronze Badge */}
             <button
               className={styles.cartIconBtn}
-              onClick={onCartClick}
+              onClick={handleCartClick}
               aria-label="Open cart"
               title="Cart"
             >
@@ -567,7 +597,7 @@ export default function Navbar({ cartCount, onCartClick, onBuddyClick, onSearch,
                       className={styles.signOutBtn}
                       onClick={() => {
                         setAccountOpen(false);
-                        logout();
+                        handleLogout();
                       }}
                       role="menuitem"
                     >

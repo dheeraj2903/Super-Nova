@@ -1,8 +1,11 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { useSelector, useDispatch } from 'react-redux';
 import { X, Send } from 'lucide-react';
 import { RobotHeadIcon } from '../AIFloatingTrigger/AIFloatingTrigger';
 import { mockProducts } from '../../data/mockProducts';
+import { addToCart } from '../../store/slices/cartSlice';
+import { closeAIBuddy, showToast } from '../../store/slices/uiSlice';
 import styles from './AIBuddyDrawer.module.scss';
 
 const QUICK_CHIPS = [
@@ -11,7 +14,10 @@ const QUICK_CHIPS = [
   'Track order',
 ];
 
-export default function AIBuddyDrawer({ isOpen, onClose, onAddToCart }) {
+export default function AIBuddyDrawer({ onAddToCart }) {
+  const dispatch = useDispatch();
+  const isOpen = useSelector((state) => state.ui.isAIBuddyOpen);
+  const onClose = useCallback(() => dispatch(closeAIBuddy()), [dispatch]);
   const [input, setInput] = useState('');
   const [addedId, setAddedId] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -60,6 +66,9 @@ export default function AIBuddyDrawer({ isOpen, onClose, onAddToCart }) {
   const handleCartAction = (product) => {
     if (onAddToCart) {
       onAddToCart(product);
+    } else {
+      dispatch(addToCart({ product, qty: 1 }));
+      dispatch(showToast({ product, title: product.title, subtext: 'Added to your bag' }));
     }
     setAddedId(product._id);
     setTimeout(() => setAddedId(null), 1800);

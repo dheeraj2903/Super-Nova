@@ -2,6 +2,20 @@
 @use 'variables' as *;
 @use 'mixins' as *;
 
+:root {
+  --font-display: 'Neue Machina', 'Manrope', sans-serif;
+  --font-body: 'Manrope', 'Inter', system-ui, sans-serif;
+  --bg-canvas: #F7F6F2;
+  --bg-surface: #FFFFFF;
+  --border-subtle: #EAE6DF;
+  --accent-primary: #EA580C;
+  --accent-hover: #C2410C;
+  --accent-soft: #FFF7ED;
+  --accent-soft-border: #FED7AA;
+  --text-primary: #18181B;
+  --text-muted: #71717A;
+}
+
 // ── Reset ─────────────────────────────────────────────────────────────────────
 *,
 *::before,
@@ -19,16 +33,16 @@ html {
 }
 
 // ── Editorial Display Typography ─────────────────────────────────────────────
-h1, h2, .h1, .h2 {
-  font-family: $font-heading;
+h1, h2, .h1, .h2, .page-title {
+  font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   line-height: 1.15;
-  color: $text-primary;
+  color: var(--text-primary);
 }
 
 h3, h4 {
-  font-family: $font-body;
+  font-family: var(--font-body);
   font-weight: 600;
   letter-spacing: -0.01em;
 }

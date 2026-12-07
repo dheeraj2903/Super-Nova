@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import {
   ArrowLeft,
   Lock,
@@ -11,8 +12,7 @@ import {
   Sparkles,
   ShoppingBag,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { useCart } from '../context/CartContext';
+import { clearCart as clearCartAction } from '../store/slices/cartSlice';
 import { navigate } from '../utils/navigation';
 import api from '../api/axios'; // auth API targeting :3000
 import orderApi from '../api/orderApi'; // :3003
@@ -58,15 +58,22 @@ const DEFAULT_SAMPLE_ADDRESSES = [
 ];
 
 export default function Checkout() {
-  const { user, isAuthenticated, loading: authLoading } = useAuth();
-  const { cartItems, subtotal, clearCart } = useCart();
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+  const cartItems = useSelector((state) => state.cart.items);
+  const subtotal = useMemo(
+    () => cartItems.reduce((sum, item) => sum + (item.price || 0) * (item.qty || 1), 0),
+    [cartItems]
+  );
+  const clearCart = useCallback(() => dispatch(clearCartAction()), [dispatch]);
 
-  // Redirect if not authenticated once auth check resolves
+  // Redirect if not authenticated
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
+    if (!isAuthenticated) {
       navigate('/login?redirect=/checkout');
     }
-  }, [authLoading, isAuthenticated]);
+  }, [isAuthenticated]);
 
   // Saved Addresses State
   const [addresses, setAddresses] = useState(() => {

@@ -1,10 +1,14 @@
 import { useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { Heart } from 'lucide-react';
 import { useWishlist } from '../../hooks/useStorefront';
+import { addToCart } from '../../store/slices/cartSlice';
+import { openCart, showToast } from '../../store/slices/uiSlice';
 import { navigate } from '../../utils/navigation';
 import styles from './ProductCard.module.scss';
 
 export default function ProductCard({ product, onAddToCart, onBuyNow, onShowToast }) {
+  const dispatch = useDispatch();
   const [added, setAdded] = useState(false);
   const { isWishlisted, toggle } = useWishlist();
   const wishlisted = isWishlisted(product._id);
@@ -12,14 +16,22 @@ export default function ProductCard({ product, onAddToCart, onBuyNow, onShowToas
   const handleWishlist = (e) => {
     e.stopPropagation();
     toggle(product._id);
+    const msg = wishlisted ? 'Removed from Wishlist' : 'Saved to Wishlist ♡';
     if (onShowToast) {
-      onShowToast(wishlisted ? 'Removed from Wishlist' : 'Saved to Wishlist ♡');
+      onShowToast(msg);
+    } else {
+      dispatch(showToast(msg));
     }
   };
 
   const handleAddToCart = (e) => {
     e.stopPropagation();
-    onAddToCart(product);
+    if (onAddToCart) {
+      onAddToCart(product);
+    } else {
+      dispatch(addToCart({ product, qty: 1 }));
+      dispatch(showToast({ product, title: product.title, subtext: 'Added to your bag' }));
+    }
     setAdded(true);
     setTimeout(() => {
       setAdded(false);
@@ -30,8 +42,11 @@ export default function ProductCard({ product, onAddToCart, onBuyNow, onShowToas
     e.stopPropagation();
     if (onBuyNow) {
       onBuyNow(product);
-    } else {
+    } else if (onAddToCart) {
       onAddToCart(product, 1, { silent: true });
+    } else {
+      dispatch(addToCart({ product, qty: 1 }));
+      dispatch(openCart());
     }
     navigate('/checkout');
   };

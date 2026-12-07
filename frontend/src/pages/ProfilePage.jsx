@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import {
   User,
   MapPin,
@@ -7,7 +8,7 @@ import {
   ShoppingBag,
   LifeBuoy,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { updateProfile } from '../store/slices/authSlice';
 import api from '../api/axios';
 import { navigate } from '../utils/navigation';
 import Toast from '../components/Toast/Toast';
@@ -37,13 +38,14 @@ function getSavedDetails(userId) {
 }
 
 export default function ProfilePage() {
-  const { user, updateUserProfile, loading: authLoading } = useAuth();
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
 
   useEffect(() => {
-    if (!authLoading && !user) {
+    if (!user) {
       navigate('/login?redirect=/profile');
     }
-  }, [authLoading, user]);
+  }, [user]);
 
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -110,7 +112,7 @@ export default function ProfilePage() {
     };
 
     if (typeof updateUserProfile === 'function') {
-      updateUserProfile(updatedUser);
+      dispatch(updateProfile(updatedUser));
     } else {
       try {
         localStorage.setItem('supernova_auth_user', JSON.stringify(updatedUser));
