@@ -62,7 +62,7 @@
   position: absolute;
   top: 10px;
   left: 10px;
-  background: #EA580C;
+  background: #D45A18;
   color: #FFFFFF;
   border-radius: 9999px;
   padding: 3px 8px;
@@ -135,7 +135,7 @@
   transition: color 0.16s ease;
 
   &:hover {
-    color: #EA580C;
+    color: #D45A18;
   }
 }
 
@@ -178,9 +178,9 @@
   justify-content: center;
   gap: 5px;
   padding: 0 10px;
-  background: #EA580C;
+  background: #D45A18;
   color: #FFFFFF;
-  border: 1px solid #EA580C;
+  border: 1px solid #D45A18;
   border-radius: 9999px;
   font-family: 'Manrope', sans-serif;
   font-size: 12px;
@@ -190,8 +190,8 @@
   transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
 
   &:hover {
-    background: #C2410C;
-    border-color: #C2410C;
+    background: #B54910;
+    border-color: #B54910;
   }
 
   &:active {
@@ -254,7 +254,7 @@
 
   &:hover {
     background: var(--accent-hover);
-    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.2);
+    box-shadow: 0 4px 12px rgba(212, 90, 24, 0.2);
   }
 }
 
@@ -286,7 +286,7 @@
 
   &.addressCardDefault {
     border: 1px solid var(--accent-primary);
-    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.07);
+    box-shadow: 0 4px 14px rgba(212, 90, 24, 0.07);
   }
 }
 

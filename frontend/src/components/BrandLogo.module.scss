@@ -16,15 +16,15 @@
 
 .text {
   font-family: 'Manrope', sans-serif;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   color: #18181B;
   line-height: 1;
   display: inline-block;
 
   @media (max-width: 768px) {
-    font-size: 15px;
+    font-size: 17px;
   }
 }
 
@@ -32,16 +32,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
+  width: 22px;
   height: 22px;
-  margin: 0 2px;
+  margin: 0 4px;
   position: relative;
   flex-shrink: 0;
   vertical-align: middle;
 
   @media (max-width: 768px) {
-    width: 24px;
-    height: 18px;
+    width: 19px;
+    height: 19px;
   }
 }
 

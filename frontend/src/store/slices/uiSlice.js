@@ -24,9 +24,13 @@ const uiSlice = createSlice({
       state.isAIBuddyOpen = false;
     },
 
-    // Global toast notification
+    // Global toast notification (always replaces any existing toast)
     showToast(state, action) {
-      state.toast = action.payload;
+      const payload = action.payload;
+      state.toast =
+        typeof payload === 'string'
+          ? { message: payload, _id: Date.now() }
+          : { ...payload, _id: Date.now() };
     },
     hideToast(state) {
       state.toast = null;

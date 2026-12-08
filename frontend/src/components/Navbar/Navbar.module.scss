@@ -22,7 +22,7 @@
   z-index: 1000;
   width: 100%;
   background: $bg-card;
-  border-bottom: 1px solid $border-subtle;
+  border-bottom: 1px solid #EAE6DF;
   min-height: 70px;
   display: flex;
   align-items: center;
@@ -49,16 +49,16 @@
 
 .wordmark {
   font-family: 'Manrope', sans-serif;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   color: $text-primary;
   text-decoration: none;
   line-height: 1;
 }
 
 .dot {
-  color: #EA580C;
+  color: #D45A18;
   display: inline-block;
 }
 
@@ -187,13 +187,13 @@
 
   &:focus {
     outline: none;
-    border-color: #EA580C;
+    border-color: #D45A18;
   }
 }
 
 .searchFocused {
   .searchInput {
-    border-color: #EA580C;
+    border-color: #D45A18;
     box-shadow: none;
     background: #FFFFFF;
   }
@@ -358,7 +358,7 @@
   font-family: $font-body;
   font-size: 12.5px;
   font-weight: 600;
-  color: #EA580C;
+  color: #D45A18;
   text-decoration: none;
   border-radius: $radius-md;
   background: rgba(196, 98, 16, 0.05);
@@ -367,9 +367,9 @@
   transition: all 0.2s ease;
 
   &:hover {
-    background: #EA580C;
+    background: #D45A18;
     color: #FFFFFF;
-    border-color: #EA580C;
+    border-color: #D45A18;
   }
 }
 
@@ -475,13 +475,13 @@
 }
 
 .navLinkActive {
-  color: #EA580C !important;
+  color: #D45A18 !important;
   font-weight: 600;
   background: none !important;
 
   &:hover,
   &:active {
-    color: #EA580C;
+    color: #D45A18;
     background: none !important;
   }
 }
@@ -636,7 +636,7 @@
 
   &.roleCustomer {
     background: rgba(196, 98, 16, 0.12);
-    color: #EA580C;
+    color: #D45A18;
     border: 1px solid rgba(196, 98, 16, 0.25);
   }
 
@@ -688,7 +688,7 @@
 
   &:hover {
     background: #F7F5F0;
-    color: #EA580C;
+    color: #D45A18;
   }
 }
 
@@ -737,7 +737,7 @@
   transition: color 0.18s, background-color 0.18s;
 
   &:hover {
-    color: #EA580C;
+    color: #D45A18;
     background-color: rgba(24, 24, 27, 0.04);
   }
 }
@@ -750,7 +750,7 @@
   height: 18px;
   padding: 0 4px;
   border-radius: $radius-pill;
-  background: #EA580C;
+  background: #D45A18;
   color: #FFFFFF;
   font-family: $font-body;
   font-size: 10px;
@@ -881,7 +881,7 @@
   .mobileDrawerLinkActive {
     color: #D97706;
     font-weight: 600;
-    background: #FFF7ED;
+    background: #FFF6EE;
   }
 
   .left {

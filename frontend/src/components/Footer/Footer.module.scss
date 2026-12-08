@@ -57,9 +57,9 @@
 
 .wordmark {
   font-family: 'Manrope', sans-serif;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   color: $text-primary;
   text-decoration: none;
 }
@@ -120,11 +120,11 @@
 }
 
 .highlightLink {
-  color: #EA580C !important;
+  color: #D45A18 !important;
   font-weight: 600;
 
   &:hover {
-    color: #C2410C !important;
+    color: #B54910 !important;
     text-decoration: underline;
   }
 }

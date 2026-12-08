@@ -261,7 +261,7 @@
   transition: color 0.18s ease;
 
   &:hover {
-    color: #EA580C;
+    color: #D45A18;
   }
 
   .ratingStars {
@@ -317,9 +317,9 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #EA580C;
-  background: #FFF7ED;
-  border: 1px solid #FED7AA;
+  color: #D45A18;
+  background: #FFF6EE;
+  border: 1px solid #F7D7BE;
   padding: 3px 9px;
   border-radius: $radius-pill;
   font-variant-numeric: tabular-nums;
@@ -397,12 +397,13 @@
   }
 
   &.variantActive {
-    background: #18181B;
-    border-color: #18181B;
-    color: #FFFFFF;
+    background: var(--accent-soft);
+    border: 1.5px solid var(--accent-primary);
+    color: #18181B;
+    font-weight: 600;
 
     .swatch {
-      border-color: #FFFFFF;
+      border-color: rgba(24, 24, 27, 0.25);
     }
   }
 }
@@ -491,9 +492,9 @@
   justify-content: center;
   gap: 9px;
   height: 46px;
-  background: #292524;
-  color: #F7F6F2;
-  border: 1px solid #292524;
+  background: #FFFFFF;
+  color: #18181B;
+  border: 1.5px solid #D6D0C4;
   border-radius: 999px;
   font-family: $font-body;
   font-size: 14px;
@@ -503,10 +504,10 @@
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
 
   &:hover {
-    background: #1C1917;
-    border-color: #1C1917;
+    border-color: var(--accent-primary);
+    background: var(--accent-soft);
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(28, 25, 23, 0.16);
+    box-shadow: 0 8px 20px rgba(212, 90, 24, 0.12);
   }
 
   &:active {
@@ -520,9 +521,9 @@
   justify-content: center;
   gap: 9px;
   height: 46px;
-  background: #EA580C;
+  background: #18181B;
   color: #FFFFFF;
-  border: 1px solid #EA580C;
+  border: 1px solid #18181B;
   border-radius: 999px;
   font-family: $font-body;
   font-size: 14px;
@@ -532,10 +533,10 @@
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
 
   &:hover {
-    background: #A84E1B;
-    border-color: #A84E1B;
+    background: #27272A;
+    border-color: #27272A;
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(194, 94, 36, 0.28);
+    box-shadow: 0 8px 20px rgba(24, 24, 27, 0.2);
   }
 
   &:active {
@@ -565,7 +566,7 @@
   gap: 8px;
 
   .assuranceIcon {
-    color: #EA580C;
+    color: #D45A18;
     flex-shrink: 0;
   }
 
@@ -742,7 +743,7 @@
 
   .barFill {
     height: 100%;
-    background: #EA580C;
+    background: #D45A18;
     border-radius: 3px;
   }
 
@@ -852,7 +853,7 @@
   font-family: $font-body;
   font-size: 13px;
   font-weight: 700;
-  color: #EA580C;
+  color: #D45A18;
   cursor: pointer;
   transition: color 0.18s ease;
 
@@ -958,6 +959,7 @@
 .drawerBody {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -1043,7 +1045,7 @@
   transition: border-color 0.18s ease;
 
   &:focus {
-    border-color: #EA580C;
+    border-color: #D45A18;
     background: #FFFFFF;
   }
 }
@@ -1064,7 +1066,7 @@
   align-self: flex-start;
   padding: 9px 20px;
   border-radius: $radius-pill;
-  background: #D97706;
+  background: #18181B;
   color: #FFFFFF;
   border: none;
   font-family: $font-body;
@@ -1074,7 +1076,7 @@
   transition: background 0.18s ease;
 
   &:hover {
-    background: #B45309;
+    background: #27272A;
   }
 
   &:disabled {

@@ -76,7 +76,6 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
   const [maxPriceInput, setMaxPriceInput] = useState('');
   const [appliedMinPrice, setAppliedMinPrice] = useState('');
   const [appliedMaxPrice, setAppliedMaxPrice] = useState('');
-  const [minRating, setMinRating] = useState(0);
   const [sortBy, setSortBy] = useState('Featured');
   const [sortOpen, setSortOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -207,7 +206,6 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
     setMaxPriceInput('');
     setAppliedMinPrice('');
     setAppliedMaxPrice('');
-    setMinRating(0);
     setSortBy('Featured');
     setCurrentPage(1);
     setMobileFiltersOpen(false);
@@ -243,16 +241,11 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
       list = list.filter((p) => p.price <= Number(appliedMaxPrice));
     }
 
-    // Minimum rating filter
-    if (minRating > 0) {
-      list = list.filter((p) => p.rating >= minRating);
-    }
-
     // Sorting
     if (sortBy === 'Price: Low to High') {
       list.sort((a, b) => a.price - b.price);
     } else if (sortBy === 'Price: High to Low') {
-      list.sort((a, b) => b.price - a.price);
+      list.sort((a, b) => b.price - b.price);
     } else if (sortBy === 'Top Rated') {
       list.sort((a, b) => b.rating - a.rating);
     }
@@ -263,7 +256,6 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
     effectiveSearch,
     appliedMinPrice,
     appliedMaxPrice,
-    minRating,
     sortBy,
   ]);
 
@@ -291,16 +283,14 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
     selectedCategory !== 'All Categories' ||
     appliedMinPrice !== '' ||
     appliedMaxPrice !== '' ||
-    minRating > 0 ||
     effectiveSearch !== '';
 
   const activeFiltersCount =
     (selectedCategory !== 'All Categories' ? 1 : 0) +
     (appliedMinPrice !== '' || appliedMaxPrice !== '' ? 1 : 0) +
-    (minRating > 0 ? 1 : 0) +
     (effectiveSearch !== '' ? 1 : 0);
 
-  // Reusable Filter Sidebar Content
+  // Reusable Filter Sidebar Content (Categories + Price Range)
   const renderFilterSections = () => (
     <>
       {/* Categories */}
@@ -316,9 +306,7 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
                   className={`${styles.categoryBtn} ${
                     isActive ? styles.catActive : ''
                   }`}
-                  onClick={() => {
-                    handleSelectCategory(cat);
-                  }}
+                  onClick={() => handleSelectCategory(cat)}
                 >
                   <span>{cat}</span>
                   <span className={styles.catCount}>
@@ -368,39 +356,13 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
         </form>
       </div>
 
-      {/* Minimum Rating */}
-      <div className={styles.filterSection}>
-        <h3 className={styles.sectionTitle}>Minimum Rating</h3>
-        <div className={styles.ratingList}>
-          {[
-            { label: 'All Ratings', val: 0 },
-            { label: '4.0★ & above', val: 4.0 },
-            { label: '4.5★ & above', val: 4.5 },
-          ].map((opt) => (
-            <label key={opt.val} className={styles.ratingOption}>
-              <input
-                type="radio"
-                name="ratingFilter"
-                checked={minRating === opt.val}
-                onChange={() => {
-                  triggerFilterShimmer();
-                  setMinRating(opt.val);
-                  setCurrentPage(1);
-                }}
-              />
-              <span>{opt.label}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
       {/* Reset button */}
       <button
         type="button"
         className={styles.resetBtn}
         onClick={handleResetAll}
       >
-        Reset All Filters
+        Reset
       </button>
     </>
   );
@@ -438,81 +400,6 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
             {filteredProducts.length}{' '}
             {filteredProducts.length === 1 ? 'product found' : 'products found'}
           </span>
-
-          {/* Inline Active Filter Pills (no separate vertical row / zero layout push) */}
-          {hasActiveFilters && (
-            <div className={styles.inlineFilters}>
-              {selectedCategory !== 'All Categories' && (
-                <span className={styles.chip}>
-                  <span>{selectedCategory}</span>
-                  <button
-                    type="button"
-                    className={styles.chipRemove}
-                    onClick={() => handleSelectCategory('All Categories')}
-                    aria-label={`Remove category filter ${selectedCategory}`}
-                  >
-                    <X size={12} strokeWidth={2.5} />
-                  </button>
-                </span>
-              )}
-
-              {(appliedMinPrice !== '' || appliedMaxPrice !== '') && (
-                <span className={styles.chip}>
-                  <span>
-                    ₹{appliedMinPrice || '0'}–₹{appliedMaxPrice || 'Max'}
-                  </span>
-                  <button
-                    type="button"
-                    className={styles.chipRemove}
-                    onClick={handleClearPrice}
-                    aria-label="Remove price filter"
-                  >
-                    <X size={12} strokeWidth={2.5} />
-                  </button>
-                </span>
-              )}
-
-              {minRating > 0 && (
-                <span className={styles.chip}>
-                  <span>{minRating}★+</span>
-                  <button
-                    type="button"
-                    className={styles.chipRemove}
-                    onClick={() => {
-                      triggerFilterShimmer();
-                      setMinRating(0);
-                      setCurrentPage(1);
-                    }}
-                    aria-label="Remove rating filter"
-                  >
-                    <X size={12} strokeWidth={2.5} />
-                  </button>
-                </span>
-              )}
-
-              {effectiveSearch && (
-                <span className={styles.chip}>
-                  <span>"{effectiveSearch}"</span>
-                  <button
-                    type="button"
-                    className={styles.chipRemove}
-                    onClick={handleClearSearch}
-                    aria-label="Remove search filter"
-                  >
-                    <X size={12} strokeWidth={2.5} />
-                  </button>
-                </span>
-              )}
-
-              <button
-                type="button"
-                className={styles.clearAllBtn}
-                onClick={handleResetAll}
-              >
-                Clear
-              </button>
-            </div>
-          )}
         </div>
 
         <div className={styles.controlsArea}>
@@ -620,6 +507,62 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
 
         {/* Right Product Grid */}
         <section className={styles.gridArea} aria-label="Products catalog">
+          {hasActiveFilters && (
+            <div className={styles.chipsBar}>
+              {selectedCategory !== 'All Categories' && (
+                <span className={styles.chip}>
+                  <span>{selectedCategory}</span>
+                  <button
+                    type="button"
+                    className={styles.chipRemove}
+                    onClick={() => handleSelectCategory('All Categories')}
+                    aria-label={`Remove category filter ${selectedCategory}`}
+                  >
+                    <X size={12} strokeWidth={2.5} />
+                  </button>
+                </span>
+              )}
+
+              {(appliedMinPrice !== '' || appliedMaxPrice !== '') && (
+                <span className={styles.chip}>
+                  <span>
+                    ₹{appliedMinPrice || '0'} – ₹{appliedMaxPrice || 'Max'}
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.chipRemove}
+                    onClick={handleClearPrice}
+                    aria-label="Remove price filter"
+                  >
+                    <X size={12} strokeWidth={2.5} />
+                  </button>
+                </span>
+              )}
+
+              {effectiveSearch && (
+                <span className={styles.chip}>
+                  <span>"{effectiveSearch}"</span>
+                  <button
+                    type="button"
+                    className={styles.chipRemove}
+                    onClick={handleClearSearch}
+                    aria-label="Remove search filter"
+                  >
+                    <X size={12} strokeWidth={2.5} />
+                  </button>
+                </span>
+              )}
+
+              <button
+                type="button"
+                className={styles.clearAllBtn}
+                onClick={handleResetAll}
+              >
+                Clear all
+              </button>
+            </div>
+          )}
+
           {filterLoading ? (
             <div className={styles.productGrid}>
               {Array.from({ length: 6 }).map((_, idx) => (

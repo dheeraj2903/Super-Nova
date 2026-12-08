@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom';
 import { useSelector, useDispatch } from 'react-redux';
-import { X, Plus, Minus, ShoppingBag } from 'lucide-react';
-import { updateQuantity } from '../../store/slices/cartSlice';
+import { X, Plus, Minus, ShoppingBag, Trash2, Truck } from 'lucide-react';
+import { updateQuantity, removeFromCart } from '../../store/slices/cartSlice';
 import { closeCart } from '../../store/slices/uiSlice';
 import { navigate } from '../../utils/navigation';
 import styles from './CartDrawer.module.scss';
@@ -15,6 +15,7 @@ export default function CartDrawer({ items, onCheckout }) {
   const currentItems = items || storeItems;
   const onClose = () => dispatch(closeCart());
   const updateQty = (productId, delta) => dispatch(updateQuantity({ productId, delta }));
+  const removeItem = (productId) => dispatch(removeFromCart(productId));
   const proceedToCheckout =
     onCheckout ||
     (() => {
@@ -64,7 +65,18 @@ export default function CartDrawer({ items, onCheckout }) {
                 <li key={item._id} className={styles.item}>
                   <img src={item.image} alt={item.title} className={styles.itemImg} />
                   <div className={styles.itemInfo}>
-                    <p className={styles.itemTitle}>{item.title}</p>
+                    <div className={styles.itemTopRow}>
+                      <p className={styles.itemTitle}>{item.title}</p>
+                      <button
+                        type="button"
+                        className={styles.removeBtn}
+                        onClick={() => removeItem(item._id)}
+                        aria-label={`Remove ${item.title} from bag`}
+                        title="Remove item"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                     <p className={styles.itemCat}>{item.category}</p>
                     <div className={styles.itemBottom}>
                       <span className={styles.itemPrice}>
@@ -97,11 +109,14 @@ export default function CartDrawer({ items, onCheckout }) {
 
         {currentItems.length > 0 && (
           <div className={styles.foot}>
+            <div className={styles.freeShipPill}>
+              <Truck size={14} />
+              <span>Free express carbon-neutral shipping unlocked</span>
+            </div>
             <div className={styles.subtotalRow}>
               <span>Subtotal</span>
               <span className={styles.subtotal}>₹{subtotal.toLocaleString('en-IN')}</span>
             </div>
-            <p className={styles.shippingNote}>Complimentary carbon-neutral express courier</p>
             <button className={styles.checkoutBtn} onClick={proceedToCheckout}>
               Proceed to Checkout →
             </button>

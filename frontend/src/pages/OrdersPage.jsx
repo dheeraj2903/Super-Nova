@@ -441,6 +441,23 @@ export default function OrdersPage() {
               </article>
             );
           })}
+
+          <div className={styles.orderSupportStrip}>
+            <p className={styles.supportText}>
+              Need help with a recent delivery or return?
+            </p>
+            <a
+              href="/products"
+              className={styles.continueShoppingBtn}
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/products');
+              }}
+            >
+              <span>Continue Shopping</span>
+              <ArrowRight size={14} />
+            </a>
+          </div>
         </div>
       ) : (
         /* Empty State */

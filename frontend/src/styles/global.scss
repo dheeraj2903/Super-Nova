@@ -3,15 +3,15 @@
 @use 'mixins' as *;
 
 :root {
-  --font-display: 'Neue Machina', 'Manrope', sans-serif;
+  --font-display: 'Space Grotesk', 'Manrope', sans-serif;
   --font-body: 'Manrope', 'Inter', system-ui, sans-serif;
   --bg-canvas: #F7F6F2;
   --bg-surface: #FFFFFF;
   --border-subtle: #EAE6DF;
-  --accent-primary: #EA580C;
-  --accent-hover: #C2410C;
-  --accent-soft: #FFF7ED;
-  --accent-soft-border: #FED7AA;
+  --accent-primary: #D45A18;
+  --accent-hover: #B54910;
+  --accent-soft: #FFF6EE;
+  --accent-soft-border: #F7D7BE;
   --text-primary: #18181B;
   --text-muted: #71717A;
 }
@@ -32,8 +32,34 @@ html {
   overscroll-behavior-y: contain;
 }
 
+html,
+body,
+button,
+input,
+select,
+textarea,
+p,
+span,
+a,
+label,
+li,
+td,
+th {
+  font-family: var(--font-body);
+}
+
 // ── Editorial Display Typography ─────────────────────────────────────────────
-h1, h2, .h1, .h2, .page-title {
+h1,
+h2,
+h3,
+.h1,
+.h2,
+.h3,
+.page-title,
+[class*="modalTitle"],
+[class*="ModalTitle"],
+[class*="kpiValue"],
+[class*="kpiNumber"] {
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.025em;
@@ -41,7 +67,7 @@ h1, h2, .h1, .h2, .page-title {
   color: var(--text-primary);
 }
 
-h3, h4 {
+h4 {
   font-family: var(--font-body);
   font-weight: 600;
   letter-spacing: -0.01em;

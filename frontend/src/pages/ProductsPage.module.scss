@@ -3,13 +3,13 @@
 
 .page {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1200px;
   margin: 0 auto;
   box-sizing: border-box;
-  padding: 16px 32px 48px;
+  padding: 24px 20px 56px;
 
   @media (max-width: 768px) {
-    padding: 12px 16px 40px;
+    padding: 16px 16px 40px;
   }
 }
 
@@ -29,7 +29,7 @@
     transition: color 0.15s;
 
     &:hover {
-      color: #EA580C;
+      color: #D45A18;
     }
   }
 
@@ -99,7 +99,7 @@
   gap: 4px;
   background: rgba(196, 98, 16, 0.08);
   border: 1px solid rgba(196, 98, 16, 0.25);
-  color: #EA580C;
+  color: #D45A18;
   font-family: $font-body;
   font-size: 12px;
   font-weight: 600;
@@ -109,9 +109,9 @@
   transition: all 0.2s ease;
 
   &:hover {
-    background: #EA580C;
+    background: #D45A18;
     color: #FFFFFF;
-    border-color: #EA580C;
+    border-color: #D45A18;
   }
 }
 
@@ -148,7 +148,7 @@
 }
 
 .filterBadge {
-  background: #EA580C;
+  background: #D45A18;
   color: #FFFFFF;
   font-size: 11px;
   font-weight: 700;
@@ -233,7 +233,7 @@
 
   &.sortActive {
     background: #F3F0EA;
-    color: #EA580C;
+    color: #D45A18;
     font-weight: 600;
   }
 }
@@ -284,14 +284,14 @@
   transition: color 0.15s;
 
   &:hover {
-    color: #EA580C;
+    color: #D45A18;
   }
 }
 
 .clearAllBtn {
   background: none;
   border: none;
-  color: #EA580C;
+  color: #D45A18;
   font-family: $font-body;
   font-size: 12.5px;
   font-weight: 600;
@@ -318,20 +318,20 @@
 
 // ── Left Sticky Sidebar ───────────────────────────────────────────────────────
 .sidebar {
-  width: 220px;
+  width: 215px;
   flex-shrink: 0;
   position: sticky;
-  top: 78px;
+  top: 88px;
   height: fit-content;
   align-self: start;
   background: #FFFFFF;
   border: 1px solid #EAE6DF;
-  border-radius: 16px;
+  border-radius: 18px;
   box-shadow: $shadow-card;
-  padding: 16px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 
   @media (max-width: 900px) {
     display: none; // Hidden on mobile; rendered inside mobile drawer
@@ -341,7 +341,12 @@
 .filterSection {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+
+  & + .filterSection {
+    border-top: 1px solid #EAE6DF;
+    padding-top: 14px;
+  }
 }
 
 .sectionTitle {
@@ -357,7 +362,7 @@
 .categoryList {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   list-style: none;
   padding: 0;
   margin: 0;
@@ -368,8 +373,8 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 5px 10px;
-  border-radius: 6px;
+  padding: 8px 12px;
+  border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
   font-family: $font-body;
@@ -386,13 +391,16 @@
   }
 
   &.catActive {
-    background: #FFF7ED;
-    color: #EA580C;
+    background: var(--accent-soft);
+    color: var(--accent-primary);
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: 999px;
 
     .catCount {
-      color: #EA580C;
+      background: rgba(212, 90, 24, 0.12);
+      color: var(--accent-primary);
+      padding: 2px 7px;
+      border-radius: 999px;
       font-weight: 600;
     }
   }
@@ -401,7 +409,9 @@
 .catCount {
   font-size: 11.5px;
   color: #78716C;
-  font-weight: 400;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 999px;
 }
 
 // Price Range
@@ -420,7 +430,7 @@
 
 .currencyPrefix {
   position: absolute;
-  left: 8px;
+  left: 10px;
   font-family: $font-body;
   font-size: 12px;
   color: #78716C;
@@ -429,19 +439,20 @@
 
 .priceInput {
   width: 100%;
-  height: 32px;
-  padding: 0 6px 0 20px;
-  background: #FFFFFF;
-  border: 1px solid #EAE6DF;
-  border-radius: 6px;
+  height: 36px;
+  padding: 0 8px 0 22px;
+  background: #FAF9F6;
+  border: 1px solid #E4E0D8;
+  border-radius: 10px;
   font-family: $font-body;
-  font-size: 12px;
+  font-size: 12.5px;
   color: $text-primary;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, background-color 0.15s;
 
   &:focus {
-    border-color: #EA580C;
+    border-color: var(--accent-primary);
+    background: #FFFFFF;
   }
 
   &::placeholder {
@@ -457,20 +468,20 @@
 .applyPriceBtn {
   width: 100%;
   height: 36px;
-  padding: 0 12px;
-  background: #EA580C;
-  border: 1px solid #EA580C;
-  border-radius: 10px;
+  padding: 0 14px;
+  background: var(--accent-primary);
+  border: 1px solid var(--accent-primary);
+  border-radius: 999px;
   font-family: $font-body;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: #FFFFFF;
   cursor: pointer;
   transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
 
   &:hover {
-    background: #C2410C;
-    border-color: #C2410C;
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
   }
 
   &:active {
@@ -496,7 +507,7 @@
   user-select: none;
 
   input {
-    accent-color: #EA580C;
+    accent-color: #D45A18;
     cursor: pointer;
   }
 
@@ -508,20 +519,21 @@
 // Reset button
 .resetBtn {
   width: 100%;
-  height: 34px;
-  background: #F7F6F2;
-  color: #18181B;
-  border: 1px solid #EAE6DF;
-  border-radius: 6px;
+  height: 36px;
+  background: #FAF9F6;
+  color: #52525B;
+  border: 1px solid #E4E0D8;
+  border-radius: 999px;
   font-family: $font-body;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s $ease-luxury;
 
   &:hover {
-    border-color: #EA580C;
-    color: #EA580C;
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    background: var(--accent-soft);
   }
 }
 
@@ -606,7 +618,7 @@
 .mobileApplyBtn {
   width: 100%;
   height: 44px;
-  background: #EA580C;
+  background: #D45A18;
   color: #FFFFFF;
   border: none;
   border-radius: $radius-pill;
@@ -617,31 +629,32 @@
   transition: background 0.15s;
 
   &:hover {
-    background: #C2410C;
+    background: #B54910;
   }
 }
 
-// ── Right Product Grid ────────────────────────────────────────────────────────
+// ── Right Product Grid (Spacious 3-Column Desktop Grid) ───────────────────────
 .gridArea {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 16px;
 }
 
 .productGrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
   align-items: stretch;
 
-  @media (max-width: 1099px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  @media (max-width: 1023px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
 
-  @media (max-width: 768px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (max-width: 640px) {
     gap: 10px;
   }
 }
@@ -695,8 +708,8 @@
   transition: all 0.2s $ease-luxury;
 
   &:hover {
-    border-color: #EA580C;
-    color: #EA580C;
+    border-color: #D45A18;
+    color: #D45A18;
   }
 }
 
@@ -747,26 +760,27 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding-top: 16px;
+  padding-top: 20px;
   margin-top: auto;
 }
 
 .pageBtn {
-  height: 38px;
-  padding: 0 16px;
+  height: 36px;
+  padding: 0 14px;
   background: #FFFFFF;
   border: 1px solid #EAE6DF;
-  border-radius: 8px;
+  border-radius: 10px;
   font-family: $font-body;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   color: $text-primary;
   cursor: pointer;
   transition: all 0.2s;
 
   &:hover:not(:disabled) {
-    border-color: #D4CEBF;
-    background: #F3F0EA;
+    border-color: #D45A18;
+    color: #D45A18;
+    background: #FFF6EE;
   }
 
   &:disabled {
@@ -776,9 +790,10 @@
 }
 
 .pageNum {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
   border: 1px solid #EAE6DF;
   background: #FFFFFF;
   font-family: $font-body;
@@ -793,13 +808,14 @@
   transition: all 0.2s;
 
   &:hover {
-    border-color: #D4CEBF;
-    background: #F3F0EA;
+    border-color: #D45A18;
+    color: #D45A18;
+    background: #FFF6EE;
   }
 
   &.pageActive {
-    background: #EA580C;
-    border-color: #EA580C;
+    background: #D45A18;
+    border-color: #D45A18;
     color: #FFFFFF;
   }
 }

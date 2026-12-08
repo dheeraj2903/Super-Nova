@@ -1,25 +1,41 @@
 // ── SUPERNOVA Global Styles ──────────────────────────────────────────────────
 @use './styles/variables' as *;
 
+html,
 body,
 input,
 button,
 textarea,
 select,
+p,
+span,
+a,
+label,
+li,
 td,
 th {
   font-family: var(--font-body);
 }
 
 // ── Editorial Display Typography ─────────────────────────────────────────────
-h1, h2, .h1, .h2, .page-title {
+h1,
+h2,
+h3,
+.h1,
+.h2,
+.h3,
+.page-title,
+[class*="modalTitle"],
+[class*="ModalTitle"],
+[class*="kpiValue"],
+[class*="kpiNumber"] {
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.15;
 }
 
-h3, h4 {
+h4 {
   font-family: var(--font-body);
   font-weight: 600;
   letter-spacing: -0.01em;

@@ -6,7 +6,7 @@ export default function Toast({ message, product, title, subtext, onClose }) {
   useEffect(() => {
     const timer = setTimeout(() => {
       if (onClose) onClose();
-    }, 2500);
+    }, 2400);
     return () => clearTimeout(timer);
   }, [onClose, message, product, title]);
 

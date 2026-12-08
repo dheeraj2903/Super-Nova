@@ -225,6 +225,18 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
   const wishlisted = isWishlisted(product._id);
   const reviewsRef = useRef(null);
 
+  // Lock background scroll while Reviews slide-over drawer is open
+  useEffect(() => {
+    if (drawerOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [drawerOpen]);
+
   // Reset active image and category reviews when product changes
   useEffect(() => {
     setActiveImageIndex(0);
@@ -247,8 +259,9 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
   const handleAddToCart = () => {
     if (onAddToCart) {
       onAddToCart(product, quantity);
+    } else {
+      showToast(`${quantity} × ${product.title.slice(0, 24)}… added to cart`);
     }
-    showToast(`${quantity} × ${product.title.slice(0, 24)}… added to cart`);
   };
 
   const handleBuyNow = () => {
@@ -256,8 +269,9 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
       onBuyNow(product, quantity);
     } else if (onAddToCart) {
       onAddToCart(product, quantity);
+    } else {
+      showToast(`Proceeding to checkout with ${quantity} × ${product.title.slice(0, 24)}…`);
     }
-    showToast(`Proceeding to checkout with ${quantity} × ${product.title.slice(0, 24)}…`);
   };
 
   const scrollToReviews = () => {

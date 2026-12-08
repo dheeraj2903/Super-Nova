@@ -38,6 +38,7 @@ const DashboardView = lazy(() => import('./pages/DashboardView'));
 const Checkout = lazy(() => import('./pages/Checkout'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 
 function RouteLoadingFallback() {
   return (
@@ -276,6 +277,7 @@ function AppContent() {
   }, []);
 
   const isAuthPage = currentPath === '/login' || currentPath === '/signup';
+  const isForgotPasswordPage = currentPath === '/forgot-password';
   const isSellPage = currentPath === '/sell';
   const isSellerDashboard = currentPath.startsWith('/seller');
   const isAdminDashboard = currentPath.startsWith('/admin');
@@ -285,6 +287,24 @@ function AppContent() {
       <>
         <SVGDefs />
         <AuthPage initialMode={currentPath === '/login' ? 'login' : 'signup'} />
+      </>
+    );
+  }
+
+  if (isForgotPasswordPage) {
+    return (
+      <>
+        <SVGDefs />
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <ForgotPassword />
+        </Suspense>
+        {globalToast && (
+          <Toast
+            message={globalToast}
+            onClose={() => dispatch(hideToast())}
+            onOpenCart={() => dispatch(openCart())}
+          />
+        )}
       </>
     );
   }

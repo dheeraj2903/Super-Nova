@@ -36,6 +36,14 @@ const SELLER_INFO_CONTENT = {
   },
 };
 
+const FALLBACK_COLLAGE_IMG =
+  'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=420&q=70';
+
+const handleCollageImgError = (e) => {
+  e.currentTarget.onerror = null;
+  e.currentTarget.src = FALLBACK_COLLAGE_IMG;
+};
+
 // Curated Sets of Compressed Photos for the 60fps Diagonal Moving Collage
 const COLUMN_1 = [
   {
@@ -124,7 +132,7 @@ const COLUMN_5 = [
   },
   {
     title: 'Meridian Hybrid Audio Pods',
-    image: 'https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?auto=format&fit=crop&w=420&q=70',
+    image: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=420&q=70',
   },
   {
     title: 'Monochrome Steel Chronometer',
@@ -193,6 +201,7 @@ export default function SellerLanding() {
                   alt=""
                   className={styles.cardImage}
                   loading={idx < 4 ? 'eager' : 'lazy'}
+                  onError={handleCollageImgError}
                 />
               </div>
             ))}
@@ -207,6 +216,7 @@ export default function SellerLanding() {
                   alt=""
                   className={styles.cardImage}
                   loading={idx < 4 ? 'eager' : 'lazy'}
+                  onError={handleCollageImgError}
                 />
               </div>
             ))}
@@ -221,6 +231,7 @@ export default function SellerLanding() {
                   alt=""
                   className={styles.cardImage}
                   loading={idx < 4 ? 'eager' : 'lazy'}
+                  onError={handleCollageImgError}
                 />
               </div>
             ))}
@@ -235,6 +246,7 @@ export default function SellerLanding() {
                   alt=""
                   className={styles.cardImage}
                   loading={idx < 4 ? 'eager' : 'lazy'}
+                  onError={handleCollageImgError}
                 />
               </div>
             ))}
@@ -249,6 +261,7 @@ export default function SellerLanding() {
                   alt=""
                   className={styles.cardImage}
                   loading={idx < 4 ? 'eager' : 'lazy'}
+                  onError={handleCollageImgError}
                 />
               </div>
             ))}

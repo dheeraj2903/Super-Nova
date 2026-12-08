@@ -6,6 +6,7 @@ import { loginSuccess, DEMO_ACCOUNTS, getRedirectPath } from '../store/slices/au
 import { navigate } from '../utils/navigation';
 import BrandLogo from '../components/BrandLogo';
 import InfoModal from '../components/InfoModal/InfoModal';
+import Toast from '../components/Toast/Toast';
 import styles from './AuthPage.module.scss';
 
 const AUTH_INFO_CONTENT = {
@@ -158,6 +159,25 @@ export default function AuthPage({ initialMode = 'login' }) {
   // Status & Error
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [toastMsg, setToastMsg] = useState('');
+
+  // Structured so @react-oauth/google + /api/auth/google can plug in cleanly
+  const handleGoogleLogin = () => {
+    const googleUser = {
+      id: 'google-member-001',
+      username: 'google_member',
+      name: 'Google Member',
+      fullName: { firstName: 'Google', lastName: 'Member' },
+      email: 'member@gmail.com',
+      role: 'customer',
+      provider: 'google',
+    };
+    dispatch(loginSuccess(googleUser));
+    setToastMsg('Signed in with Google');
+    setTimeout(() => {
+      navigate('/');
+    }, 350);
+  };
   const [infoKey, setInfoKey] = useState(null);
 
   const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
@@ -250,27 +270,29 @@ export default function AuthPage({ initialMode = 'login' }) {
             <BrandLogo href="/sell" />
             <span className={styles.sellerBadgePill}>SELLER</span>
           </div>
-
-          <a
-            href="/sell"
-            className={styles.backLink}
-            onClick={(e) => {
-              e.preventDefault();
-              navigate('/sell');
-            }}
-          >
-            <ArrowLeft size={14} />
-            <span>Back to Store</span>
-          </a>
         </header>
 
         <main className={styles.mainCenter}>
           <div className={styles.formCard}>
             {/* Header */}
             <div className={styles.formHeader}>
-              <div className={styles.eyebrowPill}>
-                <span className={styles.eyebrowDot}>•</span>
-                <span>SELLER PORTAL</span>
+              <div className={styles.cardTopRow}>
+                <a
+                  href="/sell"
+                  className={styles.cardBackPill}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('/sell');
+                  }}
+                >
+                  <ArrowLeft size={12} />
+                  <span>Store</span>
+                </a>
+                <div className={styles.eyebrowPill}>
+                  <span className={styles.eyebrowDot}>•</span>
+                  <span>SELLER PORTAL</span>
+                </div>
+                <span />
               </div>
               <h1 className={styles.heading}>
                 {mode === 'signup' ? 'Create your seller account' : 'Seller Sign In'}
@@ -343,37 +365,38 @@ export default function AuthPage({ initialMode = 'login' }) {
                     </div>
                   </div>
 
-                  {/* Store Name */}
-                  <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel} htmlFor="sellerStoreName">
-                      STORE NAME
-                    </label>
-                    <input
-                      id="sellerStoreName"
-                      type="text"
-                      className={styles.textInput}
-                      placeholder="Urban Craft Studio"
-                      value={storeName}
-                      onChange={(e) => setStoreName(e.target.value)}
-                    />
-                  </div>
-
-                  {/* Username */}
-                  <div className={styles.fieldGroup}>
-                    <label className={styles.fieldLabel} htmlFor="sellerHandle">
-                      USERNAME
-                    </label>
-                    <div className={styles.inputWrap}>
-                      <span className={styles.inputPrefixIcon}>@</span>
+                  {/* Store Name & Username */}
+                  <div className={styles.twoColRow}>
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.fieldLabel} htmlFor="sellerStoreName">
+                        STORE NAME
+                      </label>
                       <input
-                        id="sellerHandle"
+                        id="sellerStoreName"
                         type="text"
-                        className={`${styles.textInput} ${styles.withPrefix}`}
-                        placeholder="seller_handle"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''))}
-                        required
+                        className={styles.textInput}
+                        placeholder="Urban Craft Studio"
+                        value={storeName}
+                        onChange={(e) => setStoreName(e.target.value)}
                       />
+                    </div>
+
+                    <div className={styles.fieldGroup}>
+                      <label className={styles.fieldLabel} htmlFor="sellerHandle">
+                        USERNAME
+                      </label>
+                      <div className={styles.inputWrap}>
+                        <span className={styles.inputPrefixIcon}>@</span>
+                        <input
+                          id="sellerHandle"
+                          type="text"
+                          className={`${styles.textInput} ${styles.withPrefix}`}
+                          placeholder="seller_handle"
+                          value={username}
+                          onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ''))}
+                          required
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -491,12 +514,12 @@ export default function AuthPage({ initialMode = 'login' }) {
                         PASSWORD
                       </label>
                       <a
-                        href="#forgot-password"
+                        href="/forgot-password?role=seller"
                         className={styles.inlineLink}
                         style={{ fontSize: '11.5px' }}
                         onClick={(e) => {
                           e.preventDefault();
-                          setInfoKey('forgot');
+                          navigate('/forgot-password?role=seller');
                         }}
                       >
                         Forgot password?
@@ -578,31 +601,34 @@ export default function AuthPage({ initialMode = 'login' }) {
   // ─────────────────────────────────────────────────────────────────────────────
   return (
     <div className={styles.authLayout}>
+      {toastMsg && <Toast message={toastMsg} />}
       <header className={styles.topBar}>
         <div className={styles.brandWrap}>
           <BrandLogo href="/" />
         </div>
-
-        <a
-          href="/"
-          className={styles.backLink}
-          onClick={(e) => {
-            e.preventDefault();
-            navigate('/');
-          }}
-        >
-          <ArrowLeft size={14} />
-          <span>Back to Store</span>
-        </a>
       </header>
 
       <main className={styles.mainCenter}>
         <div className={styles.formCard}>
           {/* Heading & Subtitle */}
           <div className={styles.formHeader}>
-            <div className={styles.eyebrowPill}>
-              <span className={styles.eyebrowDot}>•</span>
-              <span>MEMBER ACCESS</span>
+            <div className={styles.cardTopRow}>
+              <a
+                href="/"
+                className={styles.cardBackPill}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/');
+                }}
+              >
+                <ArrowLeft size={12} />
+                <span>Store</span>
+              </a>
+              <div className={styles.eyebrowPill}>
+                <span className={styles.eyebrowDot}>•</span>
+                <span>MEMBER ACCESS</span>
+              </div>
+              <span />
             </div>
             <h1 className={styles.heading}>
               {mode === 'signup' ? 'Create your account' : 'Welcome back'}
@@ -792,7 +818,15 @@ export default function AuthPage({ initialMode = 'login' }) {
                     <label className={styles.fieldLabel} htmlFor="loginPassword">
                       PASSWORD
                     </label>
-                    <a href="#" className={styles.inlineLink} style={{ fontSize: '11.5px' }}>
+                    <a
+                      href="/forgot-password"
+                      className={styles.inlineLink}
+                      style={{ fontSize: '11.5px' }}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate('/forgot-password');
+                      }}
+                    >
                       Forgot password?
                     </a>
                   </div>
@@ -830,6 +864,37 @@ export default function AuthPage({ initialMode = 'login' }) {
               </>
             )}
           </form>
+
+          {/* Compact OR Divider & Official-Style Google Button */}
+          <div className={styles.orDivider}>
+            <span className={styles.dividerText}>OR</span>
+          </div>
+
+          <button
+            type="button"
+            className={styles.googleBtn}
+            onClick={handleGoogleLogin}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+              />
+            </svg>
+            <span>Continue with Google</span>
+          </button>
 
           {/* One-Click Preview Access */}
           <div className={styles.previewDivider}>

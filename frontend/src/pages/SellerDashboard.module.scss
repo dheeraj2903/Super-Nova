@@ -72,7 +72,7 @@
 .brandLink {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   margin-left: 0;
   min-width: 0;
   text-decoration: none;
@@ -85,12 +85,14 @@
 
     > span:first-child,
     > span:last-child {
-      font-size: 16.5px;
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
     }
 
     > span:nth-child(2) {
-      width: 23px;
-      height: 17px;
+      width: 20px;
+      height: 20px;
     }
   }
 
@@ -129,11 +131,11 @@
 
 .studioBadge,
 .sellerBadgePill {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #EA580C;
+  color: #D45A18;
   background: rgba(196, 98, 16, 0.1);
   border: 1px solid rgba(196, 98, 16, 0.25);
   padding: 2px 7px;
@@ -222,14 +224,31 @@
 }
 
 .sellerProfileCard {
-  background: #FFFFFF;
+  background: #FAF8F5;
   border: 1px solid #EAE6DF;
   border-radius: 14px;
   padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+  gap: 10px;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+
+  &.sellerProfileActive {
+    border-color: var(--accent-soft-border);
+    background: var(--accent-soft);
+  }
+}
+
+.sellerCardTrigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
 }
 
 .profileMeta {
@@ -384,8 +403,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #EA580C;
-  border: 1px solid #EA580C;
+  background: #D45A18;
+  border: 1px solid #D45A18;
   border-radius: 9999px;
   padding: 8px 18px;
   font-size: 13px;
@@ -397,7 +416,7 @@
   &:hover {
     background: #B45309;
     border-color: #B45309;
-    box-shadow: 0 4px 12px rgba(194, 94, 36, 0.22);
+    box-shadow: 0 4px 12px rgba(212, 90, 24, 0.22);
   }
 }
 
@@ -597,7 +616,7 @@
 .viewAllBtn {
   font-size: 13px;
   font-weight: 600;
-  color: #EA580C;
+  color: #D45A18;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -647,8 +666,8 @@
   }
 
   &.activePill {
-    background: #EA580C;
-    border-color: #EA580C;
+    background: #D45A18;
+    border-color: #D45A18;
     color: #FFFFFF;
   }
 }
@@ -823,7 +842,7 @@
 }
 
 .quickFulfillBtn {
-  background: #EA580C;
+  background: #D45A18;
   color: #FFFFFF;
   border: none;
   border-radius: 9999px;
@@ -972,8 +991,8 @@
   }
 
   &.activeStatusPill {
-    background: #EA580C;
-    border-color: #EA580C;
+    background: #D45A18;
+    border-color: #D45A18;
     color: #FFFFFF;
   }
 }
@@ -1331,7 +1350,7 @@
   padding: 2px 4px;
   font-size: 12px;
   font-weight: 700;
-  color: #EA580C;
+  color: #D45A18;
   cursor: pointer;
   font-family: inherit;
   transition: color 0.15s ease;
@@ -1484,8 +1503,8 @@
 }
 
 .submitBtn {
-  background: #EA580C;
-  border: 1px solid #EA580C;
+  background: #D45A18;
+  border: 1px solid #D45A18;
   border-radius: 9999px;
   padding: 9px 24px;
   font-size: 13.5px;
@@ -1535,7 +1554,7 @@
   height: 56px;
   border-radius: 50%;
   background: rgba(196, 98, 16, 0.1);
-  color: #EA580C;
+  color: #D45A18;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1565,7 +1584,7 @@
 }
 
 .demoLoginBtn {
-  background: #EA580C;
+  background: #D45A18;
   color: #FFFFFF;
   border: none;
   border-radius: 9999px;
@@ -1730,9 +1749,9 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #FFF7ED;
-  color: #EA580C;
-  border: 1px solid #FED7AA;
+  background: #FFF6EE;
+  color: #D45A18;
+  border: 1px solid #F7D7BE;
   font-family: var(--font-body);
   font-size: 15px;
   font-weight: 700;
@@ -1902,8 +1921,9 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #183628;
-  color: #F7F6F2;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  border: 1px solid var(--accent-soft-border);
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
@@ -1923,27 +1943,29 @@
   align-items: center;
   gap: 6px;
   padding-top: 8px;
-  border-top: 1px solid #F0ECE3;
+  border-top: 1px solid #EAE6DF;
 }
 
 .sidebarStoreBtn {
   flex: 1;
+  height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 6px 10px;
+  padding: 0 10px;
   border-radius: 8px;
   border: 1px solid #EAE6DF;
-  background: #F7F6F2;
-  color: #1E2421;
+  background: #FFFFFF;
+  color: #18181B;
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 
   &:hover {
-    background: #F0ECE3;
+    background: var(--accent-soft);
+    border-color: var(--accent-soft-border);
   }
 }
 
@@ -1951,15 +1973,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
   border: 1px solid #EAE6DF;
-  background: #F7F6F2;
+  background: #FFFFFF;
   color: #71717A;
   cursor: pointer;
   flex-shrink: 0;
-  transition: color 0.15s ease, background 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 
   &:hover {
     color: #B91C1C;
@@ -2151,7 +2173,7 @@
 }
 
 .orderCloseBtn {
-  background: #EA580C;
+  background: #D45A18;
   border: none;
   border-radius: 9999px;
   padding: 9px 24px;

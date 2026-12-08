@@ -428,16 +428,14 @@ export default function AdminDashboard() {
                   .toUpperCase() || 'PA'}
               </div>
               <div className={styles.sidebarIdentityText}>
-                <div className={styles.adminName}>{adminDisplayName}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                  <div className={styles.adminName}>{adminDisplayName}</div>
+                  <span className={styles.greenDot} title="Active Session" style={{ flexShrink: 0 }} />
+                </div>
                 <div className={styles.adminEmail}>{adminEmailInput}</div>
               </div>
               <ChevronRight size={14} color="#71717A" style={{ flexShrink: 0 }} />
             </button>
-
-            <div className={styles.activeBadge}>
-              <span className={styles.greenDot} />
-              <span>ACTIVE SESSION</span>
-            </div>
 
             <div className={styles.sidebarCardActions}>
               <button
@@ -550,7 +548,7 @@ export default function AdminDashboard() {
                     <div className={styles.kpiValue}>{products.length} Items</div>
                   </div>
                   <div className={styles.kpiLabel}>Live Products</div>
-                  <div className={styles.kpiTrend} style={{ color: '#EA580C' }}>
+                  <div className={styles.kpiTrend} style={{ color: '#D45A18' }}>
                     <Sparkles size={13} /> Across 6 categories
                   </div>
                 </div>

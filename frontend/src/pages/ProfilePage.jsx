@@ -39,7 +39,8 @@ function getSavedDetails(userId) {
 
 export default function ProfilePage() {
   const dispatch = useDispatch();
-  const user = useSelector((state) => state.auth.user);
+  const user = useSelector((state) => state.auth?.user);
+  const authLoading = useSelector((state) => state.auth?.loading ?? false);
 
   useEffect(() => {
     if (!user) {

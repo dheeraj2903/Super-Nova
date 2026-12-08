@@ -9,8 +9,11 @@ import {
   CheckCircle2,
   AlertCircle,
   Truck,
-  Sparkles,
+  ShieldCheck,
+  Banknote,
   ShoppingBag,
+  Tag,
+  ChevronDown,
 } from 'lucide-react';
 import { clearCart as clearCartAction } from '../store/slices/cartSlice';
 import { navigate } from '../utils/navigation';
@@ -112,6 +115,9 @@ export default function Checkout() {
 
   // Add Address Form State
   const [showAddForm, setShowAddForm] = useState(false);
+  const [showPromo, setShowPromo] = useState(false);
+  const [promoCode, setPromoCode] = useState('');
+  const [promoNotice, setPromoNotice] = useState('');
   const [newStreet, setNewStreet] = useState('');
   const [newCity, setNewCity] = useState('');
   const [newState, setNewState] = useState('');
@@ -120,8 +126,8 @@ export default function Checkout() {
   const [newIsDefault, setNewIsDefault] = useState(false);
   const [addressError, setAddressError] = useState('');
 
-  // Payment Options
-  const [mockPaymentActive, setMockPaymentActive] = useState(false);
+  // Payment Options ('razorpay' | 'cod')
+  const [paymentMethod, setPaymentMethod] = useState('razorpay');
   const [processing, setProcessing] = useState(false);
   const [orderError, setOrderError] = useState('');
 
@@ -202,25 +208,14 @@ export default function Checkout() {
 
     setProcessing(true);
 
-    // ── PATH 1: Instant Mock / Offline Payment Fallback ──
-    if (mockPaymentActive) {
-      setTimeout(() => {
-        const mockOrderId = 'SN-' + Math.random().toString(36).substring(2, 9).toUpperCase();
-        clearCart();
-        setProcessing(false);
-        navigate(`/orders?success=true&orderId=${mockOrderId}`);
-      }, 700);
-      return;
-    }
-
-    // ── PATH 2: Live Backend & Razorpay Flow ──
+    // ── Create order in order microservice (:3003) & handle COD or Razorpay ──
     try {
-      // 1. Create order in order microservice (:3003)
       let orderId = null;
       let orderData = null;
 
       try {
         const orderRes = await orderApi.post('/', {
+          paymentMethod,
           shippingAddress: {
             street: selectedAddress.street,
             city: selectedAddress.city,
@@ -233,6 +228,15 @@ export default function Checkout() {
         orderId = orderData?._id;
       } catch (err) {
         console.warn('Backend order creation notice:', err.message);
+      }
+
+      // If Cash on Delivery selected, complete order immediately without Razorpay modal
+      if (paymentMethod === 'cod') {
+        const finalId = orderId || 'SN-' + Math.random().toString(36).substring(2, 9).toUpperCase();
+        clearCart();
+        setProcessing(false);
+        navigate(orderId ? `/orders/${finalId}?success=true` : `/orders?success=true&orderId=${finalId}`);
+        return;
       }
 
       // If backend :3003 is offline or returned an error, seamlessly offer mock fulfillment
@@ -540,48 +544,84 @@ export default function Checkout() {
             <section className={styles.sectionCard}>
               <div className={styles.sectionHead}>
                 <h2 className={styles.sectionTitle}>
-                  <CreditCard size={16} color="#C46210" />
+                  <CreditCard size={16} color="#D45A18" />
                   <span>2. Payment Method</span>
                 </h2>
-                <label
-                  className={styles.demoModePill}
-                  title="Enable to test checkout without live Razorpay keys"
-                >
-                  <span className={styles.demoModeLabel}>Demo Mode</span>
-                  <span className={styles.toggleSwitch}>
-                    <input
-                      type="checkbox"
-                      checked={mockPaymentActive}
-                      onChange={(e) => setMockPaymentActive(e.target.checked)}
-                    />
-                    <span className={styles.slider} />
-                  </span>
-                </label>
               </div>
 
-              {/* Selected Razorpay Gateway Card */}
-              <div className={styles.paymentCard}>
-                <div className={styles.paymentMainRow}>
-                  <div className={styles.paymentBrand}>
-                    <div className={styles.paymentBrandIcon}>
-                      <Sparkles size={15} />
-                    </div>
-                    <div>
-                      <div className={styles.paymentTitle}>Razorpay Secure Checkout</div>
-                      <div className={styles.paymentSubtitle}>
-                        UPI, Cards, NetBanking &amp; EMI
+              <div className={styles.paymentOptionsList} role="radiogroup" aria-label="Payment method">
+                {/* Option 1: Razorpay Online Payment */}
+                <div
+                  role="radio"
+                  aria-checked={paymentMethod === 'razorpay'}
+                  tabIndex={0}
+                  className={`${styles.paymentCard} ${paymentMethod === 'razorpay' ? styles.paymentSelected : ''}`}
+                  onClick={() => setPaymentMethod('razorpay')}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setPaymentMethod('razorpay');
+                    }
+                  }}
+                >
+                  <div className={styles.paymentMainRow}>
+                    <div className={styles.paymentBrand}>
+                      <div className={styles.paymentBrandIcon}>
+                        <ShieldCheck size={16} />
+                      </div>
+                      <div>
+                        <div className={styles.paymentTitle}>Razorpay Online Payment</div>
+                        <div className={styles.paymentSubtitle}>
+                          UPI, Credit/Debit Cards, NetBanking &amp; EMI
+                        </div>
                       </div>
                     </div>
+                    <div className={styles.paymentRadioCircle}>
+                      {paymentMethod === 'razorpay' && <div className={styles.radioDot} />}
+                    </div>
                   </div>
-                  <CheckCircle2 size={17} color="#C46210" />
+
+                  <div className={styles.paymentBadges}>
+                    <span className={styles.payBadgePill}>UPI</span>
+                    <span className={styles.payBadgePill}>VISA</span>
+                    <span className={styles.payBadgePill}>MASTERCARD</span>
+                    <span className={styles.payBadgePill}>RUPAY</span>
+                  </div>
                 </div>
 
-                <div className={styles.paymentBadges}>
-                  <span className={styles.payBadgePill}>UPI</span>
-                  <span className={styles.payBadgePill}>VISA</span>
-                  <span className={styles.payBadgePill}>MASTERCARD</span>
-                  <span className={styles.payBadgePill}>RUPAY</span>
-                  <span className={styles.payBadgePill}>NETBANKING</span>
+                {/* Option 2: Cash on Delivery (COD) */}
+                <div
+                  role="radio"
+                  aria-checked={paymentMethod === 'cod'}
+                  tabIndex={0}
+                  className={`${styles.paymentCard} ${paymentMethod === 'cod' ? styles.paymentSelected : ''}`}
+                  onClick={() => setPaymentMethod('cod')}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setPaymentMethod('cod');
+                    }
+                  }}
+                >
+                  <div className={styles.paymentMainRow}>
+                    <div className={styles.paymentBrand}>
+                      <div className={styles.paymentBrandIcon}>
+                        <Banknote size={16} />
+                      </div>
+                      <div>
+                        <div className={styles.paymentTitleRow}>
+                          <span className={styles.paymentTitle}>Cash on Delivery (COD)</span>
+                          <span className={styles.codAvailableBadge}>Available</span>
+                        </div>
+                        <div className={styles.paymentSubtitle}>
+                          Pay via cash or UPI scan upon doorstep delivery
+                        </div>
+                      </div>
+                    </div>
+                    <div className={styles.paymentRadioCircle}>
+                      {paymentMethod === 'cod' && <div className={styles.radioDot} />}
+                    </div>
+                  </div>
                 </div>
               </div>
             </section>
@@ -612,6 +652,55 @@ export default function Checkout() {
                     </span>
                   </div>
                 ))}
+              </div>
+
+              {/* Subtle Promo Code Toggle */}
+              <div className={styles.promoWrap}>
+                <button
+                  type="button"
+                  className={styles.promoToggleBtn}
+                  onClick={() => setShowPromo((prev) => !prev)}
+                  aria-expanded={showPromo}
+                >
+                  <span className={styles.promoToggleLeft}>
+                    <Tag size={13} />
+                    <span>Have a promo code?</span>
+                  </span>
+                  <ChevronDown
+                    size={14}
+                    style={{
+                      transform: showPromo ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.18s ease',
+                    }}
+                  />
+                </button>
+                {showPromo && (
+                  <>
+                    <form
+                      className={styles.promoForm}
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!promoCode.trim()) return;
+                        setPromoNotice('Best studio pricing is already applied to this order.');
+                      }}
+                    >
+                      <input
+                        type="text"
+                        className={styles.promoInput}
+                        placeholder="Enter code (optional)"
+                        value={promoCode}
+                        onChange={(e) => {
+                          setPromoCode(e.target.value);
+                          setPromoNotice('');
+                        }}
+                      />
+                      <button type="submit" className={styles.promoApplyBtn}>
+                        Apply
+                      </button>
+                    </form>
+                    {promoNotice && <div className={styles.promoNote}>{promoNotice}</div>}
+                  </>
+                )}
               </div>
 
               {/* Breakdown Rows */}
@@ -648,10 +737,12 @@ export default function Checkout() {
                 {processing ? (
                   <>
                     <span className={styles.spinner} />
-                    <span>Processing Payment...</span>
+                    <span>{paymentMethod === 'cod' ? 'Placing COD Order...' : 'Processing Payment...'}</span>
                   </>
+                ) : paymentMethod === 'cod' ? (
+                  <span>Place COD Order &bull; ₹{subtotal.toLocaleString('en-IN')} &rarr;</span>
                 ) : (
-                  <span>Place Order &amp; Pay ₹{subtotal.toLocaleString('en-IN')} &rarr;</span>
+                  <span>Pay ₹{subtotal.toLocaleString('en-IN')} via Razorpay &rarr;</span>
                 )}
               </button>
 

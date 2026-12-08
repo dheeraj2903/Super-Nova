@@ -35,7 +35,7 @@
 .imgWrap {
   position: relative;
   width: 100%;
-  height: 185px;
+  height: 195px;
   padding: 0;
   overflow: hidden;
   background: #FAF9F6;
@@ -160,16 +160,15 @@
 }
 
 .title {
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--font-body);
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: #18181B;
   line-height: 1.35;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
   margin: 0;
 }
 
@@ -189,12 +188,12 @@
   line-height: 1.45;
 }
 
-// ── Price & Actions in compact single row ────────────────────────────────────
+// ── Compact Single-Row Card Footer with Rounded Pill Buttons ───────────────
 .footerRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   margin-top: 10px;
   padding-top: 0;
 }
@@ -207,8 +206,8 @@
 }
 
 .price {
-  font-family: 'Manrope', sans-serif;
-  font-size: 14.5px;
+  font-family: var(--font-body);
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -216,7 +215,7 @@
 }
 
 .mrp {
-  font-family: $font-body;
+  font-family: var(--font-body);
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
   color: #A1A1AA;
@@ -226,19 +225,19 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   flex-shrink: 0;
 }
 
 .cartBtn {
-  height: 28px;
-  border: 1px solid $border-input;
-  background: $bg-card;
-  color: $text-primary;
-  padding: 0 10px;
-  font-size: 12px;
+  height: 32px;
+  border: 1px solid #DFDBD2;
+  background: #FAF9F6;
+  color: #18181B;
+  padding: 0 13px;
+  font-size: 12.5px;
   font-weight: 600;
-  border-radius: $radius-pill;
+  border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -249,9 +248,9 @@
 
   &:hover,
   &:active {
-    background: $accent-soft;
-    border-color: $accent-soft-border;
-    color: $accent-primary;
+    border-color: #D45A18;
+    background: #FFF6EE;
+    color: #D45A18;
   }
 
   &:focus-visible {
@@ -264,32 +263,33 @@
   }
 
   &.added {
-    background: $accent-soft;
-    border-color: $accent-soft-border;
-    color: $accent-primary;
+    background: #ECFDF5;
+    border-color: #BBF7D0;
+    color: #15803D;
   }
 }
 
 .quickBuyBtn {
-  height: 28px;
-  padding: 0 10px;
-  font-size: 12px;
+  height: 32px;
+  padding: 0 17px;
+  min-width: 68px;
+  font-size: 12.5px;
   font-weight: 600;
-  background: $accent-primary;
+  background: #D45A18;
   color: #FFFFFF;
-  border: 1px solid $accent-primary;
-  border-radius: $radius-pill;
+  border: none;
+  border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.18s $ease-luxury;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.18s $ease-luxury;
 
   &:hover,
   &:active {
-    background: $accent-primary-hover;
-    border-color: $accent-primary-hover;
+    background: #B54910;
+    color: #FFFFFF;
   }
 
   &:focus-visible {
@@ -315,37 +315,37 @@
   }
 
   .title {
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+    white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 13px;
-    line-height: 1.3;
+    line-height: 1.35;
   }
 
   .footerRow {
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
+    gap: 0;
   }
 
   .price {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .actions {
     width: 100%;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 5px;
+    gap: 7px;
+    margin-top: 8px;
   }
 
   .cartBtn,
   .quickBuyBtn {
     width: 100%;
-    height: 28px;
-    padding: 0 6px;
-    font-size: 11.5px;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+    border-radius: 999px;
   }
 }

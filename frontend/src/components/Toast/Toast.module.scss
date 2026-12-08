@@ -1,7 +1,7 @@
-@keyframes toastSlideUp {
+@keyframes toastSlideDown {
   from {
     opacity: 0;
-    transform: translate(-50%, 12px) scale(0.96);
+    transform: translate(-50%, -10px) scale(0.96);
   }
   to {
     opacity: 1;
@@ -11,21 +11,21 @@
 
 .toastCard {
   position: fixed;
-  bottom: 24px;
+  top: 76px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 9999;
+  z-index: 200;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #292524;
-  color: #F7F6F2;
-  border: 1px solid rgba(250, 248, 245, 0.1);
+  background: #18181B;
+  color: #FFFFFF;
+  border: 1px solid rgba(34, 197, 94, 0.35);
   border-radius: 999px;
-  padding: 10px 18px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  animation: toastSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  padding: 9px 18px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  font-family: var(--font-body);
+  animation: toastSlideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
   max-width: calc(100vw - 32px);
   box-sizing: border-box;
 }
@@ -34,7 +34,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: rgba(245, 158, 11, 0.16);
+  background: rgba(34, 197, 94, 0.16);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -42,14 +42,14 @@
 }
 
 .checkIcon {
-  color: #F59E0B;
-  stroke: #F59E0B;
+  color: #22C55E;
+  stroke: #22C55E;
 }
 
 .productTitle {
   font-size: 13px;
   font-weight: 500;
-  color: #F7F6F2;
+  color: #FFFFFF;
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;

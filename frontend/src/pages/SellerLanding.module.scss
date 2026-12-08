@@ -7,7 +7,7 @@
   background-color: #F7F6F2;
   color: #18181B;
   overflow-x: hidden;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
 }
 
 // ── 1. Top Minimal Sticky Navbar ──────────────────────────────────────────────
@@ -22,19 +22,19 @@
 }
 
 .navInner {
-  max-width: 1200px;
-  height: 68px;
+  max-width: 1280px;
+  min-height: 70px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 14px 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 24px;
   box-sizing: border-box;
 
   @media (max-width: 768px) {
-    height: 60px;
-    padding: 0 14px;
+    min-height: 60px;
+    padding: 10px 16px;
     gap: 8px;
   }
 }
@@ -58,7 +58,7 @@
 }
 
 .brandWordmark {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -66,7 +66,7 @@
 }
 
 .sellerBadge {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -122,8 +122,8 @@
   color: #FFFFFF;
   border: 1px solid #18181B;
   border-radius: 9999px;
-  padding: 10px 22px;
-  font-size: 14px;
+  padding: 9px 20px;
+  font-size: 13.5px;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
@@ -132,8 +132,9 @@
 
   &:hover {
     background-color: #27272A;
+    border-color: #27272A;
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(24, 24, 27, 0.15);
+    box-shadow: 0 4px 12px rgba(24, 24, 27, 0.18);
   }
 
   &:active {
@@ -246,10 +247,12 @@
 }
 
 .floatingDarkCard {
-  background-color: #18181B;
+  background: rgba(20, 20, 23, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-radius: 24px;
   padding: 40px 44px;
-  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.38), 0 8px 24px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #FFFFFF;
   text-align: center;
@@ -294,11 +297,11 @@
 }
 
 .cardHeadline {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
   font-size: 32px;
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   color: #FFFFFF;
   margin: 12px 0 10px;
 
@@ -337,9 +340,9 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 
   &:focus-within {
-    border-color: rgba(255, 255, 255, 0.38);
+    border-color: rgba(212, 90, 24, 0.8);
     background: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 0 4px rgba(212, 90, 24, 0.2);
   }
 }
 
@@ -349,10 +352,18 @@
   background: transparent;
   border: none;
   outline: none;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  box-shadow: none;
+  font-family: var(--font-body);
   font-size: 14px;
   color: #FFFFFF;
   padding: 8px 6px 8px 0;
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+    border: none;
+    box-shadow: none;
+  }
 
   &::placeholder {
     color: rgba(255, 255, 255, 0.45);
@@ -361,21 +372,21 @@
 }
 
 .heroArrowBtn {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: #FFFFFF;
-  color: #18181B;
+  color: #141417;
   border: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
 
   &:hover {
-    background: #F4F4F5;
+    opacity: 0.92;
     transform: scale(1.06);
   }
 
@@ -415,12 +426,12 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #EA580C;
+  color: #D45A18;
   margin-bottom: 8px;
 }
 
 .sectionTitle {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 34px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -485,11 +496,11 @@
 }
 
 .featureIcon {
-  color: #EA580C;
+  color: #D45A18;
 }
 
 .featureGridHeading {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -513,7 +524,7 @@
   font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: #EA580C;
+  color: #D45A18;
   background: #F7F6F2;
   border: 1px solid #E7E3DC;
   padding: 4px 10px;
@@ -534,7 +545,7 @@
 }
 
 .stepsTitle {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 34px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -583,17 +594,17 @@
 }
 
 .stepNumberBadge {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: #EA580C;
+  color: #D45A18;
   margin-bottom: 16px;
   line-height: 1;
 }
 
 .stepCardTitle {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -644,12 +655,12 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #EA580C;
+  color: #D45A18;
   margin-bottom: 8px;
 }
 
 .ctaTitle {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -728,10 +739,10 @@
 }
 
 .footerLogo {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 16px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 20px;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: 0.13em;
   color: #18181B;
 }
 

@@ -111,7 +111,7 @@
   font-family: $font-body;
   font-size: 12px;
   font-weight: 600;
-  color: #EA580C;
+  color: #D45A18;
   background: none;
   border: none;
   cursor: pointer;
@@ -122,7 +122,7 @@
   transition: color 0.18s;
 
   &:hover {
-    color: #C2410C;
+    color: #B54910;
     text-decoration: underline;
   }
 }
@@ -135,25 +135,32 @@
 }
 
 .addressCard {
-  border: 1.5px solid #EAE6DF;
-  border-radius: 10px;
-  padding: 11px 13px;
+  border: 1px solid #E4E0D8;
+  border-radius: 14px;
+  padding: 12px 14px;
   cursor: pointer;
-  transition: all 0.2s $ease-luxury;
+  transition: all 0.2s ease;
   background: #FFFFFF;
   display: flex;
   align-items: flex-start;
   gap: 10px;
 
   &:hover {
-    border-color: #D1C9BA;
-    background: #F7F6F2;
+    border-color: #B5AEA2;
+    background: #FCFBF9;
+    box-shadow: 0 4px 12px rgba(24, 24, 27, 0.05);
   }
 
   &.addressSelected {
-    border-color: #18181B;
-    background: #F7F6F2;
-    box-shadow: 0 4px 14px rgba(24, 24, 27, 0.06);
+    border: 1.5px solid #D45A18;
+    border-radius: 14px;
+    background: #FCF9F5;
+    box-shadow: 0 4px 14px rgba(212, 90, 24, 0.08);
+
+    &:hover {
+      border-color: #B54910;
+      box-shadow: 0 6px 18px rgba(212, 90, 24, 0.14);
+    }
   }
 }
 
@@ -170,7 +177,7 @@
   transition: border-color 0.18s;
 
   .addressSelected & {
-    border-color: #18181B;
+    border-color: var(--accent-primary);
   }
 }
 
@@ -178,7 +185,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #18181B;
+  background-color: var(--accent-primary);
 }
 
 .addressInfo {
@@ -207,14 +214,15 @@
 .defaultBadge {
   display: inline-block;
   flex-shrink: 0;
-  padding: 2px 7px;
-  background: #18181B;
-  color: #FFFFFF;
+  padding: 2px 8px;
+  background: #F3F0EA;
+  color: #52525B;
+  border: 1px solid #E4E0D8;
   font-family: $font-body;
-  font-size: 9px;
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.06em;
-  border-radius: 9999px;
+  border-radius: 999px;
   text-transform: uppercase;
 }
 
@@ -342,27 +350,95 @@
   }
 }
 
-// Payment Method Card
-.paymentCard {
-  border: 1.5px solid #18181B;
-  border-radius: 10px;
-  padding: 12px 14px;
-  background: #F7F6F2;
+// Payment Method Cards
+.paymentOptionsList {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
+}
+
+.paymentCard {
+  border: 1px solid #E4E0D8;
+  border-radius: 14px;
+  padding: 13px 15px;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: #B5AEA2;
+    background: #FCFBF9;
+    box-shadow: 0 4px 12px rgba(24, 24, 27, 0.05);
+  }
+
+  &.paymentSelected {
+    border: 1.5px solid #D45A18;
+    border-radius: 14px;
+    background: #FCF9F5;
+    box-shadow: 0 4px 14px rgba(212, 90, 24, 0.08);
+
+    &:hover {
+      border-color: #B54910;
+      box-shadow: 0 6px 18px rgba(212, 90, 24, 0.14);
+    }
+  }
 }
 
 .paymentBrandIcon {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: #18181B;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid #EAE6DF;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #FFFFFF;
+  color: #52525B;
   flex-shrink: 0;
+
+  .paymentSelected & {
+    border-color: #D6D0C4;
+    color: #18181B;
+  }
+}
+
+.paymentRadioCircle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #D1C9BA;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.18s;
+
+  .paymentSelected & {
+    border-color: var(--accent-primary);
+  }
+}
+
+.paymentTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.codAvailableBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ECFDF5;
+  border: 1px solid #BBF7D0;
+  color: #15803D;
+  font-family: $font-body;
+  font-size: 10.5px;
+  font-weight: 700;
 }
 
 .paymentMainRow {
@@ -398,10 +474,10 @@
 }
 
 .payBadgePill {
-  padding: 2px 7px;
-  background: #FFFFFF;
+  padding: 3px 8px;
+  background: #FAF9F6;
   border: 1px solid #EAE6DF;
-  border-radius: 4px;
+  border-radius: 6px;
   font-family: $font-body;
   font-size: 9.5px;
   font-weight: 700;
@@ -469,7 +545,7 @@
 }
 
 input:checked + .slider {
-  background-color: #EA580C;
+  background-color: #D45A18;
 }
 
 input:checked + .slider::before {
@@ -606,14 +682,94 @@ input:checked + .slider::before {
   color: #18181B;
 }
 
+// Promo / Coupon Toggle Row
+.promoWrap {
+  padding: 10px 0;
+  border-bottom: 1px solid #EAE6DF;
+  margin-bottom: 12px;
+}
+
+.promoToggleBtn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  font-family: $font-body;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #52525B;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--accent-primary);
+  }
+}
+
+.promoToggleLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.promoForm {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.promoInput {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid #E4E0D8;
+  border-radius: 8px;
+  background: #FAF9F6;
+  font-size: 12.5px;
+  color: #18181B;
+  outline: none;
+
+  &:focus {
+    border-color: var(--accent-primary);
+    background: #FFFFFF;
+  }
+}
+
+.promoApplyBtn {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid #E4E0D8;
+  background: #FAF9F6;
+  color: #18181B;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    background: var(--accent-soft);
+  }
+}
+
+.promoNote {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: #71717A;
+}
+
 // Primary Pay CTA Button
 .payBtn {
   width: 100%;
   height: 44px;
-  background-color: #18181B;
+  background-color: var(--accent-primary);
   color: #FFFFFF;
   border: none;
-  border-radius: $radius-pill;
+  border-radius: 999px;
   font-family: $font-body;
   font-size: 14.5px;
   font-weight: 600;
@@ -626,9 +782,9 @@ input:checked + .slider::before {
   transition: all 0.2s $ease-luxury;
 
   &:hover:not(:disabled) {
-    background-color: #27272A;
+    background-color: var(--accent-hover);
     transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(24, 24, 27, 0.18);
+    box-shadow: 0 6px 18px rgba(212, 90, 24, 0.24);
   }
 
   &:active:not(:disabled) {

@@ -59,7 +59,7 @@
 }
 
 .orderTitle {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -91,7 +91,7 @@
 
   &.confirmed {
     background: rgba(196, 98, 16, 0.12);
-    color: #EA580C;
+    color: #D45A18;
     border: 1px solid rgba(196, 98, 16, 0.25);
   }
 
@@ -186,8 +186,8 @@
   }
 
   .current & {
-    background: #EA580C;
-    border-color: #EA580C;
+    background: #D45A18;
+    border-color: #D45A18;
     color: #FFFFFF;
     box-shadow: 0 0 0 4px rgba(196, 98, 16, 0.2);
   }
@@ -209,7 +209,7 @@
   color: #A1A1AA;
 
   .current & {
-    color: #EA580C;
+    color: #D45A18;
     font-weight: 600;
   }
 }
@@ -266,7 +266,7 @@
 }
 
 .cardHeading {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 18px;
   font-weight: 700;
   color: #18181B;
@@ -332,7 +332,7 @@
 }
 
 .itemLineTotal {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 15px;
   font-weight: 700;
   color: #18181B;
@@ -402,7 +402,7 @@
 }
 
 .totalPaidVal {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 20px;
   font-weight: 800;
   color: #18181B;

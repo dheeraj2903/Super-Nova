@@ -96,7 +96,7 @@ export default function ProductCard({ product, onAddToCart, onBuyNow, onShowToas
         </div>
 
         {/* Single-line truncated title */}
-        <h3 className={styles.title}>
+        <h3 className={styles.title} title={product.title || product.name}>
           <a href={`/product/${product._id}`} className={styles.titleLink}>
             {product.title}
           </a>

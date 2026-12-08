@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Sparkles,
   ChevronDown,
+  ChevronRight,
   Menu,
   LogOut,
   ExternalLink,
@@ -32,6 +33,7 @@ import { mockProducts } from '../data/mockProducts';
 import BrandLogo from '../components/BrandLogo';
 import ConfirmModal from '../components/ConfirmModal/ConfirmModal';
 import Toast from '../components/Toast/Toast';
+import CustomSelect from '../components/CustomSelect';
 import styles from './SellerDashboard.module.scss';
 
 // Fallback demo orders for testing and zero-break guarantee
@@ -138,7 +140,7 @@ const INITIAL_DEMO_ORDERS = [
   },
 ];
 
-const MODAL_CATEGORIES = ['Audio', 'Electronics', 'Lighting', 'Accessories', 'Home Decor', 'Apparel'];
+const MODAL_CATEGORIES = ['Electronics', 'Audio', 'Footwear', 'Bags', 'Home Decor', 'Accessories', 'Lighting', 'Apparel'];
 const ORDER_STATUSES = ['All', 'PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
 const STATUS_OPTIONS = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
 
@@ -279,6 +281,8 @@ export default function SellerDashboard() {
           : 'Supernova Atelier Studio'),
       contactEmail: saved.contactEmail || user?.email || 'atelier@supernova.design',
       dispatchHub: saved.dispatchHub || 'Supernova Logistics Hub, Savile Row & BKC Artisan Depots',
+      gstNumber: saved.gstNumber || '27AABCS1429B1Z5',
+      payoutAlerts: typeof saved.payoutAlerts === 'boolean' ? saved.payoutAlerts : true,
       isStoreOpen: typeof saved.isStoreOpen === 'boolean' ? saved.isStoreOpen : true,
     };
   });
@@ -296,6 +300,8 @@ export default function SellerDashboard() {
       storeName: draftSettings.storeName.trim() || savedSettings.storeName,
       contactEmail: draftSettings.contactEmail.trim() || savedSettings.contactEmail,
       dispatchHub: draftSettings.dispatchHub.trim() || savedSettings.dispatchHub,
+      gstNumber: draftSettings.gstNumber.trim() || savedSettings.gstNumber,
+      payoutAlerts: draftSettings.payoutAlerts,
       isStoreOpen: draftSettings.isStoreOpen,
     };
     setSavedSettings(committed);
@@ -848,23 +854,32 @@ export default function SellerDashboard() {
 
         {/* Sidebar Bottom: Compact Cohesive Store Card */}
         <div className={styles.sidebarBottom}>
-          <div className={styles.sellerProfileCard}>
-            <div className={styles.sidebarCardTop}>
+          <div className={`${styles.sellerProfileCard} ${activeTab === 'settings' ? styles.sellerProfileActive : ''}`}>
+            <button
+              type="button"
+              className={styles.sellerCardTrigger}
+              onClick={() => {
+                setActiveTab('settings');
+                setMobileNavOpen(false);
+              }}
+              title="Open Store Profile & Payout Settings"
+            >
               <div className={styles.sidebarMonogram}>
                 {getStoreInitials(savedSettings.storeName)}
               </div>
               <div className={styles.profileMeta}>
-                <span className={styles.sellerName}>{savedSettings.storeName}</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                  <span className={styles.sellerName}>{savedSettings.storeName}</span>
+                  <span
+                    className={savedSettings.isStoreOpen ? styles.greenDot : styles.amberDot}
+                    title={savedSettings.isStoreOpen ? 'Verified Active' : 'Vacation Mode'}
+                    style={{ flexShrink: 0 }}
+                  />
+                </div>
                 <span className={styles.sellerEmail}>{savedSettings.contactEmail}</span>
               </div>
-            </div>
-
-            <div className={styles.sidebarStatusRow}>
-              <span className={savedSettings.isStoreOpen ? styles.activeBadge : styles.vacationBadge}>
-                <span className={savedSettings.isStoreOpen ? styles.greenDot : styles.amberDot} />
-                {savedSettings.isStoreOpen ? 'Verified Active' : 'Vacation Mode'}
-              </span>
-            </div>
+              <ChevronRight size={14} color="#71717A" style={{ flexShrink: 0 }} />
+            </button>
 
             <div className={styles.sidebarCardActions}>
               <button
@@ -956,7 +971,7 @@ export default function SellerDashboard() {
                   </div>
                   <div className={styles.kpiValue}>{kpis.totalOrders}</div>
                   <div className={styles.kpiSubtext}>
-                    <strong style={{ color: '#C25E24' }}>{kpis.awaitingFulfill}</strong> awaiting fulfillment
+                    <strong style={{ color: '#D45A18' }}>{kpis.awaitingFulfill}</strong> awaiting fulfillment
                   </div>
                 </div>
 
@@ -1351,9 +1366,9 @@ export default function SellerDashboard() {
             <div className={styles.settingsContainer}>
               {/* Clean & Airy Settings Form Card */}
               <form className={styles.profileCardLarge} onSubmit={handleSaveSettings}>
-                <h3 className={styles.settingsSectionTitle}>Storefront Settings</h3>
+                <h3 className={styles.settingsSectionTitle}>Store Profile &amp; Payout Settings</h3>
                 <p className={styles.settingsSectionDesc}>
-                  Update your merchant identity, dispatch hub, and live storefront availability.
+                  Update your merchant identity, GST / Tax ID, payout alerts, and storefront availability.
                 </p>
 
                 <div className={styles.settingsFormGrid}>
@@ -1386,6 +1401,20 @@ export default function SellerDashboard() {
                   </div>
 
                   <div className={styles.formGroup}>
+                    <label className={styles.formLabel} htmlFor="sellerGstNumber">
+                      GST / Tax ID
+                    </label>
+                    <input
+                      id="sellerGstNumber"
+                      type="text"
+                      className={styles.formInput}
+                      placeholder="e.g. 27AABCS1429B1Z5"
+                      value={draftSettings.gstNumber}
+                      onChange={(e) => setDraftSettings((prev) => ({ ...prev, gstNumber: e.target.value }))}
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
                     <label className={styles.formLabel} htmlFor="sellerDispatchHub">
                       Dispatch Hub
                     </label>
@@ -1397,6 +1426,28 @@ export default function SellerDashboard() {
                       onChange={(e) => setDraftSettings((prev) => ({ ...prev, dispatchHub: e.target.value }))}
                       required
                     />
+                  </div>
+
+                  <div className={styles.toggleRow}>
+                    <div>
+                      <div className={styles.toggleTitle}>Order &amp; Payout Alerts</div>
+                      <div className={styles.toggleSub}>
+                        {draftSettings.payoutAlerts
+                          ? 'Instant email & dashboard alerts enabled for orders and settlements'
+                          : 'Order and payout alert notifications paused'}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={draftSettings.payoutAlerts}
+                      className={`${styles.toggleSwitch} ${draftSettings.payoutAlerts ? styles.toggleOn : ''}`}
+                      onClick={() =>
+                        setDraftSettings((prev) => ({ ...prev, payoutAlerts: !prev.payoutAlerts }))
+                      }
+                    >
+                      <span className={styles.toggleKnob} />
+                    </button>
                   </div>
 
                   <div className={styles.toggleRow}>
@@ -1424,7 +1475,7 @@ export default function SellerDashboard() {
 
                 <div className={styles.settingsSaveRow}>
                   <button type="submit" className={styles.primaryAddBtn}>
-                    Save Changes
+                    Save Store Settings
                   </button>
                 </div>
               </form>
@@ -1552,18 +1603,13 @@ export default function SellerDashboard() {
                     <label className={styles.formLabel} htmlFor="prodCat">
                       CATEGORY
                     </label>
-                    <select
+                    <CustomSelect
                       id="prodCat"
-                      className={styles.formSelect}
                       value={formCategory}
-                      onChange={(e) => setFormCategory(e.target.value)}
-                    >
-                      {MODAL_CATEGORIES.map(cat => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setFormCategory}
+                      options={MODAL_CATEGORIES}
+                      placeholder="Select category"
+                    />
                   </div>
 
                   <div className={styles.formGroup}>

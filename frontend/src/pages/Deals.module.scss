@@ -9,9 +9,9 @@
 
 .inner {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1140px;
   margin: 0 auto;
-  padding: 0 32px;
+  padding: 0 24px;
   box-sizing: border-box;
 
   @media (max-width: 768px) {
@@ -155,9 +155,9 @@
 
   &:hover,
   &:active {
-    border-color: var(--accent-primary);
-    color: var(--accent-primary);
-    background: var(--accent-soft);
+    border-color: #18181B;
+    color: #18181B;
+    background: #F3F0EA;
   }
 
   &:active {
@@ -165,10 +165,10 @@
   }
 
   &.tabActive {
-    background: var(--accent-primary);
-    border-color: var(--accent-primary);
+    background: #18181B;
+    border-color: #18181B;
     color: #FFFFFF;
-    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.22);
+    box-shadow: 0 4px 12px rgba(24, 24, 27, 0.14);
 
     .tabCount {
       background: rgba(255, 255, 255, 0.22);
@@ -200,6 +200,8 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
+  max-width: 1140px;
+  margin: 0 auto;
 
   @media (max-width: 1099px) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
