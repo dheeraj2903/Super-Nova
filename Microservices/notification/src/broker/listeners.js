@@ -66,4 +66,18 @@ subscribeToQueue("PRODUCT_NOTIFICATION.PRODUCT_CREATED", async (data) => {
 
         await sendEmail(data.email, "New Product launched", "Check out our latest product", emailHTMLTemplate)
 })
+
+subscribeToQueue("AUTH_NOTIFICATION.PASSWORD_RESET", async (data) => {
+
+    const emailHTMLTemplate = `
+        <h1>Password Reset Request</h1>
+        <p>Dear ${data.fullName ? data.fullName.firstName + " " + (data.fullName.lastName || "") : (data.username || "User")},</p>
+        <p>Use the following 6-digit OTP to reset your password:</p>
+        <h2>${data.otp}</h2>
+        <p>This OTP is valid for 10 minutes. If you did not request a password reset, please ignore this email.</p>
+        <p>Best regards,<br/>The Team</p>
+        `;
+
+        await sendEmail(data.email, "Password Reset OTP", `Your password reset OTP is: ${data.otp}`, emailHTMLTemplate)
+})
 }

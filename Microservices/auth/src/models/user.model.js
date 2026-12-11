@@ -1,6 +1,8 @@
 const mongoose = require("mongoose");
 
 const addressSchema = new mongoose.Schema({
+    fullName: { type: String, default: '' },
+    phone: { type: String, default: '' },
     street: String,
     city: String,
     state: String,
@@ -22,6 +24,7 @@ const userSchema =  new mongoose.Schema({
     },
     password: {
         type: String,
+        required: false,
         select: false
     },
     fullName: {
@@ -30,8 +33,24 @@ const userSchema =  new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: [ 'user', 'seller' ],
+        enum: [ 'user', 'seller', 'admin' ],
         default: 'user'
+    },
+    googleId: {
+        type: String,
+        unique: true,
+        sparse: true
+    },
+    wishlist: [{
+        type: mongoose.Schema.Types.ObjectId
+    }],
+    resetOtp: {
+        type: String,
+        select: false
+    },
+    resetOtpExpire: {
+        type: Date,
+        select: false
     },
     addresses: [
         addressSchema
