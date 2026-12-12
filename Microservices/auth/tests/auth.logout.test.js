@@ -18,6 +18,7 @@ describe("GET /api/auth/logout", () => {
     let authToken;
 
     beforeEach(async () => {
+        await User.deleteMany({});
         const hashedPassword = await bcrypt.hash("password123", 10);
         
         const mockUser = await User.create({

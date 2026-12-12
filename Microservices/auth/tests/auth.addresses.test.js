@@ -1,9 +1,8 @@
-require('dotenv').config();
+require('./setup');
 
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test_secret_key_123';
 
 const request = require('supertest');
-const mongoose = require('mongoose');
 const app = require('../src/app');
 const userModel = require('../src/models/user.model');
 
@@ -18,10 +17,6 @@ describe('Address Management APIs', () => {
   const ADDRESS_API = '/api/auth/users/me/addresses';
 
   beforeAll(async () => {
-    if (mongoose.connection.readyState === 0) {
-      await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/super-nova');
-    }
-
     // Clean up
     await userModel.deleteMany({ email: { $in: ['usera_test@example.com', 'userb_test@example.com'] } });
 
@@ -67,9 +62,6 @@ describe('Address Management APIs', () => {
 
   afterAll(async () => {
     await userModel.deleteMany({ email: { $in: ['usera_test@example.com', 'userb_test@example.com'] } });
-    if (mongoose.connection.readyState !== 0) {
-      await mongoose.connection.close();
-    }
   });
 
   // ==========================================

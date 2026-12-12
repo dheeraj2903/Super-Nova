@@ -18,6 +18,7 @@ describe("POST /api/auth/login", () => {
     };
 
     beforeEach(async () => {
+        await User.deleteMany({});
         const hashedPassword = await bcrypt.hash(mockUser.password, 10);
         await User.create({
             ...mockUser,

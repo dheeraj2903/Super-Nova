@@ -8,6 +8,10 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || "test_secret_key_123";
 
 describe("POST /api/auth/register", () => {
 
+    afterEach(async () => {
+        await User.deleteMany({});
+    });
+
     it("should successfully register a new user", async () => {
         const userData = {
             username: "dheeraj_v",
