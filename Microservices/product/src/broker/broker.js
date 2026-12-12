@@ -12,13 +12,16 @@ async function connect() {
         console.log('Connection to RabbitMQ');
         channel = await connection.createChannel();
     } catch (error) {
-        console.error('Error conncetion to RabbitMQ', error)
+        console.error('Error conncetion to RabbitMQ', error);
+        connection = null;
+        channel = null;
     }
 }
 
 
 async function publishToQueue(queueName, data = {} ) {
     if (!channel || !connection) await connect();
+    if (!channel) return;
 
     await channel.assertQueue(queueName, {
         durable: true
@@ -32,6 +35,7 @@ async function publishToQueue(queueName, data = {} ) {
 async function subscribeToQueue(queueName, callback) {
     
     if (!channel || !connection) await connect();
+    if (!channel) return;
 
     await channel.assertQueue(queueName, {
         durable: true

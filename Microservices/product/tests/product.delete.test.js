@@ -40,11 +40,11 @@ describe("DELETE /api/products/:id", () => {
     expect(res.body.message).toBe("Product deleted");
 
     expect(Product.findOne).toHaveBeenCalledWith({
-      id: id,
+      _id: id,
     });
 
     expect(Product.findOneAndDelete).toHaveBeenCalledWith({
-      id: id,
+      _id: id,
     });
   });
 

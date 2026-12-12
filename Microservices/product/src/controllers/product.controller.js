@@ -2,11 +2,22 @@ const { default: mongoose } = require("mongoose");
 const productModel = require("../models/product.model");
 const { uploadImage } = require("../services/imagekit.service");
 const { publishToQueue } = require('../broker/broker');
+const { getCache, setCache, deleteCacheByPattern } = require('../services/redis.service');
 
 
 async function createProduct(req, res) {
   try {
-    const { title, description, priceAmount, priceCurrency = "INR" } = req.body;
+    const {
+      title,
+      description,
+      priceAmount,
+      priceCurrency = "INR",
+      category,
+      brand,
+      discountPrice,
+      tags,
+      stock,
+    } = req.body;
 
     if (!title || !priceAmount) {
       return res
@@ -25,13 +36,29 @@ async function createProduct(req, res) {
       (req.files || []).map((file) => uploadImage({ buffer: file.buffer })),
     );
 
-    const product = await productModel.create({
+    const productData = {
       title,
       description,
       price,
       seller,
       images,
-    });
+    };
+
+    if (category !== undefined) productData.category = category;
+    if (brand !== undefined) productData.brand = brand;
+    if (discountPrice !== undefined && discountPrice !== "") {
+      productData.discountPrice = Number(discountPrice);
+    }
+    if (tags !== undefined) {
+      productData.tags = Array.isArray(tags)
+        ? tags
+        : String(tags).split(",").map((t) => t.trim()).filter(Boolean);
+    }
+    if (stock !== undefined && stock !== "") {
+      productData.stock = Number(stock);
+    }
+
+    const product = await productModel.create(productData);
 
     await publishToQueue('PRODUCT_SELLER_DASHBOARD.PRODUCT_CREATED', product);
     await publishToQueue('PRODUCT_NOTIFICATION.PRODUCT_CREATED', {
@@ -39,6 +66,8 @@ async function createProduct(req, res) {
       productId: product._id,
       sellerId: seller
     });
+
+    await deleteCacheByPattern('products:list:*');
 
     return res.status(201).json({
       message: "Product created",
@@ -52,38 +81,91 @@ async function createProduct(req, res) {
 
 async function getProducts(req, res) {
   try {
-    const { q, minprice, maxprice, skip = 0, limit = 20 } = req.query;
+    const cacheKey = `products:list:${JSON.stringify(req.query)}`;
+    const cached = await getCache(cacheKey);
+    if (cached) {
+      return res.status(200).json(cached);
+    }
+
+    const {
+      q,
+      category,
+      minPrice,
+      maxPrice,
+      minprice,
+      maxprice,
+      seller,
+      sort,
+      page,
+      skip = 0,
+      limit = 20,
+    } = req.query;
 
     const filter = {};
 
     if (q) {
-      filter.$text = { $search: q };
+      const regex = new RegExp(q, "i");
+      filter.$or = [
+        { title: regex },
+        { description: regex },
+        { brand: regex },
+        { tags: regex },
+      ];
     }
 
-    if (minprice) {
+    if (category) {
+      filter.category = String(category).trim().toLowerCase();
+    }
+
+    const effectiveMinPrice = minPrice ?? minprice;
+    const effectiveMaxPrice = maxPrice ?? maxprice;
+
+    if (effectiveMinPrice !== undefined && effectiveMinPrice !== "") {
       filter["price.amount"] = {
         ...filter["price.amount"],
-        $gte: Number(minprice),
+        $gte: Number(effectiveMinPrice),
       };
     }
 
-    if (maxprice) {
+    if (effectiveMaxPrice !== undefined && effectiveMaxPrice !== "") {
       filter["price.amount"] = {
         ...filter["price.amount"],
-        $lte: Number(maxprice),
+        $lte: Number(effectiveMaxPrice),
       };
     }
 
-    const products = await productModel
+    if (seller) {
+      filter.seller = seller;
+    }
+
+    const parsedLimit = Math.min(Number(limit) || 20, 20);
+    const parsedSkip = page
+      ? (Math.max(Number(page), 1) - 1) * parsedLimit
+      : Number(skip) || 0;
+
+    let query = productModel
       .find(filter)
-      .skip(Number(skip))
-      .limit(Math.min(Number(limit), 20));
+      .skip(parsedSkip)
+      .limit(parsedLimit);
 
-    return res.status(200).json({ data: products });
+    if (sort === "newest") {
+      query = query.sort({ createdAt: -1 });
+    } else if (sort === "price_asc") {
+      query = query.sort({ "price.amount": 1 });
+    } else if (sort === "price_desc") {
+      query = query.sort({ "price.amount": -1 });
+    }
+
+    const products = await query;
+    const responseBody = { data: products };
+
+    await setCache(cacheKey, responseBody, 120);
+
+    return res.status(200).json(responseBody);
   } catch (err) {
-     console.error("GET PRODUCTS ERROR:", err.message);
+    console.error("GET PRODUCTS ERROR:", err.message);
     return res.status(500).json({
-      message: "Internal server error111",
+      message: "Internal server error",
       error: err.message
     });
   }
@@ -93,13 +175,22 @@ async function getProductById(req, res) {
   try {
     const { id } = req.params;
 
+    const cacheKey = `products:item:${id}`;
+    const cached = await getCache(cacheKey);
+    if (cached) {
+      return res.status(200).json(cached);
+    }
+
     const product = await productModel.findById(id);
 
     if (!product) {
       return res.status(404).json({ message: "Product not found" });
     }
 
-    return res.status(200).json({ product: product });
+    const responseBody = { product: product };
+    await setCache(cacheKey, responseBody, 300);
+
+    return res.status(200).json(responseBody);
   } catch (err) {
    
     return res.status(500).json({
@@ -138,7 +229,16 @@ async function updateProduct(req, res) {
             return res.status(403).json({ message: 'Forbidden: You can only update your own product'})
         }
     
-        const allowedUpdates = ["title", "description", "price"];
+        const allowedUpdates = [
+            "title",
+            "description",
+            "price",
+            "category",
+            "brand",
+            "discountPrice",
+            "tags",
+            "stock",
+        ];
     
         for (const key of Object.keys(req.body)) {
     
@@ -156,6 +256,10 @@ async function updateProduct(req, res) {
                     product.price.currency = req.body.price.currency;
                 }
     
+            } else if (key === "discountPrice" || key === "stock") {
+                if (req.body[key] !== undefined && req.body[key] !== "") {
+                    product[key] = Number(req.body[key]);
+                }
             } else {
     
                 product[key] = req.body[key];
@@ -164,6 +268,9 @@ async function updateProduct(req, res) {
         }
     
         await product.save();
+
+        await deleteCacheByPattern('products:list:*');
+        await deleteCacheByPattern(`products:item:${id}`);
     
         return res.status(200).json({
             message: "Product updated",
@@ -200,6 +307,8 @@ async function deleteProduct (req, res) {
         }
     
         await productModel.findOneAndDelete({ _id: id });
+        await deleteCacheByPattern('products:list:*');
+        await deleteCacheByPattern(`products:item:${id}`);
         return res.status(200).json({ message: 'Product deleted'});
     } catch (err) {
         console.error(err)

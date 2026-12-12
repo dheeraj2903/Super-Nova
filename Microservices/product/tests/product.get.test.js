@@ -49,9 +49,12 @@ describe("GET /api/products", () => {
     expect(res.statusCode).toBe(200);
 
     expect(Product.find).toHaveBeenCalledWith({
-      $text: {
-        search: "iphone",
-      },
+      $or: [
+        { title: /iphone/i },
+        { description: /iphone/i },
+        { brand: /iphone/i },
+        { tags: /iphone/i },
+      ],
     });
   });
 
@@ -130,9 +133,12 @@ describe("GET /api/products", () => {
     await request(app).get("/api/products?q=iphone&minprice=100");
 
     expect(Product.find).toHaveBeenCalledWith({
-      $text: {
-        search: "iphone",
-      },
+      $or: [
+        { title: /iphone/i },
+        { description: /iphone/i },
+        { brand: /iphone/i },
+        { tags: /iphone/i },
+      ],
       "price.amount": {
         $gte: 100,
       },
@@ -151,9 +157,12 @@ describe("GET /api/products", () => {
     );
 
     expect(Product.find).toHaveBeenCalledWith({
-      $text: {
-        search: "iphone",
-      },
+      $or: [
+        { title: /iphone/i },
+        { description: /iphone/i },
+        { brand: /iphone/i },
+        { tags: /iphone/i },
+      ],
       "price.amount": {
         $gte: 100,
         $lte: 1000,
