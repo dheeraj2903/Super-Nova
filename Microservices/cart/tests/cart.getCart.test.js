@@ -38,7 +38,7 @@ describe("GET /api/cart", () => {
         expect(res.statusCode).toBe(200);
 
         expect(res.body.totals).toEqual({
-            iteCount: 2,
+            itemCount: 2,
             totalQuantity: 5
         });
 

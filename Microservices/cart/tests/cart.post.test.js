@@ -1,12 +1,14 @@
 const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
+const axios = require("axios");
 
 const app = require("../src/app");
 const Cart = require("../src/models/cart.model");
 
 jest.mock("../src/models/cart.model");
 jest.mock("jsonwebtoken");
+jest.mock("axios");
 
 describe("POST /api/cart/items", () => {
 
@@ -16,6 +18,10 @@ describe("POST /api/cart/items", () => {
         jwt.verify.mockReturnValue({
             id: "user123",
             role: "user",
+        });
+
+        axios.get.mockResolvedValue({
+            data: { stock: 100 },
         });
     });
 
@@ -179,6 +185,91 @@ describe("POST /api/cart/items", () => {
 
         expect(res.statusCode).toBe(403);
         expect(res.body.message).toBe("Forbidden Insufficient permissions");
+    });
+
+    test("should parse string quantity as integer", async () => {
+
+        const productId = new mongoose.Types.ObjectId().toString();
+
+        const cart = {
+            items: [
+                {
+                    productId: {
+                        toString: () => productId,
+                    },
+                    quantity: 2,
+                },
+            ],
+            save: jest.fn().mockResolvedValue(true),
+        };
+
+        Cart.findOne.mockResolvedValue(cart);
+
+        const res = await request(app)
+            .post("/api/cart/items")
+            .set("Authorization", "Bearer token")
+            .send({
+                productId,
+                qty: "3",
+            });
+
+        expect(res.statusCode).toBe(200);
+        expect(cart.items[0].quantity).toBe(5);
+    });
+
+    test("should return 404 when product is not found", async () => {
+
+        axios.get.mockRejectedValue({
+            response: { status: 404 },
+        });
+
+        const productId = new mongoose.Types.ObjectId().toString();
+
+        const res = await request(app)
+            .post("/api/cart/items")
+            .set("Authorization", "Bearer token")
+            .send({
+                productId,
+                qty: 1,
+            });
+
+        expect(res.statusCode).toBe(404);
+        expect(res.body.message).toBe("Product not found");
+    });
+
+    test("should return 400 when stock is insufficient", async () => {
+
+        axios.get.mockResolvedValue({
+            data: { stock: 2 },
+        });
+
+        const productId = new mongoose.Types.ObjectId().toString();
+
+        const cart = {
+            items: [
+                {
+                    productId: {
+                        toString: () => productId,
+                    },
+                    quantity: 2,
+                },
+            ],
+            save: jest.fn().mockResolvedValue(true),
+        };
+
+        Cart.findOne.mockResolvedValue(cart);
+
+        const res = await request(app)
+            .post("/api/cart/items")
+            .set("Authorization", "Bearer token")
+            .send({
+                productId,
+                qty: 1,
+            });
+
+        expect(res.statusCode).toBe(400);
+        expect(res.body.message).toBe("Insufficient stock");
+        expect(cart.save).not.toHaveBeenCalled();
     });
 
     test("should return 500 when database throws error", async () => {

@@ -18,7 +18,8 @@ const validateAddItemToCart = [
         .withMessage('Invalid Product ID format'),
     body('qty')
         .isInt({ gt: 0 })
-        .withMessage("Quantity must be a positive integer"),
+        .withMessage("Quantity must be a positive integer")
+        .toInt(),
     validateResult
     ]
 
@@ -30,12 +31,23 @@ const validateUpdateCartItem = [
         .withMessage('Invalid Product ID format'),
     body('qty')
         .isInt({ gt: 0 })
-        .withMessage("Quantity must be a positive integer"),
+        .withMessage("Quantity must be a positive integer")
+        .toInt(),
+    validateResult
+    ]
+
+const validateProductIdParam = [
+    param('productId')
+        .isString()
+        .withMessage('Product ID must be a string')
+        .custom(value => mongoose.Types.ObjectId.isValid(value))
+        .withMessage('Invalid Product ID format'),
     validateResult
     ]
 
 
     module.exports = {
         validateAddItemToCart,
-        validateUpdateCartItem
+        validateUpdateCartItem,
+        validateProductIdParam
     }

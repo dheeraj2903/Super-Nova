@@ -7,8 +7,12 @@
 
  router.get('/', createAuthMiddleware([ 'user' ]), cartController.getCart);
 
- router.post('/items', validation.validateAddItemToCart, createAuthMiddleware([ "user" ]), cartController.addItemToCart);
+ router.post('/items', createAuthMiddleware([ "user" ]), validation.validateAddItemToCart, cartController.addItemToCart);
 
- router.patch('/items/:productId', validation.validateUpdateCartItem, createAuthMiddleware([ 'user' ]), cartController.updateItemQuantity)
+ router.patch('/items/:productId', createAuthMiddleware([ 'user' ]), validation.validateUpdateCartItem, cartController.updateItemQuantity);
+
+ router.delete('/items/:productId', createAuthMiddleware([ 'user' ]), validation.validateProductIdParam, cartController.removeItemFromCart);
+
+ router.delete('/', createAuthMiddleware([ 'user' ]), cartController.clearCart);
 
  module.exports = router;
