@@ -6,13 +6,7 @@ import CategoryStrip from './components/CategoryStrip/CategoryStrip';
 import ProductGrid from './components/ProductGrid/ProductGrid';
 import TrustStrip from './components/TrustStrip/TrustStrip';
 import Footer from './components/Footer/Footer';
-import CartDrawer from './components/CartDrawer/CartDrawer';
-import AIBuddyDrawer from './components/AIBuddyDrawer/AIBuddyDrawer';
 import AIFloatingTrigger from './components/AIFloatingTrigger/AIFloatingTrigger';
-import ProductsPage from './pages/ProductsPage';
-import ProductDetail from './pages/ProductDetail';
-import Deals from './pages/Deals';
-import AuthPage from './pages/AuthPage';
 import Toast from './components/Toast/Toast';
 import SVGDefs from './components/SVGDefs';
 import { addToCart as addToCartAction } from './store/slices/cartSlice';
@@ -29,7 +23,13 @@ import { navigate } from './utils/navigation';
 import './styles/global.scss';
 import './index.scss';
 
-// Lazy-loaded secondary routes for faster initial dev & storefront bundle load
+// Lazy-loaded secondary routes and drawers for faster initial storefront bundle load
+const CartDrawer = lazy(() => import('./components/CartDrawer/CartDrawer'));
+const AIBuddyDrawer = lazy(() => import('./components/AIBuddyDrawer/AIBuddyDrawer'));
+const ProductsPage = lazy(() => import('./pages/ProductsPage'));
+const ProductDetail = lazy(() => import('./pages/ProductDetail'));
+const Deals = lazy(() => import('./pages/Deals'));
+const AuthPage = lazy(() => import('./pages/AuthPage'));
 const SellerLanding = lazy(() => import('./pages/SellerLanding'));
 const SellerDashboard = lazy(() => import('./pages/SellerDashboard'));
 const OrdersPage = lazy(() => import('./pages/OrdersPage'));
@@ -102,6 +102,16 @@ function AppContent() {
   const buddyOpen = useSelector((state) => state.ui.isAIBuddyOpen);
   const globalToast = useSelector((state) => state.ui.toast);
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+  const [hasOpenedCart, setHasOpenedCart] = useState(false);
+  const [hasOpenedBuddy, setHasOpenedBuddy] = useState(false);
+
+  useEffect(() => {
+    if (cartOpen) setHasOpenedCart(true);
+  }, [cartOpen]);
+
+  useEffect(() => {
+    if (buddyOpen) setHasOpenedBuddy(true);
+  }, [buddyOpen]);
 
   const addToCart = useCallback(
     (product, qty = 1, options = {}) => {
@@ -286,7 +296,9 @@ function AppContent() {
     return (
       <>
         <SVGDefs />
-        <AuthPage initialMode={currentPath === '/login' ? 'login' : 'signup'} />
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <AuthPage initialMode={currentPath === '/login' ? 'login' : 'signup'} />
+        </Suspense>
       </>
     );
   }
@@ -389,24 +401,30 @@ function AppContent() {
         </main>
       ) : currentPath.startsWith('/product/') ? (
         <main style={{ width: '100%', margin: '0 auto' }}>
-          <ProductDetail
-            onAddToCart={addToCart}
-            onBuyNow={handleBuyNow}
-          />
+          <Suspense fallback={<RouteLoadingFallback />}>
+            <ProductDetail
+              onAddToCart={addToCart}
+              onBuyNow={handleBuyNow}
+            />
+          </Suspense>
         </main>
       ) : currentPath.startsWith('/deals') ? (
         <main style={{ width: '100%', margin: '0 auto' }}>
-          <Deals
-            onAddToCart={addToCart}
-          />
+          <Suspense fallback={<RouteLoadingFallback />}>
+            <Deals
+              onAddToCart={addToCart}
+            />
+          </Suspense>
         </main>
       ) : currentPath.startsWith('/products') ? (
         <main style={{ width: '100%', margin: '0 auto' }}>
-          <ProductsPage
-            searchQuery={searchQuery}
-            onAddToCart={addToCart}
-            onBuddyClick={() => dispatch(openAIBuddy())}
-          />
+          <Suspense fallback={<RouteLoadingFallback />}>
+            <ProductsPage
+              searchQuery={searchQuery}
+              onAddToCart={addToCart}
+              onBuddyClick={() => dispatch(openAIBuddy())}
+            />
+          </Suspense>
         </main>
       ) : currentPath === '/' || currentPath === '/cart' ? (
         <main style={{ width: '100%', margin: '0 auto', padding: '24px 0 0' }}>
@@ -469,14 +487,22 @@ function AppContent() {
         <Footer />
       </div>
 
-      <CartDrawer
-        items={cartItems}
-        onCheckout={proceedToCheckout}
-      />
+      {hasOpenedCart && (
+        <Suspense fallback={null}>
+          <CartDrawer
+            items={cartItems}
+            onCheckout={proceedToCheckout}
+          />
+        </Suspense>
+      )}
 
-      <AIBuddyDrawer
-        onAddToCart={addToCart}
-      />
+      {hasOpenedBuddy && (
+        <Suspense fallback={null}>
+          <AIBuddyDrawer
+            onAddToCart={addToCart}
+          />
+        </Suspense>
+      )}
 
       {/* Floating AI-Buddy trigger: hidden when either drawer is open */}
       {!buddyOpen && !cartOpen && (

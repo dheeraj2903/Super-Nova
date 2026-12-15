@@ -175,8 +175,12 @@ export default function Hero({ onBuddyClick, loading: propLoading }) {
               key={slide.image}
               src={slide.image}
               alt={slide.alt}
+              width={900}
+              height={675}
               className={`${styles.heroImage} ${idx === activeSlide ? styles.slideActive : styles.slideInactive}`}
               loading={idx === 0 ? 'eager' : 'lazy'}
+              decoding={idx === 0 ? 'sync' : 'async'}
+              fetchpriority={idx === 0 ? 'high' : 'low'}
             />
           ))}
         </div>
