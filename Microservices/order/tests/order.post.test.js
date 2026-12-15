@@ -8,6 +8,9 @@ const Order = require("../src/models/order.model");
 jest.mock("axios");
 jest.mock("jsonwebtoken");
 jest.mock("../src/models/order.model");
+jest.mock("../src/broker/broker", () => ({
+    publishToQueue: jest.fn().mockResolvedValue(true)
+}));
 
 describe("POST /api/orders", () => {
 
@@ -294,7 +297,36 @@ describe("POST /api/orders", () => {
     });
 
 
-    test("should return 500 when product is out of stock", async () => {
+    test("should return 400 when cart is empty", async () => {
+
+        axios.get.mockResolvedValueOnce({
+            data: {
+                cart: {
+                    items: []
+                }
+            }
+        });
+
+        const res = await request(app)
+            .post("/api/orders")
+            .set("Authorization", "Bearer token")
+            .send({
+                shippingAddress: {
+                    street: "Main Road",
+                    city: "Raipur",
+                    state: "Chhattisgarh",
+                    zip: "492001",
+                    country: "India"
+                }
+            });
+
+        expect(res.statusCode).toBe(400);
+        expect(res.body.message).toBe("Cart is empty");
+        expect(Order.create).not.toHaveBeenCalled();
+    });
+
+
+    test("should return 400 when product is out of stock", async () => {
 
         axios.get
             .mockResolvedValueOnce({
@@ -336,11 +368,9 @@ describe("POST /api/orders", () => {
                 }
             });
 
-        expect(res.statusCode).toBe(500);
+        expect(res.statusCode).toBe(400);
 
-        expect(res.body.message).toBe("Internal server error");
-
-        expect(res.body.error).toBe(
+        expect(res.body.message).toBe(
             "Product Test Product is out of stock or insufficient stock"
         );
 

@@ -14,6 +14,8 @@ router.post('/:id/cancel', createAuthMiddleware([ "user" ]), orderController.can
 
 router.patch('/:id/address', createAuthMiddleware([ 'user' ]), validation.updateAddressValidation, orderController.updateOrderAddress)
 
+router.patch('/:id/status', createAuthMiddleware([ 'seller', 'admin' ]), orderController.updateOrderStatus)
+
 router.get('/:id', createAuthMiddleware([ "user", "admin" ]), orderController.getOrderById)
 
 module.exports = router;

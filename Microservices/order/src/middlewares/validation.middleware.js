@@ -25,10 +25,13 @@ const createOrderValidation = [
     .notEmpty()
     .withMessage("State is required"),
   body('shippingAddress.zip')
-    .isString()
-    .withMessage('zip must be a string')
-    .notEmpty()
-    .withMessage("zip is required"),
+    .custom((value, { req }) => {
+      const code = value ?? req.body?.shippingAddress?.pincode;
+      if (typeof code !== 'string' || !code.trim()) {
+        throw new Error('zip or pincode is required');
+      }
+      return true;
+    }),
   body('shippingAddress.country')
     .isString()
     .withMessage('Country must be a string')
@@ -54,13 +57,16 @@ const updateAddressValidation = [
     .notEmpty()
     .withMessage('State cannot be empty'),
   body('shippingAddress.pincode')
-    .isString()
-    .withMessage('Pincode must be a string')
-    .notEmpty()
-    .withMessage('Pincode cannot be empty')
-    .bail()
-    .matches(/^\d{6,}$/)
-    .withMessage('Pincode must be at least 6 digits'),
+    .custom((value, { req }) => {
+      const code = value ?? req.body?.shippingAddress?.zip;
+      if (typeof code !== 'string' || !code.trim()) {
+        throw new Error('Pincode or zip is required');
+      }
+      if (!/^\d{6,}$/.test(code)) {
+        throw new Error('Pincode must be at least 6 digits');
+      }
+      return true;
+    }),
   body('shippingAddress.country')
     .isString()
     .withMessage('Country must be a string')

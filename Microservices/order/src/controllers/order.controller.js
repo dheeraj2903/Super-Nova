@@ -1,6 +1,11 @@
+const mongoose = require('mongoose');
 const orderModel = require('../models/order.model');
 const axios = require('axios');
 const { publishToQueue } = require('../broker/broker');
+
+const PRODUCT_SERVICE_URL = process.env.PRODUCT_SERVICE_URL || 'http://localhost:3001';
+const CART_SERVICE_URL = process.env.CART_SERVICE_URL || 'http://localhost:3002';
+const ALLOWED_ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
 
 async function createOrder(req, res) {
 
@@ -10,48 +15,54 @@ async function createOrder(req, res) {
     try {
         
         // Fetch user cart from cart service
-        const cartResponse = await axios.get(`http://localhost:3002/api/cart`, {
+        const cartResponse = await axios.get(`${CART_SERVICE_URL}/api/cart`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
         });
 
-        // console.log("Cart response:", cartResponse.data.cart.items);
+        const cart = cartResponse.data?.cart;
+        if (!cart || !Array.isArray(cart.items) || cart.items.length === 0) {
+            return res.status(400).json({ message: 'Cart is empty' });
+        }
 
-        const products = await Promise.all(cartResponse.data.cart.items.map(async (item) => {
-            return (await axios.get(`http://localhost:3001/api/products/${item.productId}`, {
+        const products = await Promise.all(cart.items.map(async (item) => {
+            return (await axios.get(`${PRODUCT_SERVICE_URL}/api/products/${item.productId}`, {
                 headers: {
                     Authorization: `Bearer ${token}`
                 }
             })).data.product
         }))
 
-        // console.log("Products fetched:", products)
-
         let priceAmount = 0;
+        const orderItems = [];
 
-        const orderItems = cartResponse.data.cart.items.map((item, index) => {
+        for (const item of cart.items) {
+            const product = products.find(p => p && p._id.toString() === item.productId.toString());
 
-            const product = products.find(p => p._id.toString() === item.productId.toString())
+            if (!product) {
+                return res.status(400).json({ message: `Product ${item.productId} not found` });
+            }
 
             //if not in stock, does not allow order creation
-
             if (product.stock < item.quantity) {
-                throw new Error(`Product ${product.title} is out of stock or insufficient stock`)
+                return res.status(400).json({
+                    message: `Product ${product.title} is out of stock or insufficient stock`
+                });
             }
 
             const itemTotal = product.price.amount * item.quantity;
             priceAmount += itemTotal;
 
-            return {
+            orderItems.push({
                 product: item.productId,
                 quantity: item.quantity,
                 price: {
                     amount: itemTotal,
                     currency: product.price.currency
                 }
-            }
-        })
+            });
+        }
 
         const order = await orderModel.create({
             user: user.id,
@@ -65,12 +76,26 @@ async function createOrder(req, res) {
                 street: req.body.shippingAddress.street,
                 city: req.body.shippingAddress.city,
                 state: req.body.shippingAddress.state,
-                zip: req.body.shippingAddress.pincode,
+                zip: req.body.shippingAddress.pincode || req.body.shippingAddress.zip,
                 country: req.body.shippingAddress.country,
             }
         })
 
-        await publishToQueue('ORDER_SELLER_DASHBOARD.ORDER_CREATED', order);
+        try {
+            await axios.delete(`${CART_SERVICE_URL}/api/cart`, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+        } catch (cartClearErr) {
+            console.error("Error clearing cart:", cartClearErr.message);
+        }
+
+        try {
+            await publishToQueue('ORDER_SELLER_DASHBOARD.ORDER_CREATED', order);
+        } catch (queueErr) {
+            console.error("Error publishing order to queue:", queueErr.message);
+        }
 
         res.status(201).json({ order });
 
@@ -123,12 +148,15 @@ async function getOrderById(req, res) {
             return res.status(404).json({ message: 'Order not found' });
         }
 
-        if (order.user.toString() !== user.id){
+        if (user.role !== 'admin' && order.user.toString() !== user.id){
             return res.status(403).json({ message: 'Forbidden: You do not have access to this order'})
         }
 
         res.status(200).json({ order });
     } catch (err) {
+        if (err.name === 'CastError') {
+            return res.status(400).json({ message: 'Invalid order ID' });
+        }
         res.status(500).json({ message: 'Internal server error', error: err.message})
     }
 }
@@ -158,6 +186,9 @@ async function cancelOrderById(req, res) {
 
         res.status(200).json({ order });
     } catch (err) {
+        if (err.name === 'CastError') {
+            return res.status(400).json({ message: 'Invalid order ID' });
+        }
         res.status(500).json({ message: 'Interval server error', error: err.message})
     }
 }
@@ -186,7 +217,7 @@ async function updateOrderAddress(req, res){
             street: req.body.shippingAddress.street,
             city: req.body.shippingAddress.city,
             state: req.body.shippingAddress.state,
-            zip: req.body.shippingAddress.pincode,
+            zip: req.body.shippingAddress.pincode || req.body.shippingAddress.zip,
             country: req.body.shippingAddress.country,
         }
 
@@ -194,7 +225,41 @@ async function updateOrderAddress(req, res){
 
         res.status(200).json({ order });
     } catch (err) {
+        if (err.name === 'CastError') {
+            return res.status(400).json({ message: 'Invalid order ID' });
+        }
         res.status(500).json({ message: 'Internal server error', error: err.message})
+    }
+}
+
+async function updateOrderStatus(req, res) {
+    const orderId = req.params.id;
+    const { status } = req.body;
+
+    if (!status || !ALLOWED_ORDER_STATUSES.includes(status)) {
+        return res.status(400).json({ message: 'Invalid order status' });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(orderId)) {
+        return res.status(400).json({ message: 'Invalid order ID' });
+    }
+
+    try {
+        const order = await orderModel.findById(orderId);
+
+        if (!order) {
+            return res.status(404).json({ message: 'Order not found' });
+        }
+
+        order.status = status;
+        await order.save();
+
+        res.status(200).json({ order });
+    } catch (err) {
+        if (err.name === 'CastError') {
+            return res.status(400).json({ message: 'Invalid order ID' });
+        }
+        res.status(500).json({ message: 'Internal server error', error: err.message });
     }
 }
 
@@ -203,5 +268,6 @@ module.exports = {
     getMyOrders,
     getOrderById,
     cancelOrderById,
-    updateOrderAddress
+    updateOrderAddress,
+    updateOrderStatus
 }

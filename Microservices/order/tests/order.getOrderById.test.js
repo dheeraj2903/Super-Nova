@@ -44,7 +44,7 @@ describe("GET /api/orders/:id", () => {
     });
 
 
-    test("should return 403 when admin requests another user's order", async () => {
+    test("should return order when admin requests another user's order", async () => {
 
         jwt.verify.mockReturnValue({
             id: "admin123",
@@ -66,13 +66,26 @@ describe("GET /api/orders/:id", () => {
             .get("/api/orders/order123")
             .set("Authorization", "Bearer admin-token");
 
-        expect(res.statusCode).toBe(403);
+        expect(res.statusCode).toBe(200);
 
-        expect(res.body.message).toBe(
-            "Forbidden: You do not have access to this order"
-        );
+        expect(res.body.order).toEqual(order);
 
         expect(orderModel.findById).toHaveBeenCalledWith("order123");
+    });
+
+
+    test("should return 400 when order id causes CastError", async () => {
+
+        const castError = new Error("Cast to ObjectId failed");
+        castError.name = "CastError";
+        orderModel.findById.mockRejectedValue(castError);
+
+        const res = await request(app)
+            .get("/api/orders/invalid-id")
+            .set("Authorization", "Bearer token");
+
+        expect(res.statusCode).toBe(400);
+        expect(res.body.message).toBe("Invalid order ID");
     });
 
 
