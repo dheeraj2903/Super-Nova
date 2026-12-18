@@ -4,10 +4,11 @@ const controller = require('../controllers/seller.controller');
 
 const router = express.Router();
 
-router.get('/metrics', createAuthMiddleware([ "seller" ], controller.getMetrics))
+// Pass auth middleware and controller handler as separate arguments
+router.get('/metrics', createAuthMiddleware(['seller']), controller.getMetrics);
 
-router.get('/orders', createAuthMiddleware([ "seller" ], controller.getOrders))
+router.get('/orders', createAuthMiddleware(['seller']), controller.getOrders);
 
-router.get('/products', createAuthMiddleware([ "seller" ], controller.getProducts) )
+router.get('/products', createAuthMiddleware(['seller']), controller.getProducts);
 
 module.exports = router;
