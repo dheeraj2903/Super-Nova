@@ -33,6 +33,7 @@ async function subscribeToQueue(queueName, callback) {
 
     channel.consume(queueName, async (msg) => {
         if (msg !== null) {
+            // Fixed: catch JSON/callback errors and nack failed messages
             try {
                 const data = JSON.parse(msg.content.toString());
                 await callback(data);

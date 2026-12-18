@@ -14,6 +14,7 @@ app.get('/', (req, res) => {
     res.status(200).json({ message: 'Seller Dashboard Service is running.' });
 });
 
+// Added: health check endpoint for service monitoring
 app.get('/health', (req, res) => {
     res.status(200).json({ status: 'ok' });
 });

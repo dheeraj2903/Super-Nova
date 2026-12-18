@@ -1,6 +1,6 @@
 const { subscribeToQueue } = require('../broker/broker');
 const userModel = require('../models/user.model');
-const productModel = require('../models/product.model');
+const productModel = require('../models/product.model'); // Fixed: was importing payment.model
 const orderModel = require('../models/order.model');
 const paymentModel = require('../models/payment.model');
 
@@ -22,6 +22,7 @@ module.exports = async function () {
         await safeCreate(userModel, user, 'user');
     });
 
+    // Fixed: queue name was PRODUCT_SELLER_DASHBOARD.USER_CREATED
     await subscribeToQueue("PRODUCT_SELLER_DASHBOARD.PRODUCT_CREATED", async (product) => {
         await safeCreate(productModel, product, 'product');
     });
@@ -30,10 +31,12 @@ module.exports = async function () {
         await safeCreate(orderModel, order, 'order');
     });
 
+    // Fixed: save to paymentModel instead of orderModel
     await subscribeToQueue('PAYMENT_SELLER_DASHBOARD.PAYMENT_CREATED', async (payment) => {
         await safeCreate(paymentModel, payment, 'payment');
     });
 
+    // Fixed: update paymentModel by razorpayOrderId with actual payment fields
     await subscribeToQueue('PAYMENT_SELLER_DASHBOARD.PAYMENT_UPDATE', async (payment) => {
         try {
             await paymentModel.findOneAndUpdate(

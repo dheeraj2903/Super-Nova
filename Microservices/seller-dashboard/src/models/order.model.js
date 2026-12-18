@@ -12,7 +12,7 @@ const orderSchema = new mongoose.Schema({
 
     user: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'user',
+        ref: 'user', // Added: enable .populate('user') in getOrders
         required: true,
     },
     items: [

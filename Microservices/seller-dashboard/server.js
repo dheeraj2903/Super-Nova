@@ -7,6 +7,7 @@ const { connect } = require("./src/broker/broker");
 
 connectDB();
 
+// Fixed: catch broker startup errors to avoid unhandled rejections
 connect()
     .then(() => {
         listener();
@@ -15,6 +16,7 @@ connect()
         console.error("Failed to initialize RabbitMQ listener:", err);
     });
 
+// Fixed: use PORT env var instead of hardcoded 3007
 const PORT = process.env.PORT || 3007;
 
 app.listen(PORT, () => {

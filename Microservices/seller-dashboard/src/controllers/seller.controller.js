@@ -64,6 +64,7 @@ async function getOrders(req, res) {
         const productIds = products.map(p => p._id);
 
         // Get all orders containing seller's products
+        // Fixed: populate actual user schema fields (fullName, username, email)
         const orders = await orderModel.find({
             'items.product': { $in: productIds }
         }).populate('user', 'fullName username email').sort({ createdAt: -1 });
