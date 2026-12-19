@@ -29,6 +29,11 @@ import api from '../api/axios';
 import { navigate } from '../utils/navigation';
 import productApi from '../api/productApi';
 import orderApi from '../api/orderApi';
+import {
+  getMetrics as getSellerMetrics,
+  getOrders as getSellerOrders,
+  getProducts as getSellerProducts,
+} from '../api/sellerDashboardApi';
 import { mockProducts } from '../data/mockProducts';
 import BrandLogo from '../components/BrandLogo';
 import ConfirmModal from '../components/ConfirmModal/ConfirmModal';
@@ -240,6 +245,7 @@ export default function SellerDashboard() {
   // Orders state
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
+  const [serverMetrics, setServerMetrics] = useState(null);
   const [orderFilter, setOrderFilter] = useState('All');
   const [selectedOrderDetails, setSelectedOrderDetails] = useState(null);
 
@@ -332,6 +338,24 @@ export default function SellerDashboard() {
       status: 'ACTIVE',
     }));
 
+  // ── Fetch Seller Metrics (seller-dashboard service) ──
+  const fetchMetrics = async () => {
+    if (user?.id?.startsWith('demo-') || user?.role !== 'seller') {
+      setServerMetrics(null);
+      return;
+    }
+
+    try {
+      const res = await getSellerMetrics();
+      if (res.data && typeof res.data === 'object') {
+        setServerMetrics(res.data);
+      }
+    } catch {
+      // Fall back to client-side computed KPIs if metrics endpoint is unreachable
+      setServerMetrics(null);
+    }
+  };
+
   // ── Fetch Seller Products ──
   const fetchProducts = async () => {
     if (user?.id?.startsWith('demo-')) {
@@ -343,10 +367,15 @@ export default function SellerDashboard() {
     try {
       setProductsLoading(true);
       let res;
-      try {
-        res = await productApi.get('/seller', { timeout: 1800 });
-      } catch {
-        res = await productApi.get('/', { timeout: 1800 });
+      if (user?.role === 'seller') {
+        // Use seller-dashboard microservice for authenticated sellers
+        res = await getSellerProducts();
+      } else {
+        try {
+          res = await productApi.get('/seller', { timeout: 1800 });
+        } catch {
+          res = await productApi.get('/', { timeout: 1800 });
+        }
       }
 
       const list = res.data?.products || (Array.isArray(res.data) ? res.data : null);
@@ -384,29 +413,44 @@ export default function SellerDashboard() {
 
     try {
       setOrdersLoading(true);
-      const res = await orderApi.get('/', { timeout: 1800 });
+      // Use seller-dashboard microservice for authenticated sellers; orderApi otherwise
+      const res = user?.role === 'seller'
+        ? await getSellerOrders()
+        : await orderApi.get('/', { timeout: 1800 });
       const list = res.data?.orders || (Array.isArray(res.data) ? res.data : null);
       if (list && list.length > 0) {
-        setOrders(list.map((ord, idx) => ({
-          _id: ord._id || ord.id || `ord_${idx}`,
-          orderNumber: ord.orderNumber || `SN-${98420 + idx}`,
-          customer: {
-            name: ord.user?.name || ord.user?.username || ord.shippingAddress?.fullName || 'Valued Customer',
-            email: ord.user?.email || 'customer@supernova.design',
-            phone: ord.shippingAddress?.phone || '+91 98200 00000',
-            address: ord.shippingAddress?.address || 'Mumbai, Maharashtra',
-          },
-          items: ord.items?.map(it => ({
-            title: it.product?.title || it.title || 'Curated Product',
-            quantity: it.quantity || 1,
-            price: it.price || 2499,
-            image: it.product?.image || it.image || 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=120&q=70',
-          })) || [],
-          totalAmount: ord.totalAmount || 3499,
-          paymentStatus: ord.paymentStatus || 'PAID',
-          status: ord.status || 'CONFIRMED',
-          createdAt: ord.createdAt || new Date().toISOString(),
-        })));
+        setOrders(list.map((ord, idx) => {
+          // Normalize populated user.fullName ({ firstName, lastName }) and shippingAddress fields
+          const fullName = `${ord.user?.fullName?.firstName || ''} ${ord.user?.fullName?.lastName || ''}`.trim();
+          const addrParts = [
+            ord.shippingAddress?.street,
+            ord.shippingAddress?.city,
+            ord.shippingAddress?.state,
+            ord.shippingAddress?.zip,
+            ord.shippingAddress?.country,
+          ].filter(Boolean);
+
+          return {
+            _id: ord._id || ord.id || `ord_${idx}`,
+            orderNumber: ord.orderNumber || `SN-${String(ord._id || 98420 + idx).slice(-6).toUpperCase()}`,
+            customer: {
+              name: fullName || ord.user?.name || ord.user?.username || ord.shippingAddress?.fullName || 'Valued Customer',
+              email: ord.user?.email || 'customer@supernova.design',
+              phone: ord.shippingAddress?.phone || '+91 98200 00000',
+              address: addrParts.length > 0 ? addrParts.join(', ') : (ord.shippingAddress?.address || 'Mumbai, Maharashtra'),
+            },
+            items: ord.items?.map(it => ({
+              title: it.product?.title || it.title || 'Curated Product',
+              quantity: it.quantity || 1,
+              price: Number(it.price?.amount ?? it.price ?? 0),
+              image: it.product?.image || it.image || 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=120&q=70',
+            })) || [],
+            totalAmount: Number(ord.totalPrice?.amount ?? ord.totalAmount ?? 0),
+            paymentStatus: ord.paymentStatus || 'PAID',
+            status: ord.status || 'CONFIRMED',
+            createdAt: ord.createdAt || new Date().toISOString(),
+          };
+        }));
       } else {
         setOrders(INITIAL_DEMO_ORDERS);
       }
@@ -418,6 +462,7 @@ export default function SellerDashboard() {
   };
 
   useEffect(() => {
+    fetchMetrics();
     fetchProducts();
     fetchOrders();
   }, []);
@@ -431,15 +476,21 @@ export default function SellerDashboard() {
     const liveSkus = products.length;
     const lowStockCount = products.filter(p => p.stock > 0 && p.stock <= 5).length;
 
+    // Prefer live revenue/sales/topProducts from seller-dashboard /metrics when available
+    const effectiveRevenue =
+      serverMetrics?.revenue !== undefined ? Number(serverMetrics.revenue) : (totalRev > 0 ? totalRev : 284590);
+
     return {
-      revenue: totalRev > 0 ? totalRev : 284590,
+      revenue: effectiveRevenue,
+      sales: serverMetrics?.sales !== undefined ? Number(serverMetrics.sales) : totalOrds,
+      topProducts: Array.isArray(serverMetrics?.topProducts) ? serverMetrics.topProducts : [],
       totalOrders: totalOrds > 0 ? totalOrds : 48,
       awaitingFulfill: totalOrds > 0 ? awaitingFulfill : 6,
       avgOrder: avgOrderVal > 0 ? avgOrderVal : 5928,
       liveProducts: liveSkus > 0 ? liveSkus : 16,
       lowStockCount: lowStockCount > 0 ? lowStockCount : 2,
     };
-  }, [orders, products]);
+  }, [orders, products, serverMetrics]);
 
   // ── Handlers for Products Modal ──
   const openCreateModal = () => {
