@@ -1,6 +1,7 @@
 const amqplib = require('amqplib');
 
 let channel, connection;
+let isReconnecting = false;
 
 async function connect() {
     if (connection && channel) return connection;
@@ -8,7 +9,31 @@ async function connect() {
     try {
         connection = await amqplib.connect(process.env.RABBIT_URL);
         console.log('Connected to RabbitMQ');
+
+        connection.on('error', (err) => {
+            console.error('RabbitMQ connection error:', err.message || err);
+            connection = null;
+            channel = null;
+        });
+
+        connection.on('close', () => {
+            console.error('RabbitMQ connection closed. Reconnecting...');
+            connection = null;
+            channel = null;
+            if (!isReconnecting) {
+                isReconnecting = true;
+                setTimeout(() => {
+                    isReconnecting = false;
+                    connect();
+                }, 5000);
+            }
+        });
+
         channel = await connection.createChannel();
+        channel.on('error', (err) => {
+            console.error('RabbitMQ channel error:', err.message || err);
+            channel = null;
+        });
         return connection;
     } catch (error) {
         console.error('Error connecting to RabbitMQ:', error.message || error);
