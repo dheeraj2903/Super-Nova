@@ -30,7 +30,7 @@ async function registerUser (req, res) {
             email,
             password: hash,
             fullName: { firstName, lastName },
-            role: role || 'user'  // default role is 'user'
+            role: role || 'user'  
         })
 
         //publiah user created event to rabbitmq
@@ -52,7 +52,7 @@ async function registerUser (req, res) {
     
         res.cookie("token", token, {
             httpOnly: true,
-            secure: true,
+            secure: false,
             maxAge: 24 * 60 * 60 * 1000  // 1 day
         })
     
@@ -98,7 +98,7 @@ async function loginUser(req, res) {
 
         res.cookie('token', token, {
             httpOnly: true,
-            secure: true,
+            secure: false,
             maxAge: 24 * 60 * 60 * 1000
         })
 
@@ -137,7 +137,7 @@ async function logoutUser(req, res) {
 
     res.clearCookie('token', {
         httpOnly: true,
-        secure: true
+        secure: false
     });
 
     return res.status(200).json({ message: "Logged out successfully" });

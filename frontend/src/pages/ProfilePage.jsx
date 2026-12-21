@@ -140,7 +140,7 @@ export default function ProfilePage() {
     }
 
     api
-      .patch('/users/me', {
+      .patch('/profile', {
         fullName: { firstName, lastName },
         email: email.trim(),
       })
