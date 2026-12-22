@@ -245,12 +245,9 @@ export default function AdminDashboard() {
     async function loadProducts() {
       try {
         const res = await productApi.get('/', { timeout: 1800 });
-        if (
-          res.data &&
-          Array.isArray(res.data.products) &&
-          res.data.products.length > 0
-        ) {
-          if (isMounted) setProducts(res.data.products);
+        const list = res.data?.data || res.data?.products || (Array.isArray(res.data) ? res.data : null);
+        if (Array.isArray(list) && list.length > 0) {
+          if (isMounted) setProducts(list);
         }
       } catch {
         // Fallback to mockProducts already set

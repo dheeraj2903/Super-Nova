@@ -186,7 +186,7 @@ export default function SellerDashboard() {
         }
       }
 
-      const list = res.data?.products || (Array.isArray(res.data) ? res.data : null);
+      const list = res.data?.data || res.data?.products || (Array.isArray(res.data) ? res.data : null);
       if (list && list.length > 0) {
         setProducts(list.map(normalizeSellerProduct));
       } else {
@@ -351,7 +351,7 @@ export default function SellerDashboard() {
 
       const formData = new FormData();
       formData.append('title', formTitle.trim());
-      formData.append('price', String(formPrice));
+      formData.append('priceAmount', String(formPrice));
       if (parsedMrp !== undefined) {
         formData.append('mrp', String(parsedMrp));
       }
@@ -374,7 +374,7 @@ export default function SellerDashboard() {
           const res = await productApi.post('/', formData, {
             headers: { 'Content-Type': 'multipart/form-data' },
           });
-          createdProduct = res.data?.product || res.data;
+          createdProduct = res.data?.data || res.data?.product || res.data;
         } catch {
           // If server fails or is offline, generate optimistic product
           createdProduct = {
@@ -396,7 +396,7 @@ export default function SellerDashboard() {
           {
             _id: createdProduct._id || 'prod_' + Date.now(),
             title: createdProduct.title || formTitle.trim(),
-            price: Number(createdProduct.price || formPrice),
+            price: Number(createdProduct.price?.amount ?? createdProduct.price ?? formPrice),
             mrp: createdProduct.mrp !== undefined ? Number(createdProduct.mrp) : parsedMrp,
             discount: createdProduct.discount !== undefined ? Number(createdProduct.discount) : computedDiscount,
             stock: Number(createdProduct.stock || formStock),
@@ -414,7 +414,7 @@ export default function SellerDashboard() {
         try {
           await productApi.patch(`/${editingProductId}`, {
             title: formTitle.trim(),
-            price: Number(formPrice),
+            price: { amount: Number(formPrice), currency: 'INR' },
             ...(parsedMrp !== undefined ? { mrp: parsedMrp } : { mrp: null }),
             discount: computedDiscount,
             stock: Number(formStock),
