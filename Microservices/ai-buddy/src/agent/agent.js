@@ -1,5 +1,5 @@
 const { StateGraph, MessagesAnnotation } = require("@langchain/langgraph");
-const { ChatGoogleGenerativeAI } = require("@langchain/google-genai");
+const { ChatGroq } = require("@langchain/groq");
 const {
   ToolMessage,
   AIMessage,
@@ -7,9 +7,10 @@ const {
 } = require("@langchain/core/messages");
 const tools = require("./tools");
 
-const model = new ChatGoogleGenerativeAI({
-  model: "gemini-3.6-flash",
+const model = new ChatGroq({
+  model: "llama-3.3-70b-versatile",
   temperature: 0.5,
+  apiKey: process.env.GROQ_API_KEY,
 });
 
 const graph = new StateGraph(MessagesAnnotation)
