@@ -18,6 +18,7 @@ import {
 import { clearCart as clearCartAction } from '../store/slices/cartSlice';
 import { navigate } from '../utils/navigation';
 import api from '../api/axios'; // auth API targeting :3000
+import cartApi from '../api/cartApi'; // :3002
 import orderApi from '../api/orderApi'; // :3003
 import paymentApi from '../api/paymentApi'; // :3004
 import styles from './Checkout.module.scss';
@@ -214,6 +215,18 @@ export default function Checkout() {
       let orderData = null;
 
       try {
+        try {
+          await cartApi.delete('/').catch(() => {});
+          for (const item of cartItems) {
+            await cartApi.post('/items', {
+              productId: item._id,
+              qty: item.qty || 1,
+            });
+          }
+        } catch (cartErr) {
+          console.warn('Backend cart sync notice:', cartErr.message);
+        }
+
         const orderRes = await orderApi.post('/', {
           paymentMethod,
           shippingAddress: {
