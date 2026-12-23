@@ -6,7 +6,7 @@ const axios = require('axios');
 const searchProduct = tool(async ({ query, token }) => {
     try {
         const response = await axios.get(
-            `http://localhost:3001/api/products?q=${query}`,
+            `${process.env.PRODUCT_SERVICE_URL || 'http://localhost:3001'}/api/products?q=${query}`,
             {
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -17,8 +17,7 @@ const searchProduct = tool(async ({ query, token }) => {
         return JSON.stringify(response.data);
 
     } catch (err) {
-        
-        throw err;
+        return 'Failed to search products';
     }
 }, {
     name: 'searchProduct',
@@ -30,18 +29,20 @@ const searchProduct = tool(async ({ query, token }) => {
 
 
  const addProductToCart = tool(async ({ productId, qty=1,  token }) => {
+    try {
+        const response = await axios.post(`${process.env.CART_SERVICE_URL || 'http://localhost:3002'}/api/cart/items`, {
+            productId,
+            qty
+        }, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        })
 
-    const response = await axios.post(`http://localhost:3002/api/cart/items`, {
-        productId,
-        qty
-    }, {
-        headers: {
-            Authorization: `Bearer ${token}`
-        }
-    })
-
-    return `Added product with id ${productId} (qty: ${qty}) to cart`
-
+        return `Added product with id ${productId} (qty: ${qty}) to cart`
+    } catch (err) {
+        return 'Failed to add product to cart';
+    }
  }, {
     name: 'addProductToCart',
     description: 'Add a product to the shopping cart',

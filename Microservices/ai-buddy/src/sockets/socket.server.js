@@ -1,4 +1,4 @@
-const { Server, Socket } = require("socket.io");
+const { Server } = require("socket.io");
 const jwt = require('jsonwebtoken');
 const cookie = require('cookie')
 const agent = require('../agent/agent');
@@ -6,7 +6,12 @@ const agent = require('../agent/agent');
 
 async function initSocketServer(httpServer) {
 
-    const io = new Server(httpServer, {})
+    const io = new Server(httpServer, {
+        cors: {
+            origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+            credentials: true
+        }
+    })
 
     io.use((socket, next) => {
 
@@ -34,27 +39,29 @@ async function initSocketServer(httpServer) {
     })
 
     io.on('connection', (socket) => {
-        console.log(socket.user, socket.token)
         console.log("A user connected")
 
         socket.on('message', async (data) => {
-
-            const agentResponse = await agent.invoke({
-                messages: [
-                    {
-                        role: 'user',
-                        content: data
+            try {
+                const agentResponse = await agent.invoke({
+                    messages: [
+                        {
+                            role: 'user',
+                            content: data
+                        }
+                    ]
+                }, {
+                    metadata: {
+                        token: socket.token
                     }
-                ]
-            }, {
-                metadata: {
-                    token: socket.token
-                }
-            })
+                })
 
-            const lastMessage = agentResponse.messages[ agentResponse.messages.length - 1 ]
+                const lastMessage = agentResponse.messages[ agentResponse.messages.length - 1 ]
 
-            socket.emit('message', lastMessage.content)
+                socket.emit('message', lastMessage.content)
+            } catch (err) {
+                socket.emit('message', 'Something went wrong. Please try again.')
+            }
         })
     })
 }

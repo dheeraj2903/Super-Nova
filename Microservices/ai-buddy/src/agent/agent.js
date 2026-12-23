@@ -3,7 +3,6 @@ const { ChatGroq } = require("@langchain/groq");
 const {
   ToolMessage,
   AIMessage,
-  HumanMessage,
 } = require("@langchain/core/messages");
 const tools = require("./tools");
 
@@ -12,6 +11,11 @@ const model = new ChatGroq({
   temperature: 0.5,
   apiKey: process.env.GROQ_API_KEY,
 });
+
+const modelWithTools = model.bindTools([
+  tools.searchProduct,
+  tools.addProductToCart,
+]);
 
 const graph = new StateGraph(MessagesAnnotation)
   .addNode("tools", async (state, config) => {
@@ -35,28 +39,24 @@ const graph = new StateGraph(MessagesAnnotation)
           token: config.metadata.token,
         });
 
-        return new ToolMessage({ content: toolResult, name: call.name });
+        return new ToolMessage({ content: toolResult, name: call.name, tool_call_id: call.id });
       }),
     );
 
-    state.messages.push(...toolCallResults);
-
-    return state;
+    return { messages: toolCallResults };
   })
 
   .addNode("chat", async (state, config) => {
-    const response = await model.invoke(state.messages, {
-      tools: [tools.searchProduct, tools.addProductToCart],
-    });
+    const response = await modelWithTools.invoke(state.messages);
 
-    state.messages.push(
-      new AIMessage({
-        content: response.text,
-        tool_calls: response.tool_calls,
-      }),
-    );
-
-    return state;
+    return {
+      messages: [
+        new AIMessage({
+          content: response.text,
+          tool_calls: response.tool_calls,
+        }),
+      ],
+    };
   })
 
   .addEdge("__start__", "chat")
