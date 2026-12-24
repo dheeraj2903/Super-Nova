@@ -2,6 +2,7 @@ const amqplib = require('amqplib');
 
 let channel, connection;
 let isReconnecting = false;
+const subscriptions = [];
 
 async function connect() {
     if (connection && channel) return connection;
@@ -22,9 +23,14 @@ async function connect() {
             channel = null;
             if (!isReconnecting) {
                 isReconnecting = true;
-                setTimeout(() => {
+                setTimeout(async () => {
                     isReconnecting = false;
-                    connect();
+                    await connect();
+                    if (channel) {
+                        for (const sub of subscriptions) {
+                            await subscribeToQueue(sub.queueName, sub.callback);
+                        }
+                    }
                 }, 5000);
             }
         });
@@ -44,6 +50,10 @@ async function connect() {
 }
 
 async function subscribeToQueue(queueName, callback) {
+    if (!subscriptions.some((sub) => sub.queueName === queueName && sub.callback === callback)) {
+        subscriptions.push({ queueName, callback });
+    }
+
     if (!channel || !connection) await connect();
 
     // Guard against unavailable RabbitMQ channel so startup does not crash

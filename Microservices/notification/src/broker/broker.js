@@ -52,13 +52,14 @@ async function connect() {
 
 async function publishToQueue(queueName, data = {} ) {
     if (!channel || !connection) await connect();
+    if (!channel) return;
 
     await channel.assertQueue(queueName, {
         durable: true
     });
 
-    channel.sendToQueue(queueName, Buffer.from(JSON.stringify(data)));
-    console.log('Message sent to queue:', queueName, data);
+    channel.sendToQueue(queueName, Buffer.from(JSON.stringify(data)), { persistent: true });
+    console.log('Message sent to queue:', queueName);
 }
 
 
@@ -68,6 +69,7 @@ async function subscribeToQueue(queueName, callback) {
     }
     
     if (!channel || !connection) await connect();
+    if (!channel) return;
 
     await channel.assertQueue(queueName, {
         durable: true
@@ -88,8 +90,6 @@ async function subscribeToQueue(queueName, callback) {
 }
 
 module.exports = {
-    channel,
-    connection,
     connect,
     publishToQueue,
     subscribeToQueue

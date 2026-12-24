@@ -2,6 +2,7 @@ const amqplib = require('amqplib');
 
 let channel, connection;
 let isReconnecting = false;
+const subscriptions = [];
 
 
 async function connect() {
@@ -24,9 +25,14 @@ async function connect() {
             channel = null;
             if (!isReconnecting) {
                 isReconnecting = true;
-                setTimeout(() => {
+                setTimeout(async () => {
                     isReconnecting = false;
-                    connect();
+                    await connect();
+                    if (channel) {
+                        for (const sub of subscriptions) {
+                            await subscribeToQueue(sub.queueName, sub.callback);
+                        }
+                    }
                 }, 5000);
             }
         });
@@ -46,19 +52,24 @@ async function connect() {
 
 async function publishToQueue(queueName, data = {} ) {
     if (!channel || !connection) await connect();
+    if (!channel) return;
 
     await channel.assertQueue(queueName, {
         durable: true
     });
 
-    channel.sendToQueue(queueName, Buffer.from(JSON.stringify(data)));
-    console.log('Message sent to queue:', queueName, data);
+    channel.sendToQueue(queueName, Buffer.from(JSON.stringify(data)), { persistent: true });
+    console.log('Message sent to queue:', queueName);
 }
 
 
 async function subscribeToQueue(queueName, callback) {
+    if (!subscriptions.some((sub) => sub.queueName === queueName && sub.callback === callback)) {
+        subscriptions.push({ queueName, callback });
+    }
     
     if (!channel || !connection) await connect();
+    if (!channel) return;
 
     await channel.assertQueue(queueName, {
         durable: true
@@ -66,16 +77,19 @@ async function subscribeToQueue(queueName, callback) {
 
     channel.consume(queueName, async (msg) => {
         if (msg !== null) {
-            const data = JSON.parse(msg.content.toString());
-            await callback(data);
-            channel.ack(msg)
+            try {
+                const data = JSON.parse(msg.content.toString());
+                await callback(data);
+                channel.ack(msg);
+            } catch (error) {
+                console.error('Error processing message from queue:', queueName, error);
+                channel.nack(msg, false, false);
+            }
         }
     })
 }
 
 module.exports = {
-    channel,
-    connection,
     connect,
     publishToQueue,
     subscribeToQueue
