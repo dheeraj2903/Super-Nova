@@ -112,7 +112,7 @@ export default function ProfilePage() {
       email: email.trim(),
     };
 
-    if (typeof updateUserProfile === 'function') {
+    if (typeof updateProfile === 'function') {
       dispatch(updateProfile(updatedUser));
     } else {
       try {

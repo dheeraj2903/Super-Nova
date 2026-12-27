@@ -162,6 +162,13 @@ const INITIAL_ADMIN_ORDERS = [
 export default function AdminDashboard() {
   const dispatch = useDispatch();
   const user = useSelector((state) => state.auth.user);
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+
+  useEffect(() => {
+    if (!isAuthenticated || user?.role !== 'admin') {
+      navigate('/');
+    }
+  }, [isAuthenticated, user]);
   const logout = () => {
     dispatch(logoutAction());
     navigate('/');
@@ -212,7 +219,7 @@ export default function AdminDashboard() {
     products.forEach((p) => {
       const cat = p.category === 'Footwear' ? 'Apparel' : p.category === 'Bags' ? 'Accessories' : p.category;
       if (buckets[cat] !== undefined) {
-        buckets[cat] += Number(p.price) || 1999;
+        buckets[cat] += Number(typeof p.price === 'object' && p.price !== null ? p.price.amount : p.price) || 1999;
       }
     });
 
@@ -247,14 +254,26 @@ export default function AdminDashboard() {
         const res = await productApi.get('/', { timeout: 1800 });
         const list = res.data?.data || res.data?.products || (Array.isArray(res.data) ? res.data : null);
         if (Array.isArray(list) && list.length > 0) {
-          if (isMounted) setProducts(list);
+          if (isMounted) {
+            setProducts(
+              list.map((p) => ({
+                ...p,
+                price: typeof p.price === 'object' && p.price !== null ? Number(p.price.amount) || 0 : Number(p.price) || 0,
+                image: p.image || p.images?.[0]?.url || '',
+              }))
+            );
+          }
         }
       } catch {
         // Fallback to mockProducts already set
       }
     }
     loadProducts();
-    return () => {
+    if (!isAuthenticated || user?.role !== 'admin') {
+    return null;
+  }
+
+  return () => {
       isMounted = false;
     };
   }, [user]);
@@ -317,6 +336,10 @@ export default function AdminDashboard() {
   const adminName = user?.fullName
     ? `${user.fullName.firstName || ''} ${user.fullName.lastName || ''}`.trim() || user.username
     : user?.username || 'Platform Admin';
+
+  if (!isAuthenticated || user?.role !== 'admin') {
+    return null;
+  }
 
   return (
     <div className={styles.dashboardLayout}>
@@ -760,7 +783,7 @@ export default function AdminDashboard() {
                       <tr key={p._id}>
                         <td>
                           <div className={styles.productCell}>
-                            <img src={p.image} alt={p.title} className={styles.productThumb} />
+                            <img src={p.image || p.images?.[0]?.url} alt={p.title} className={styles.productThumb} />
                             <span className={styles.productTitle} title={p.title}>
                               {p.title}
                             </span>
@@ -781,7 +804,7 @@ export default function AdminDashboard() {
                             {p.category}
                           </span>
                         </td>
-                        <td style={{ fontWeight: 700 }}>₹{p.price.toLocaleString('en-IN')}</td>
+                        <td style={{ fontWeight: 700 }}>₹{(typeof p.price === 'object' && p.price !== null ? Number(p.price.amount) || 0 : Number(p.price) || 0).toLocaleString('en-IN')}</td>
                         <td>
                           <span style={{ color: '#F59E0B', fontWeight: 700 }}>★</span>{' '}
                           <span style={{ fontWeight: 600 }}>{p.rating}</span>
@@ -844,7 +867,11 @@ export default function AdminDashboard() {
                           ? styles.delivered
                           : styles.processing;
 
-                      return (
+                      if (!isAuthenticated || user?.role !== 'admin') {
+    return null;
+  }
+
+  return (
                         <tr key={ord.id}>
                           <td style={{ fontWeight: 800, letterSpacing: '0.02em' }}>
                             #{ord.orderNumber}

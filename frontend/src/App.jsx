@@ -102,6 +102,7 @@ function AppContent() {
   const buddyOpen = useSelector((state) => state.ui.isAIBuddyOpen);
   const globalToast = useSelector((state) => state.ui.toast);
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+  const authUser = useSelector((state) => state.auth.user);
   const [hasOpenedCart, setHasOpenedCart] = useState(false);
   const [hasOpenedBuddy, setHasOpenedBuddy] = useState(false);
 
@@ -344,6 +345,10 @@ function AppContent() {
   }
 
   if (isAdminDashboard) {
+    if (!isAuthenticated || authUser?.role !== 'admin') {
+      navigate('/');
+      return null;
+    }
     return (
       <>
         <SVGDefs />
@@ -442,6 +447,7 @@ function AppContent() {
             <div className="scroll-reveal">
               <ProductGrid
                 activeCategory={activeCategory}
+                onCategoryChange={setActiveCategory}
                 searchQuery={searchQuery}
                 onAddToCart={addToCart}
                 onBuddyClick={() => dispatch(openAIBuddy())}

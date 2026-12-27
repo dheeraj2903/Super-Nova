@@ -27,7 +27,7 @@ function SkeletonCard() {
   );
 }
 
-export default function ProductGrid({ activeCategory, searchQuery, onAddToCart, onBuddyClick }) {
+export default function ProductGrid({ activeCategory, onCategoryChange, searchQuery, onAddToCart, onBuddyClick }) {
   const [loading, setLoading] = useState(true);
   const [products, setProducts] = useState([]);
   const [sort, setSort] = useState('Featured');
@@ -123,7 +123,10 @@ export default function ProductGrid({ activeCategory, searchQuery, onAddToCart, 
                     <button
                       key={c}
                       className={`${styles.filterItem} ${(activeCategory || 'All Categories') === c ? styles.filterActive : ''}`}
-                      onClick={() => setCatFilterOpen(false)}
+                      onClick={() => {
+                        onCategoryChange?.(c);
+                        setCatFilterOpen(false);
+                      }}
                     >
                       {c}
                     </button>
