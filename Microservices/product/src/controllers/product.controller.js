@@ -104,7 +104,8 @@ async function getProducts(req, res) {
     const filter = {};
 
     if (q) {
-      const regex = new RegExp(q, "i");
+      const escapedQ = String(q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(escapedQ, "i");
       filter.$or = [
         { title: regex },
         { description: regex },
@@ -174,6 +175,10 @@ async function getProducts(req, res) {
 async function getProductById(req, res) {
   try {
     const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid product id" });
+    }
 
     const cacheKey = `products:item:${id}`;
     const cached = await getCache(cacheKey);
@@ -246,7 +251,7 @@ async function updateProduct(req, res) {
                 continue;
             }
     
-            if (key === "price" && typeof req.body.price === "object") {
+            if (key === "price" && typeof req.body.price === "object" && req.body.price !== null) {
     
                 if (req.body.price.amount !== undefined) {
                     product.price.amount = Number(req.body.price.amount);

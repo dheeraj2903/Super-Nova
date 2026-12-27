@@ -10,7 +10,7 @@ const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 async function registerUser (req, res) {
     try {
-        const { username, email, password, fullName: { firstName, lastName }, role } = req.body;
+        const { username, email, password, fullName: { firstName, lastName } } = req.body;
     
         const isUserAlreadyExist = await userModel.findOne({
             $or: [
@@ -30,8 +30,11 @@ async function registerUser (req, res) {
             email,
             password: hash,
             fullName: { firstName, lastName },
-            role: role || 'user'  
+            role: 'user'
         })
+
+        const safeUser = user.toObject();
+        delete safeUser.password;
 
         //publiah user created event to rabbitmq
         await Promise.all([publishToQueue('AUTH_NOTIFICATION.USER_CREATED', {
@@ -40,7 +43,7 @@ async function registerUser (req, res) {
             email: user.email,
             fullName: user.fullName
         }),
-        publishToQueue("AUTH_SELLER_DASHBOARD.USER_CREATED", user)
+        publishToQueue("AUTH_SELLER_DASHBOARD.USER_CREATED", safeUser)
     ])
     
         const token = jwt.sign({

@@ -35,8 +35,8 @@ const registerUserValidations = [
 
   body("role")
     .optional()
-    .isIn([ 'user', 'seller', 'admin' ])
-    .withMessage("Role must be 'user', 'seller', or 'admin'"),
+    .isIn([ 'user' ])
+    .withMessage("Role must be 'user'"),
   responseWithValidationErrors,
 ];
 

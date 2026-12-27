@@ -251,6 +251,36 @@ async function updateOrderStatus(req, res) {
             return res.status(404).json({ message: 'Order not found' });
         }
 
+        if (req.user.role === 'seller') {
+            const items = Array.isArray(order.items) ? order.items : [];
+            const hasSellerField = items.some((item) => item.seller !== undefined && item.seller !== null);
+            let ownsItem = items.some(
+                (item) => item.seller && item.seller.toString() === String(req.user.id)
+            );
+
+            if (!ownsItem && !hasSellerField && items.length > 0) {
+                const token = req.cookies?.token || req.headers?.authorization?.split(' ')[1];
+                const headers = token ? { Authorization: `Bearer ${token}` } : {};
+                const products = await Promise.all(
+                    items.map(async (item) => {
+                        try {
+                            const response = await axios.get(`${PRODUCT_SERVICE_URL}/api/products/${item.product}`, { headers });
+                            return response.data?.product;
+                        } catch {
+                            return null;
+                        }
+                    })
+                );
+                ownsItem = products.some(
+                    (product) => product && product.seller && product.seller.toString() === String(req.user.id)
+                );
+            }
+
+            if (!ownsItem) {
+                return res.status(403).json({ message: 'Forbidden: You do not own any item in this order' });
+            }
+        }
+
         order.status = status;
         await order.save();
 
