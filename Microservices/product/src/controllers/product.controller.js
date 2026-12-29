@@ -140,8 +140,11 @@ async function getProducts(req, res) {
     }
 
     const parsedLimit = Math.min(Number(limit) || 20, 20);
+    const parsedPage = page
+      ? Math.max(Number(page) || 1, 1)
+      : Math.floor((Number(skip) || 0) / parsedLimit) + 1;
     const parsedSkip = page
-      ? (Math.max(Number(page), 1) - 1) * parsedLimit
+      ? (parsedPage - 1) * parsedLimit
       : Number(skip) || 0;
 
     let query = productModel
@@ -155,10 +158,39 @@ async function getProducts(req, res) {
       query = query.sort({ "price.amount": 1 });
     } else if (sort === "price_desc") {
       query = query.sort({ "price.amount": -1 });
+    } else if (sort === "top_rated" || sort === "rating_desc") {
+      query = query.sort({ "ratings.average": -1 });
     }
 
-    const products = await query;
-    const responseBody = { data: products };
+    const [products, total, categoryAgg] = await Promise.all([
+      query,
+      productModel.countDocuments(filter),
+      productModel.aggregate([
+        { $group: { _id: "$category", count: { $sum: 1 } } },
+      ]),
+    ]);
+
+    const safeTotal = typeof total === "number" ? total : products.length;
+    const totalPages = Math.max(1, Math.ceil(safeTotal / parsedLimit));
+    const categoryCounts = {};
+    if (Array.isArray(categoryAgg)) {
+      categoryAgg.forEach((item) => {
+        if (item && item._id) {
+          categoryCounts[item._id] = item.count;
+        }
+      });
+    }
+
+    const responseBody = {
+      data: products,
+      pagination: {
+        total: safeTotal,
+        page: parsedPage,
+        limit: parsedLimit,
+        totalPages,
+      },
+      categoryCounts,
+    };
 
     await setCache(cacheKey, responseBody, 120);
 
