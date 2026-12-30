@@ -15,12 +15,13 @@ import {
   User,
 } from 'lucide-react';
 import BrandLogo from '../BrandLogo';
-import { mockProducts, categories } from '../../data/mockProducts';
+import { categories } from '../../data/mockProducts';
 import { useDebounce } from '../../hooks/useStorefront';
 import { logout } from '../../store/slices/authSlice';
 import { openCart, openAIBuddy } from '../../store/slices/uiSlice';
 import { navigate } from '../../utils/navigation';
 import api from '../../api/axios';
+import productApi from '../../api/productApi';
 import styles from './Navbar.module.scss';
 
 // Hook to sync location pathname strictly across popstate and client-side pushState
@@ -80,6 +81,7 @@ export default function Navbar({ onSearch }) {
   };
   const [searchFocused, setSearchFocused] = useState(false);
   const [localQuery, setLocalQuery] = useState('');
+  const [filteredProducts, setFilteredProducts] = useState([]);
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isCompactSearch, setIsCompactSearch] = useState(() => {
@@ -183,13 +185,47 @@ export default function Navbar({ onSearch }) {
     return () => document.removeEventListener('keydown', handleKey);
   }, []);
 
-  const filteredProducts = debouncedQuery.trim()
-    ? mockProducts.filter(
-        (p) =>
-          p.title.toLowerCase().includes(debouncedQuery.toLowerCase()) ||
-          p.category.toLowerCase().includes(debouncedQuery.toLowerCase())
-      ).slice(0, 5)
-    : [];
+  useEffect(() => {
+    const q = debouncedQuery.trim();
+    if (!q) {
+      setFilteredProducts([]);
+      return;
+    }
+
+    let cancelled = false;
+    productApi
+      .get('/', { params: { q, limit: 5 } })
+      .then((res) => {
+        if (cancelled) return;
+        const list = Array.isArray(res.data?.data) ? res.data.data : [];
+        const normalized = list.map((p) => {
+          const baseAmount =
+            typeof p.price === 'object' && p.price !== null
+              ? Number(p.price.amount ?? 0)
+              : Number(p.price ?? 0);
+          const hasDiscount =
+            p.discountPrice !== undefined &&
+            p.discountPrice !== null &&
+            Number(p.discountPrice) > 0 &&
+            Number(p.discountPrice) < baseAmount;
+          return {
+            _id: p._id,
+            title: p.title,
+            image: p.images?.[0]?.url || p.image || '',
+            rating: Number(p.ratings?.average ?? p.rating ?? 0).toFixed(1),
+            price: hasDiscount ? Number(p.discountPrice) : baseAmount,
+          };
+        });
+        setFilteredProducts(normalized);
+      })
+      .catch(() => {
+        if (!cancelled) setFilteredProducts([]);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedQuery]);
 
   const trendingPills = ['Headphones', 'Running Shoes', 'GaN Charger', 'Smart Watch', 'Leather Bag'];
 

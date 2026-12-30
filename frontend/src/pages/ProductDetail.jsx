@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
+import { useSelector } from 'react-redux';
 import {
   ChevronRight,
   Heart,
@@ -8,177 +9,67 @@ import {
   RotateCcw,
   ShieldCheck,
   CheckCircle2,
+  Trash2,
   X,
 } from 'lucide-react';
-import { mockProducts } from '../data/mockProducts';
+import productApi from '../api/productApi';
 import { useWishlist } from '../hooks/useStorefront';
+import { navigate } from '../utils/navigation';
 import ProductCard from '../components/ProductCard/ProductCard';
 import Toast from '../components/Toast/Toast';
 import styles from './ProductDetail.module.scss';
 
-const VARIANTS = [
-  { name: 'Matte Charcoal', color: '#18181B' },
-  { name: 'Raw Titanium', color: '#78716C' },
-  { name: 'Warm Sand', color: '#D6CEBE' },
-];
+function normalizeProduct(raw) {
+  if (!raw) return null;
+  const baseAmount =
+    typeof raw.price === 'object' && raw.price !== null
+      ? Number(raw.price.amount ?? 0)
+      : Number(raw.price ?? 0);
+  const hasDiscount =
+    raw.discountPrice !== undefined &&
+    raw.discountPrice !== null &&
+    Number(raw.discountPrice) > 0 &&
+    Number(raw.discountPrice) < baseAmount;
+  const sellingPrice = hasDiscount ? Number(raw.discountPrice) : baseAmount;
+  const mrp = hasDiscount ? baseAmount : null;
+  const discount = hasDiscount
+    ? Math.round(((baseAmount - Number(raw.discountPrice)) / baseAmount) * 100)
+    : 0;
+  const images = Array.isArray(raw.images)
+    ? raw.images.map((img) => (typeof img === 'string' ? img : img?.url)).filter(Boolean)
+    : raw.image
+    ? [raw.image]
+    : [];
 
-function getCategorySpecs(product, selectedVariant) {
-  const titleLower = (product.title || '').toLowerCase();
-  const cat = product.category || 'Accessories';
-
-  if (titleLower.includes('keyboard') || titleLower.includes('keycap')) {
-    return [
-      { key: 'Category', val: cat },
-      { key: 'Chassis Finish', val: selectedVariant },
-      { key: 'Switches', val: 'Hot-Swappable Tactile Mechanical' },
-      { key: 'Keycaps', val: 'Double-Shot PBT Matte Profile' },
-      { key: 'Layout & Sync', val: '75% Compact · Wireless & USB-C' },
-      { key: 'Official Warranty', val: '12 Months Comprehensive Coverage' },
-      { key: 'Studio Batch', val: `SN-${product._id.toUpperCase()}-2026` },
-    ];
-  }
-
-  if (cat === 'Audio') {
-    return [
-      { key: 'Category', val: cat },
-      { key: 'Chassis Finish', val: selectedVariant },
-      { key: 'Drivers', val: '40mm Custom Neodymium' },
-      { key: 'Noise Control', val: 'Hybrid Adaptive ANC (-42dB)' },
-      { key: 'Battery Life', val: 'Up to 40 Hours Active Reserve' },
-      { key: 'Official Warranty', val: '12 Months Comprehensive Coverage' },
-      { key: 'Studio Batch', val: `SN-${product._id.toUpperCase()}-2026` },
-    ];
-  }
-
-  if (cat === 'Footwear') {
-    return [
-      { key: 'Category', val: cat },
-      { key: 'Colorway', val: selectedVariant },
-      { key: 'Upper Material', val: 'Breathable Engineered Knit & Suede' },
-      { key: 'Midsole', val: 'Dual-Density Cushion Foam' },
-      { key: 'Outsole', val: 'High-Traction Natural Rubber' },
-      { key: 'Official Warranty', val: '6 Months Craftsmanship Care' },
-      { key: 'Studio Batch', val: `SN-${product._id.toUpperCase()}-2026` },
-    ];
-  }
-
-  if (cat === 'Bags') {
-    return [
-      { key: 'Category', val: cat },
-      { key: 'Finish', val: selectedVariant },
-      { key: 'Shell Material', val: 'Full-Grain Leather & Waxed Canvas' },
-      { key: 'Compartments', val: '16" Padded Laptop Sleeve & RFID Pocket' },
-      { key: 'Hardware', val: 'Anodized Brass Zippers' },
-      { key: 'Official Warranty', val: '12 Months Comprehensive Coverage' },
-      { key: 'Studio Batch', val: `SN-${product._id.toUpperCase()}-2026` },
-    ];
-  }
-
-  if (cat === 'Home Decor' || cat === 'Lighting') {
-    return [
-      { key: 'Category', val: cat },
-      { key: 'Surface Finish', val: selectedVariant },
-      { key: 'Craftsmanship', val: 'Hand-Finished Architectural Material' },
-      { key: 'Care & Lighting', val: 'Warm 2700K Diffused / Wipe-Clean' },
-      { key: 'Footprint', val: 'Studio-Proportioned Tabletop Base' },
-      { key: 'Official Warranty', val: '12 Months Comprehensive Coverage' },
-      { key: 'Studio Batch', val: `SN-${product._id.toUpperCase()}-2026` },
-    ];
-  }
-
-  if (cat === 'Electronics') {
-    return [
-      { key: 'Category', val: cat },
-      { key: 'Chassis Finish', val: selectedVariant },
-      { key: 'Architecture', val: 'Precision Solid-State Assembly' },
-      { key: 'Interface', val: 'USB-C PD 3.1 / Low-Latency Sync' },
-      { key: 'Safety', val: 'Surge, Thermal & Overcurrent Shield' },
-      { key: 'Official Warranty', val: '12 Months Comprehensive Coverage' },
-      { key: 'Studio Batch', val: `SN-${product._id.toUpperCase()}-2026` },
-    ];
-  }
-
-  return [
-    { key: 'Category', val: cat },
-    { key: 'Finish', val: selectedVariant },
-    { key: 'Material Grade', val: 'Precision-Machined Alloy & Matte Finish' },
-    { key: 'Protection', val: 'Scratch-Resistant PVD Coating' },
-    { key: 'Sizing', val: 'Universal Everyday Carry Fit' },
-    { key: 'Official Warranty', val: '12 Months Comprehensive Coverage' },
-    { key: 'Studio Batch', val: `SN-${product._id.toUpperCase()}-2026` },
-  ];
+  return {
+    ...raw,
+    image: images[0] || '',
+    galleryImages: images,
+    price: sellingPrice,
+    mrp,
+    discount,
+    rating: Number(raw.ratings?.average ?? raw.rating ?? 0),
+    ratings: raw.ratings || { average: 0, count: 0 },
+    specs: Array.isArray(raw.specs) ? raw.specs : [],
+    reviews: Array.isArray(raw.reviews) ? raw.reviews : [],
+  };
 }
 
-function getInitialReviews(product) {
-  const titleLower = (product.title || '').toLowerCase();
-  const cat = product.category || 'Accessories';
-
-  let secondReviewText =
-    'Build quality and everyday usability are exactly as advertised. Clean proportions and zero compromise on daily performance.';
-  if (titleLower.includes('keyboard')) {
-    secondReviewText =
-      'The tactile switches feel crisp and consistent with zero rattle on the stabilizers. PBT keycaps have a great matte texture.';
-  } else if (cat === 'Audio') {
-    secondReviewText =
-      'Acoustics and battery longevity are exactly as advertised. Clean spatial separation and zero fatigue over 6 hours of listening.';
-  } else if (cat === 'Footwear') {
-    secondReviewText =
-      'Lightweight cushioning right out of the box with zero break-in discomfort. Holds grip well even on wet pavement.';
-  } else if (cat === 'Home Decor' || cat === 'Lighting') {
-    secondReviewText =
-      'Throws a warm, balanced ambient glow and anchors the desk setup without taking up too much space.';
-  }
-
-  return [
-    {
-      id: 'rev-1',
-      author: 'Raghav M.',
-      location: 'Bengaluru',
-      date: '2 days ago',
-      rating: 5,
-      verified: true,
-      text: 'The craftsmanship and finish exceeded my expectations. The tactile weight and texture feel remarkably bespoke, matching the studio aesthetic effortlessly.',
-    },
-    {
-      id: 'rev-2',
-      author: 'Ananya S.',
-      location: 'Mumbai',
-      date: '1 week ago',
-      rating: 5,
-      verified: true,
-      text: secondReviewText,
-    },
-    {
-      id: 'rev-3',
-      author: 'Devansh K.',
-      location: 'New Delhi',
-      date: '2 weeks ago',
-      rating: 4,
-      verified: true,
-      text: 'Packaging was pristine and unboxing felt like a luxury design object. Has become my daily essential since day one.',
-    },
-    {
-      id: 'rev-4',
-      author: 'Priya R.',
-      location: 'Hyderabad',
-      date: '3 weeks ago',
-      rating: 5,
-      verified: true,
-      text: 'Impressive structural rigidity. Solid materials, minimalist lines, and immediate reliable operation right out of the box.',
-    },
-    {
-      id: 'rev-5',
-      author: 'Vikram N.',
-      location: 'Pune',
-      date: '1 month ago',
-      rating: 4,
-      verified: true,
-      text: 'Great value for this quality tier. Attention to detail in the bevels and seam joints is very noticeable.',
-    },
-  ];
+function formatReviewDate(dateStr) {
+  if (!dateStr) return 'Recently';
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return 'Recently';
+  return d.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 }
 
 export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
+  const { user, isAuthenticated } = useSelector((state) => state.auth);
+  const currentUserId = user?.id || user?._id || null;
+
   // Extract id from props or URL
   const activeId = useMemo(() => {
     if (productId) return productId;
@@ -188,42 +79,101 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
         return parts[1].split('?')[0].split('#')[0];
       }
     }
-    return 'p001';
+    return '';
   }, [productId]);
 
-  // Find product or fallback to first
-  const product = useMemo(() => {
-    return mockProducts.find((p) => p._id === activeId) || mockProducts[0];
-  }, [activeId]);
-
-  // Gallery images (at least 3 images, with primary fallback)
-  const galleryImages = useMemo(() => {
-    const list = [product.image];
-    if (product.imageHover && product.imageHover !== product.image) {
-      list.push(product.imageHover);
-    }
-    // Add third perspective with cropped/tint parameter
-    list.push(`${product.image}&auto=format&fit=crop&w=800&sat=10`);
-    return list;
-  }, [product]);
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [notFound, setNotFound] = useState(false);
+  const [relatedProducts, setRelatedProducts] = useState([]);
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [selectedVariant, setSelectedVariant] = useState(VARIANTS[0].name);
   const [quantity, setQuantity] = useState(1);
   const [toast, setToast] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [showInlineReviewForm, setShowInlineReviewForm] = useState(false);
   const [filterRating, setFilterRating] = useState('All');
-  const [reviewsList, setReviewsList] = useState(() => getInitialReviews(product));
+  const [reviewsList, setReviewsList] = useState([]);
+  const [ratingsState, setRatingsState] = useState({ average: 0, count: 0 });
 
   // New review form state
   const [newRating, setNewRating] = useState(5);
   const [newAuthor, setNewAuthor] = useState('');
+  const [newCity, setNewCity] = useState('');
   const [newComment, setNewComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
 
   const { isWishlisted, toggle } = useWishlist();
-  const wishlisted = isWishlisted(product._id);
+  const wishlisted = isWishlisted(product?._id);
   const reviewsRef = useRef(null);
+
+  // Fetch product by ID from backend
+  useEffect(() => {
+    if (!activeId) {
+      setLoading(false);
+      setNotFound(true);
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    setNotFound(false);
+
+    productApi
+      .get(`/${activeId}`)
+      .then((res) => {
+        if (cancelled) return;
+        const normalized = normalizeProduct(res.data?.product);
+        if (!normalized) {
+          setNotFound(true);
+          setProduct(null);
+          return;
+        }
+        setProduct(normalized);
+        setReviewsList(normalized.reviews);
+        setRatingsState(normalized.ratings);
+        setActiveImageIndex(0);
+        setQuantity(1);
+        setShowInlineReviewForm(false);
+
+        // Fetch related products in same category
+        productApi
+          .get('/', { params: { category: normalized.category, limit: 5 } })
+          .then((relRes) => {
+            if (cancelled) return;
+            const list = Array.isArray(relRes.data?.data) ? relRes.data.data : [];
+            setRelatedProducts(
+              list.filter((p) => p._id !== normalized._id).slice(0, 4)
+            );
+          })
+          .catch(() => {
+            if (!cancelled) setRelatedProducts([]);
+          });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setNotFound(true);
+          setProduct(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeId]);
+
+  const galleryImages = useMemo(() => {
+    if (!product) return [];
+    return product.galleryImages && product.galleryImages.length > 0
+      ? product.galleryImages
+      : product.image
+      ? [product.image]
+      : [];
+  }, [product]);
 
   // Lock background scroll while Reviews slide-over drawer is open
   useEffect(() => {
@@ -237,26 +187,19 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
     };
   }, [drawerOpen]);
 
-  // Reset active image and category reviews when product changes
-  useEffect(() => {
-    setActiveImageIndex(0);
-    setQuantity(1);
-    setShowInlineReviewForm(false);
-    setReviewsList(getInitialReviews(product));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [product]);
-
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(null), 2600);
   };
 
   const handleWishlistToggle = () => {
+    if (!product) return;
     toggle(product._id);
     showToast(wishlisted ? 'Removed from Wishlist' : 'Saved to Wishlist ♡');
   };
 
   const handleAddToCart = () => {
+    if (!product) return;
     if (onAddToCart) {
       onAddToCart(product, quantity);
     } else {
@@ -265,6 +208,7 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
   };
 
   const handleBuyNow = () => {
+    if (!product) return;
     if (onBuyNow) {
       onBuyNow(product, quantity);
     } else if (onAddToCart) {
@@ -280,73 +224,135 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
     }
   };
 
-  const handleSubmitReview = (e) => {
+  const handleSubmitReview = async (e) => {
     e.preventDefault();
-    if (!newComment.trim()) return;
+    if (!product || !newComment.trim()) return;
 
-    const createdReview = {
-      id: `rev-${Date.now()}`,
-      author: newAuthor.trim() || 'Studio Member',
-      location: 'Verified Buyer',
-      date: 'Just now',
-      rating: newRating,
-      verified: true,
-      text: newComment.trim(),
-    };
+    if (!isAuthenticated) {
+      showToast('Please sign in to submit a review');
+      const redirect = encodeURIComponent(window.location.pathname);
+      setTimeout(() => navigate(`/login?redirect=${redirect}`), 600);
+      return;
+    }
 
-    setReviewsList([createdReview, ...reviewsList]);
-    setNewAuthor('');
-    setNewComment('');
-    setNewRating(5);
-    setShowInlineReviewForm(false);
-    showToast('Thank you! Your verified review has been published.');
+    setSubmittingReview(true);
+    try {
+      const payload = {
+        rating: newRating,
+        comment: newComment.trim(),
+      };
+      if (newAuthor.trim()) payload.name = newAuthor.trim();
+      if (newCity.trim()) payload.city = newCity.trim();
+
+      const res = await productApi.post(`/${product._id}/reviews`, payload);
+      if (Array.isArray(res.data?.reviews)) {
+        setReviewsList(res.data.reviews);
+      }
+      if (res.data?.ratings) {
+        setRatingsState(res.data.ratings);
+      }
+      setNewAuthor('');
+      setNewCity('');
+      setNewComment('');
+      setNewRating(5);
+      setShowInlineReviewForm(false);
+      showToast(
+        res.status === 200
+          ? 'Your review has been updated.'
+          : 'Thank you! Your review has been published.'
+      );
+    } catch (err) {
+      const msg =
+        err.response?.data?.message || 'Unable to submit review. Please try again.';
+      showToast(msg);
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
+  const handleDeleteReview = async (reviewId) => {
+    if (!product || !reviewId) return;
+    try {
+      const res = await productApi.delete(`/${product._id}/reviews/${reviewId}`);
+      if (Array.isArray(res.data?.reviews)) {
+        setReviewsList(res.data.reviews);
+      }
+      if (res.data?.ratings) {
+        setRatingsState(res.data.ratings);
+      }
+      showToast('Review deleted.');
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Unable to delete review.';
+      showToast(msg);
+    }
   };
 
   // Filtered reviews in drawer
   const drawerFilteredReviews = useMemo(() => {
     if (filterRating === 'All') return reviewsList;
     const num = parseInt(filterRating, 10);
-    return reviewsList.filter((r) => r.rating === num);
+    return reviewsList.filter((r) => Number(r.rating) === num);
   }, [filterRating, reviewsList]);
 
-  const totalReviewsCount = reviewsList.length;
+  const totalReviewsCount = Number(ratingsState?.count ?? reviewsList.length ?? 0);
 
   const averageRating = useMemo(() => {
-    if (reviewsList.length === 0) return Number(product.rating || 4.8).toFixed(1);
-    const avg = reviewsList.reduce((sum, r) => sum + r.rating, 0) / reviewsList.length;
+    if (ratingsState?.average !== undefined) {
+      return Number(ratingsState.average).toFixed(1);
+    }
+    if (reviewsList.length === 0) return '0.0';
+    const avg =
+      reviewsList.reduce((sum, r) => sum + Number(r.rating || 0), 0) /
+      reviewsList.length;
     return avg.toFixed(1);
-  }, [reviewsList, product.rating]);
+  }, [reviewsList, ratingsState]);
 
   const ratingBreakdown = useMemo(() => {
     const total = reviewsList.length || 1;
-    return [5, 4, 3, 2].map((star) => {
-      const count = reviewsList.filter((r) => r.rating === star).length;
-      return { star, pct: Math.round((count / total) * 100) };
+    return [5, 4, 3, 2, 1].map((star) => {
+      const count = reviewsList.filter((r) => Number(r.rating) === star).length;
+      return {
+        star,
+        pct: reviewsList.length === 0 ? 0 : Math.round((count / total) * 100),
+      };
     });
   }, [reviewsList]);
 
   const categorySpecs = useMemo(() => {
-    if (Array.isArray(product.specifications) && product.specifications.length > 0) {
-      return product.specifications.map((s) => ({
-        key: s.label || s.key,
-        val: s.value || s.val,
+    if (!product || !Array.isArray(product.specs)) return [];
+    return product.specs
+      .filter((s) => s && s.label && s.value)
+      .map((s) => ({
+        key: s.label,
+        val: s.value,
       }));
-    }
-    return getCategorySpecs(product, selectedVariant);
-  }, [product, selectedVariant]);
-
-  // Related products (same category, excluding current product)
-  const relatedProducts = useMemo(() => {
-    const sameCategory = mockProducts.filter(
-      (p) => p.category === product.category && p._id !== product._id
-    );
-    if (sameCategory.length >= 4) return sameCategory.slice(0, 4);
-    // Fill with remaining products if fewer than 4 in same category
-    const others = mockProducts.filter(
-      (p) => p.category !== product.category && p._id !== product._id
-    );
-    return [...sameCategory, ...others].slice(0, 4);
   }, [product]);
+
+  if (loading) {
+    return (
+      <div className={styles.detailPage}>
+        <div className={styles.inner} style={{ padding: '48px 20px', textAlign: 'center', color: '#71717A' }}>
+          Loading product details…
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound || !product) {
+    return (
+      <div className={styles.detailPage}>
+        <div className={styles.inner} style={{ padding: '64px 20px', textAlign: 'center' }}>
+          <h2 style={{ marginBottom: '12px' }}>Product not found</h2>
+          <p style={{ color: '#71717A', marginBottom: '20px' }}>
+            The product you are looking for may have been removed or is unavailable.
+          </p>
+          <a href="/products" style={{ color: '#C46210', fontWeight: 600 }}>
+            ← Browse all products
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.detailPage}>
@@ -400,7 +406,9 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
             </div>
 
             <div className={styles.studioStage}>
-              <span className={styles.discountBadge}>{product.discount}% OFF</span>
+              {product.discount > 0 && (
+                <span className={styles.discountBadge}>{product.discount}% OFF</span>
+              )}
               <img
                 src={galleryImages[activeImageIndex] || product.image}
                 alt={product.title}
@@ -451,40 +459,21 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
                 <span className={styles.currentPrice}>
                   ₹{product.price.toLocaleString('en-IN')}
                 </span>
-                <span className={styles.mrpPrice}>
-                  ₹{product.mrp.toLocaleString('en-IN')}
-                </span>
-                <span className={styles.saveBadge}>
-                  SAVE {product.discount}%
-                </span>
+                {product.mrp && product.mrp > product.price && (
+                  <span className={styles.mrpPrice}>
+                    ₹{product.mrp.toLocaleString('en-IN')}
+                  </span>
+                )}
+                {product.discount > 0 && (
+                  <span className={styles.saveBadge}>
+                    SAVE {product.discount}%
+                  </span>
+                )}
               </div>
               <p className={styles.taxNotice}>Inclusive of all taxes & studio duties</p>
             </div>
 
             <p className={styles.description}>{product.description}</p>
-
-            {/* Finish / Variant Picker */}
-            <div className={styles.variantSection}>
-              <div className={styles.sectionLabel}>
-                Finish: <span>{selectedVariant}</span>
-              </div>
-              <div className={styles.variantPills}>
-                {VARIANTS.map((v) => {
-                  const isSel = selectedVariant === v.name;
-                  return (
-                    <button
-                      key={v.name}
-                      type="button"
-                      className={`${styles.variantBtn} ${isSel ? styles.variantActive : ''}`}
-                      onClick={() => setSelectedVariant(v.name)}
-                    >
-                      <span className={styles.swatch} style={{ background: v.color }} />
-                      <span>{v.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
             {/* Quantity Stepper & Stock */}
             <div className={styles.stockRow}>
@@ -512,7 +501,11 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
 
               <div className={styles.stockStatus}>
                 <span className={styles.stockDot} />
-                <span>In Stock · Ready to Ship</span>
+                <span>
+                  {product.stock > 0
+                    ? 'In Stock · Ready to Ship'
+                    : 'Currently Out of Stock'}
+                </span>
               </div>
             </div>
 
@@ -568,14 +561,20 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
           {/* Left Card: Technical Specifications */}
           <div className={styles.specsCard}>
             <h2 className={styles.sectionHeading}>Technical Specifications</h2>
-            <div className={styles.specsTable}>
-              {categorySpecs.map((spec) => (
-                <div key={spec.key} className={styles.specRow}>
-                  <span className={styles.specKey}>{spec.key}</span>
-                  <span className={styles.specVal}>{spec.val}</span>
-                </div>
-              ))}
-            </div>
+            {categorySpecs.length > 0 ? (
+              <div className={styles.specsTable}>
+                {categorySpecs.map((spec, idx) => (
+                  <div key={`${spec.key}-${idx}`} className={styles.specRow}>
+                    <span className={styles.specKey}>{spec.key}</span>
+                    <span className={styles.specVal}>{spec.val}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p style={{ color: '#71717A', fontSize: '14px', padding: '12px 0' }}>
+                No technical specifications listed for this product.
+              </p>
+            )}
           </div>
 
           {/* Right Reviews Block */}
@@ -616,6 +615,13 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
                   value={newAuthor}
                   onChange={(e) => setNewAuthor(e.target.value)}
                 />
+                <input
+                  type="text"
+                  placeholder="Your City (optional)"
+                  className={styles.formInput}
+                  value={newCity}
+                  onChange={(e) => setNewCity(e.target.value)}
+                />
                 <textarea
                   placeholder="Share your thoughts on this product..."
                   className={styles.formTextarea}
@@ -626,9 +632,9 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
                 <button
                   type="submit"
                   className={styles.submitReviewBtn}
-                  disabled={!newComment.trim()}
+                  disabled={submittingReview || !newComment.trim()}
                 >
-                  Submit Review
+                  {submittingReview ? 'Submitting…' : 'Submit Review'}
                 </button>
               </form>
             )}
@@ -658,28 +664,60 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
 
             {/* Top 3 Verified Review Cards */}
             <div className={styles.reviewCardsList}>
-              {reviewsList.slice(0, 3).map((rev) => (
-                <div key={rev.id} className={styles.reviewCard}>
-                  <div className={styles.reviewHeader}>
-                    <div className={styles.reviewerInfo}>
-                      <strong>{rev.author}</strong>
-                      {rev.verified && (
-                        <span className={styles.verifiedBadge}>
-                          <CheckCircle2 size={11} strokeWidth={2.5} /> Verified Purchase
-                        </span>
-                      )}
+              {reviewsList.length === 0 ? (
+                <p style={{ color: '#71717A', fontSize: '14px', padding: '12px 0' }}>
+                  No reviews yet. Be the first to review this product.
+                </p>
+              ) : (
+                reviewsList.slice(0, 3).map((rev) => {
+                  const revId = rev._id || rev.id;
+                  const canDelete =
+                    isAuthenticated &&
+                    (user?.role === 'admin' ||
+                      (currentUserId && String(rev.user) === String(currentUserId)));
+                  return (
+                    <div key={revId} className={styles.reviewCard}>
+                      <div className={styles.reviewHeader}>
+                        <div className={styles.reviewerInfo}>
+                          <strong>{rev.name || rev.author || 'Customer'}</strong>
+                          {(rev.verifiedPurchase || rev.verified) && (
+                            <span className={styles.verifiedBadge}>
+                              <CheckCircle2 size={11} strokeWidth={2.5} /> Verified Purchase
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <span className={styles.reviewDate}>
+                            {rev.city ? `${rev.city} · ` : ''}
+                            {formatReviewDate(rev.createdAt)}
+                          </span>
+                          {canDelete && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteReview(revId)}
+                              aria-label="Delete review"
+                              style={{
+                                background: 'none',
+                                border: 'none',
+                                cursor: 'pointer',
+                                color: '#71717A',
+                                padding: '2px',
+                              }}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div className={styles.reviewStars}>
+                        {'★'.repeat(Number(rev.rating || 0))}
+                        {'☆'.repeat(5 - Number(rev.rating || 0))}
+                      </div>
+                      <p className={styles.reviewText}>{rev.comment || rev.text}</p>
                     </div>
-                    <span className={styles.reviewDate}>
-                      {rev.location} · {rev.date}
-                    </span>
-                  </div>
-                  <div className={styles.reviewStars}>
-                    {'★'.repeat(rev.rating)}
-                    {'☆'.repeat(5 - rev.rating)}
-                  </div>
-                  <p className={styles.reviewText}>{rev.text}</p>
-                </div>
-              ))}
+                  );
+                })
+              )}
             </div>
 
             <button
@@ -767,11 +805,17 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
                 </div>
                 <input
                   type="text"
-                  placeholder="Your Name (e.g. Kabir V.)"
+                  placeholder="Your Name (optional)"
                   className={styles.formInput}
                   value={newAuthor}
                   onChange={(e) => setNewAuthor(e.target.value)}
-                  required
+                />
+                <input
+                  type="text"
+                  placeholder="Your City (optional)"
+                  className={styles.formInput}
+                  value={newCity}
+                  onChange={(e) => setNewCity(e.target.value)}
                 />
                 <textarea
                   placeholder="Write your honest studio review..."
@@ -783,36 +827,68 @@ export default function ProductDetail({ productId, onAddToCart, onBuyNow }) {
                 <button
                   type="submit"
                   className={styles.submitReviewBtn}
-                  disabled={!newAuthor.trim() || !newComment.trim()}
+                  disabled={submittingReview || !newComment.trim()}
                 >
-                  Submit Verified Review
+                  {submittingReview ? 'Submitting…' : 'Submit Verified Review'}
                 </button>
               </form>
 
               {/* Reviews List */}
               <div className={styles.reviewCardsList}>
-                {drawerFilteredReviews.map((rev) => (
-                  <div key={rev.id} className={styles.reviewCard}>
-                    <div className={styles.reviewHeader}>
-                      <div className={styles.reviewerInfo}>
-                        <strong>{rev.author}</strong>
-                        {rev.verified && (
-                          <span className={styles.verifiedBadge}>
-                            <CheckCircle2 size={11} strokeWidth={2.5} /> Verified Purchase
-                          </span>
-                        )}
+                {drawerFilteredReviews.length === 0 ? (
+                  <p style={{ color: '#71717A', fontSize: '14px', padding: '12px 0' }}>
+                    No reviews match this rating filter.
+                  </p>
+                ) : (
+                  drawerFilteredReviews.map((rev) => {
+                    const revId = rev._id || rev.id;
+                    const canDelete =
+                      isAuthenticated &&
+                      (user?.role === 'admin' ||
+                        (currentUserId && String(rev.user) === String(currentUserId)));
+                    return (
+                      <div key={revId} className={styles.reviewCard}>
+                        <div className={styles.reviewHeader}>
+                          <div className={styles.reviewerInfo}>
+                            <strong>{rev.name || rev.author || 'Customer'}</strong>
+                            {(rev.verifiedPurchase || rev.verified) && (
+                              <span className={styles.verifiedBadge}>
+                                <CheckCircle2 size={11} strokeWidth={2.5} /> Verified Purchase
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <span className={styles.reviewDate}>
+                              {rev.city ? `${rev.city} · ` : ''}
+                              {formatReviewDate(rev.createdAt)}
+                            </span>
+                            {canDelete && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteReview(revId)}
+                                aria-label="Delete review"
+                                style={{
+                                  background: 'none',
+                                  border: 'none',
+                                  cursor: 'pointer',
+                                  color: '#71717A',
+                                  padding: '2px',
+                                }}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        <div className={styles.reviewStars}>
+                          {'★'.repeat(Number(rev.rating || 0))}
+                          {'☆'.repeat(5 - Number(rev.rating || 0))}
+                        </div>
+                        <p className={styles.reviewText}>{rev.comment || rev.text}</p>
                       </div>
-                      <span className={styles.reviewDate}>
-                        {rev.location} · {rev.date}
-                      </span>
-                    </div>
-                    <div className={styles.reviewStars}>
-                      {'★'.repeat(rev.rating)}
-                      {'☆'.repeat(5 - rev.rating)}
-                    </div>
-                    <p className={styles.reviewText}>{rev.text}</p>
-                  </div>
-                ))}
+                    );
+                  })
+                )}
               </div>
             </div>
           </div>

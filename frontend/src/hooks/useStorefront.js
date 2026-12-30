@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useSelector } from 'react-redux';
+import api from '../api/axios';
 
 /**
  * IntersectionObserver reveal hook.
@@ -43,27 +45,82 @@ export function useDebounce(value, delay = 320) {
   return debounced;
 }
 
+const MONGO_ID_REGEX = /^[a-f\d]{24}$/i;
+
+function readLocalWishlist() {
+  try {
+    const raw = JSON.parse(
+      localStorage.getItem('supernova_wishlist') ||
+        localStorage.getItem('kartiq_wishlist') ||
+        '[]'
+    );
+    return Array.isArray(raw) ? raw.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
 /**
- * Persist wishlist IDs in localStorage.
+ * Persist wishlist IDs via backend API when authenticated, or localStorage when logged out.
  */
 export function useWishlist() {
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+  const userWishlist = useSelector((state) => state.auth.user?.wishlist);
+
   const [wishlist, setWishlist] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('supernova_wishlist') || localStorage.getItem('kartiq_wishlist') || '[]');
-    } catch {
-      return [];
+    if (isAuthenticated) {
+      return Array.isArray(userWishlist)
+        ? userWishlist.map((item) => String(item?._id || item))
+        : [];
     }
+    return readLocalWishlist();
   });
 
-  const toggle = useCallback((id) => {
-    setWishlist((prev) => {
-      const next = prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id];
-      localStorage.setItem('supernova_wishlist', JSON.stringify(next));
-      return next;
-    });
-  }, []);
+  useEffect(() => {
+    if (isAuthenticated) {
+      setWishlist(
+        Array.isArray(userWishlist)
+          ? userWishlist.map((item) => String(item?._id || item))
+          : []
+      );
+    } else {
+      setWishlist(readLocalWishlist());
+    }
+  }, [isAuthenticated, userWishlist]);
 
-  const isWishlisted = useCallback((id) => wishlist.includes(id), [wishlist]);
+  const toggle = useCallback(
+    async (id) => {
+      const idStr = String(id || '');
+      if (!idStr) return;
+
+      setWishlist((prev) => {
+        const next = prev.includes(idStr)
+          ? prev.filter((i) => i !== idStr)
+          : [...prev, idStr];
+        if (!isAuthenticated) {
+          localStorage.setItem('supernova_wishlist', JSON.stringify(next));
+        }
+        return next;
+      });
+
+      if (isAuthenticated && MONGO_ID_REGEX.test(idStr)) {
+        try {
+          const res = await api.post('/wishlist/toggle', { productId: idStr });
+          if (Array.isArray(res.data?.wishlist)) {
+            setWishlist(res.data.wishlist.map((item) => String(item?._id || item)));
+          }
+        } catch {
+          // Keep optimistic state on transient error
+        }
+      }
+    },
+    [isAuthenticated]
+  );
+
+  const isWishlisted = useCallback(
+    (id) => wishlist.includes(String(id || '')),
+    [wishlist]
+  );
 
   return { wishlist, toggle, isWishlisted };
 }

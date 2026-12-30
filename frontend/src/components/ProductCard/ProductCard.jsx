@@ -13,6 +13,36 @@ export default function ProductCard({ product, onAddToCart, onBuyNow, onShowToas
   const { isWishlisted, toggle } = useWishlist();
   const wishlisted = isWishlisted(product._id);
 
+  const baseAmount =
+    typeof product.price === 'object' && product.price !== null
+      ? Number(product.price.amount ?? 0)
+      : Number(product.price ?? 0);
+  const hasDiscount =
+    product.discountPrice !== undefined &&
+    product.discountPrice !== null &&
+    Number(product.discountPrice) > 0 &&
+    Number(product.discountPrice) < baseAmount;
+  const sellingPrice = hasDiscount ? Number(product.discountPrice) : baseAmount;
+  const mrp = hasDiscount
+    ? baseAmount
+    : product.mrp && Number(product.mrp) > sellingPrice
+    ? Number(product.mrp)
+    : null;
+  const discountPct = hasDiscount
+    ? Math.round(((baseAmount - Number(product.discountPrice)) / baseAmount) * 100)
+    : Number(product.discount || 0);
+  const imageSrc = product.images?.[0]?.url || product.image || '';
+  const ratingValue = Number(product.ratings?.average ?? product.rating ?? 0).toFixed(1);
+
+  const normalizedProduct = {
+    ...product,
+    image: imageSrc,
+    price: sellingPrice,
+    mrp,
+    discount: discountPct,
+    rating: Number(ratingValue),
+  };
+
   const handleWishlist = (e) => {
     e.stopPropagation();
     toggle(product._id);
@@ -27,10 +57,10 @@ export default function ProductCard({ product, onAddToCart, onBuyNow, onShowToas
   const handleAddToCart = (e) => {
     e.stopPropagation();
     if (onAddToCart) {
-      onAddToCart(product);
+      onAddToCart(normalizedProduct);
     } else {
-      dispatch(addToCart({ product, qty: 1 }));
-      dispatch(showToast({ product, title: product.title, subtext: 'Added to your bag' }));
+      dispatch(addToCart({ product: normalizedProduct, qty: 1 }));
+      dispatch(showToast({ product: normalizedProduct, title: product.title, subtext: 'Added to your bag' }));
     }
     setAdded(true);
     setTimeout(() => {
@@ -41,11 +71,11 @@ export default function ProductCard({ product, onAddToCart, onBuyNow, onShowToas
   const handleQuickBuy = (e) => {
     e.stopPropagation();
     if (onBuyNow) {
-      onBuyNow(product);
+      onBuyNow(normalizedProduct);
     } else if (onAddToCart) {
-      onAddToCart(product, 1, { silent: true });
+      onAddToCart(normalizedProduct, 1, { silent: true });
     } else {
-      dispatch(addToCart({ product, qty: 1 }));
+      dispatch(addToCart({ product: normalizedProduct, qty: 1 }));
       dispatch(openCart());
     }
     navigate('/checkout');
@@ -57,7 +87,7 @@ export default function ProductCard({ product, onAddToCart, onBuyNow, onShowToas
       <div className={styles.imgWrap}>
         <a href={`/product/${product._id}`} className={styles.imgLink} aria-label={product.title}>
           <img
-            src={product.image}
+            src={imageSrc}
             alt={product.title}
             className={styles.img}
             loading="lazy"
@@ -65,8 +95,8 @@ export default function ProductCard({ product, onAddToCart, onBuyNow, onShowToas
         </a>
 
         {/* Discount pill */}
-        {product.discount > 0 && (
-          <span className={styles.discountPill}>{product.discount}% OFF</span>
+        {discountPct > 0 && (
+          <span className={styles.discountPill}>{discountPct}% OFF</span>
         )}
 
         {/* Wishlist */}
@@ -91,7 +121,7 @@ export default function ProductCard({ product, onAddToCart, onBuyNow, onShowToas
           <span className={styles.catPill}>{product.category}</span>
           <span className={styles.rating}>
             <span className={styles.star}>★</span>
-            {product.rating}
+            {ratingValue}
           </span>
         </div>
 
@@ -105,9 +135,9 @@ export default function ProductCard({ product, onAddToCart, onBuyNow, onShowToas
         {/* Price row paired with compact single-row action bar */}
         <div className={styles.footerRow}>
           <div className={styles.pricing}>
-            <span className={styles.price}>₹{product.price.toLocaleString('en-IN')}</span>
-            {product.mrp && product.mrp > product.price && (
-              <span className={styles.mrp}>₹{product.mrp.toLocaleString('en-IN')}</span>
+            <span className={styles.price}>₹{sellingPrice.toLocaleString('en-IN')}</span>
+            {mrp && mrp > sellingPrice && (
+              <span className={styles.mrp}>₹{mrp.toLocaleString('en-IN')}</span>
             )}
           </div>
 

@@ -6,8 +6,7 @@ import {
   X,
   PackageSearch,
 } from 'lucide-react';
-import { mockProducts, categories as rawCategories } from '../data/mockProducts';
-import { GLOBAL_SKELETON_MS } from '../constants/ui';
+import productApi from '../api/productApi';
 import ProductCard from '../components/ProductCard/ProductCard';
 import Toast from '../components/Toast/Toast';
 import styles from './ProductsPage.module.scss';
@@ -18,6 +17,13 @@ const SORT_OPTIONS = [
   'Price: High to Low',
   'Top Rated',
 ];
+
+const SORT_TO_PARAM = {
+  Featured: 'newest',
+  'Price: Low to High': 'price_asc',
+  'Price: High to Low': 'price_desc',
+  'Top Rated': 'top_rated',
+};
 
 const CATEGORY_NAMES = [
   'All Categories',
@@ -82,33 +88,19 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [toast, setToast] = useState(null);
   const [filterLoading, setFilterLoading] = useState(true);
+  const [products, setProducts] = useState([]);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    page: 1,
+    limit: ITEMS_PER_PAGE,
+    totalPages: 1,
+  });
+  const [backendCategoryCounts, setBackendCategoryCounts] = useState({});
 
   const effectiveSearch = (urlSearchQuery || searchQuery || '').trim();
 
   const sortRef = useRef(null);
-  const filterTimerRef = useRef(null);
-
-  // Exact 450ms skeleton shimmer on initial mount / refresh
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setFilterLoading(false);
-    }, GLOBAL_SKELETON_MS);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const triggerFilterShimmer = () => {
-    setFilterLoading(true);
-    if (filterTimerRef.current) clearTimeout(filterTimerRef.current);
-    filterTimerRef.current = setTimeout(() => {
-      setFilterLoading(false);
-    }, GLOBAL_SKELETON_MS);
-  };
-
-  useEffect(() => {
-    return () => {
-      if (filterTimerRef.current) clearTimeout(filterTimerRef.current);
-    };
-  }, []);
+  const triggerFilterShimmer = () => {};
 
   const showToast = (msg) => {
     setToast(msg);
@@ -167,16 +159,90 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Compute live item counts per category
+  // Fetch products from backend API
+  useEffect(() => {
+    let cancelled = false;
+    setFilterLoading(true);
+
+    const params = {
+      page: currentPage,
+      limit: ITEMS_PER_PAGE,
+      sort: SORT_TO_PARAM[sortBy] || 'newest',
+    };
+
+    if (effectiveSearch) {
+      params.q = effectiveSearch;
+    }
+    if (selectedCategory !== 'All Categories') {
+      params.category = selectedCategory.toLowerCase();
+    }
+    if (appliedMinPrice !== '') {
+      params.minPrice = appliedMinPrice;
+    }
+    if (appliedMaxPrice !== '') {
+      params.maxPrice = appliedMaxPrice;
+    }
+
+    productApi
+      .get('/', { params })
+      .then((res) => {
+        if (cancelled) return;
+        const list = Array.isArray(res.data?.data) ? res.data.data : [];
+        const pag = res.data?.pagination || {
+          total: list.length,
+          page: currentPage,
+          limit: ITEMS_PER_PAGE,
+          totalPages: 1,
+        };
+        setProducts(list);
+        setPagination(pag);
+        setBackendCategoryCounts(res.data?.categoryCounts || {});
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setProducts([]);
+        setPagination({
+          total: 0,
+          page: 1,
+          limit: ITEMS_PER_PAGE,
+          totalPages: 1,
+        });
+      })
+      .finally(() => {
+        if (!cancelled) setFilterLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    selectedCategory,
+    effectiveSearch,
+    appliedMinPrice,
+    appliedMaxPrice,
+    sortBy,
+    currentPage,
+  ]);
+
+  // Compute live item counts per category from backend categoryCounts
   const categoryCounts = useMemo(() => {
-    const counts = { 'All Categories': mockProducts.length };
+    const totalAll = Object.values(backendCategoryCounts).reduce(
+      (sum, val) => sum + Number(val || 0),
+      0
+    );
+    const counts = { 'All Categories': totalAll };
     CATEGORY_NAMES.forEach((cat) => {
       if (cat !== 'All Categories') {
-        counts[cat] = mockProducts.filter((p) => p.category === cat).length;
+        const lowerKey = cat.toLowerCase();
+        const slugKey = NAME_TO_SLUG[cat];
+        counts[cat] =
+          backendCategoryCounts[lowerKey] ??
+          backendCategoryCounts[slugKey] ??
+          0;
       }
     });
     return counts;
-  }, []);
+  }, [backendCategoryCounts]);
 
   // Apply Price Filter
   const handleApplyPrice = (e) => {
@@ -211,67 +277,9 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
     setMobileFiltersOpen(false);
   };
 
-  // Filter & Sort Logic
-  const filteredProducts = useMemo(() => {
-    let list = [...mockProducts];
-
-    // Category filter
-    if (selectedCategory !== 'All Categories') {
-      list = list.filter(
-        (p) => p.category.toLowerCase() === selectedCategory.toLowerCase()
-      );
-    }
-
-    // Search query filter (title, category, or description)
-    if (effectiveSearch) {
-      const q = effectiveSearch.toLowerCase();
-      list = list.filter(
-        (p) =>
-          p.title.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q) ||
-          (p.description && p.description.toLowerCase().includes(q))
-      );
-    }
-
-    // Price range filter
-    if (appliedMinPrice !== '') {
-      list = list.filter((p) => p.price >= Number(appliedMinPrice));
-    }
-    if (appliedMaxPrice !== '') {
-      list = list.filter((p) => p.price <= Number(appliedMaxPrice));
-    }
-
-    // Sorting
-    if (sortBy === 'Price: Low to High') {
-      list.sort((a, b) => a.price - b.price);
-    } else if (sortBy === 'Price: High to Low') {
-      list.sort((a, b) => b.price - b.price);
-    } else if (sortBy === 'Top Rated') {
-      list.sort((a, b) => b.rating - a.rating);
-    }
-
-    return list;
-  }, [
-    selectedCategory,
-    effectiveSearch,
-    appliedMinPrice,
-    appliedMaxPrice,
-    sortBy,
-  ]);
-
-  // Reset page when total items change and current page is out of bounds
-  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE));
-  useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(1);
-    }
-  }, [totalPages, currentPage]);
-
-  // Paginated slice
-  const paginatedProducts = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return filteredProducts.slice(start, start + ITEMS_PER_PAGE);
-  }, [filteredProducts, currentPage]);
+  // Filter & Sort Logic (handled by backend)
+  const totalPages = Math.max(1, Number(pagination.totalPages || 1));
+  const totalCount = Number(pagination.total || 0);
 
   const handlePageChange = (newPage) => {
     setCurrentPage(newPage);
@@ -397,8 +405,8 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
               : 'All Products'}
           </h1>
           <span className={styles.countBadge}>
-            {filteredProducts.length}{' '}
-            {filteredProducts.length === 1 ? 'product found' : 'products found'}
+            {totalCount}{' '}
+            {totalCount === 1 ? 'product found' : 'products found'}
           </span>
         </div>
 
@@ -498,7 +506,7 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
                   className={styles.mobileApplyBtn}
                   onClick={() => setMobileFiltersOpen(false)}
                 >
-                  Show Results ({filteredProducts.length})
+                  Show Results ({totalCount})
                 </button>
               </div>
             </div>
@@ -580,7 +588,7 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
                 </div>
               ))}
             </div>
-          ) : filteredProducts.length === 0 ? (
+          ) : products.length === 0 ? (
             <div className={styles.emptyState}>
               <PackageSearch size={44} strokeWidth={1.5} className={styles.emptyIcon} />
               <h2 className={styles.emptyTitle}>No products found</h2>
@@ -599,7 +607,7 @@ export default function ProductsPage({ searchQuery = '', onAddToCart }) {
           ) : (
             <>
               <div className={styles.productGrid}>
-                {paginatedProducts.map((product) => (
+                {products.map((product) => (
                   <ProductCard
                     key={product._id}
                     product={product}
