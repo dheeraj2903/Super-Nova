@@ -2,7 +2,7 @@ const express = require('express');
 const multer = require("multer")
 const productController = require("../controllers/product.controller");
 const createAuthMiddleware = require('../middlewares/auth.middleware');
-const { createProductValidators } = require("../validators/product.validators")
+const { createProductValidators, addReviewValidators } = require("../validators/product.validators")
 
 const router = express.Router();
 
@@ -22,6 +22,12 @@ router.delete('/:id', createAuthMiddleware([ 'seller' ]), productController.dele
 /* GET /api/products/seller */
 
 router.get('/seller', createAuthMiddleware([ 'seller' ]), productController.getProductBySeller)
+
+/* POST /api/products/:id/reviews */
+router.post('/:id/reviews', createAuthMiddleware([ 'user', 'seller', 'admin' ]), addReviewValidators, productController.addProductReview);
+
+/* DELETE /api/products/:id/reviews/:reviewId */
+router.delete('/:id/reviews/:reviewId', createAuthMiddleware([ 'user', 'seller', 'admin' ]), productController.deleteProductReview);
 
 /* GET /api/products/:id */
 router.get('/:id', productController.getProductById);

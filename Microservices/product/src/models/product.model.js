@@ -55,6 +55,29 @@ const productSchema = new mongoose.Schema({
     ratings: {
         average: { type: Number, default: 0 },
         count: { type: Number, default: 0 }
+    },
+    reviews: {
+        type: [
+            {
+                user: { type: mongoose.Schema.Types.ObjectId, ref: 'user', required: true },
+                name: { type: String, required: true, trim: true },
+                rating: { type: Number, required: true, min: 1, max: 5 },
+                comment: { type: String, required: true, trim: true },
+                city: { type: String, default: '', trim: true },
+                verifiedPurchase: { type: Boolean, default: false },
+                createdAt: { type: Date, default: Date.now }
+            }
+        ],
+        default: []
+    },
+    specs: {
+        type: [
+            {
+                label: { type: String, required: true, trim: true },
+                value: { type: String, required: true, trim: true }
+            }
+        ],
+        default: []
     }
 }, { timestamps: true })
 

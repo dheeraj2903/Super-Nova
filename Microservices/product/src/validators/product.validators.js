@@ -46,6 +46,34 @@ const createProductValidators = [
     handleValidationErrors
 ]
 
+const addReviewValidators = [
+  body("rating")
+    .notEmpty()
+    .withMessage("Rating is required")
+    .bail()
+    .isFloat({ min: 1, max: 5 })
+    .withMessage("Rating must be between 1 and 5"),
+
+  body("comment")
+    .isString()
+    .trim()
+    .notEmpty()
+    .withMessage("Review comment is required"),
+
+  body("name")
+    .optional()
+    .isString()
+    .trim(),
+
+  body("city")
+    .optional()
+    .isString()
+    .trim(),
+
+  handleValidationErrors
+]
+
 module.exports = {
   createProductValidators,
+  addReviewValidators,
 };

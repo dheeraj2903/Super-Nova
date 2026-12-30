@@ -4,6 +4,43 @@ const { uploadImage } = require("../services/imagekit.service");
 const { publishToQueue } = require('../broker/broker');
 const { getCache, setCache, deleteCacheByPattern } = require('../services/redis.service');
 
+function parseSpecs(rawSpecs) {
+  if (rawSpecs === undefined || rawSpecs === null || rawSpecs === "") {
+    return [];
+  }
+
+  let parsed = rawSpecs;
+  if (typeof rawSpecs === "string") {
+    try {
+      parsed = JSON.parse(rawSpecs);
+    } catch {
+      return [];
+    }
+  }
+
+  if (!Array.isArray(parsed)) {
+    return [];
+  }
+
+  return parsed
+    .filter((item) => item && typeof item === "object")
+    .map((item) => ({
+      label: typeof item.label === "string" ? item.label.trim() : String(item.label ?? "").trim(),
+      value: typeof item.value === "string" ? item.value.trim() : String(item.value ?? "").trim(),
+    }))
+    .filter((item) => item.label.length > 0 && item.value.length > 0);
+}
+
+function recalculateRatings(reviews) {
+  const count = reviews.length;
+  if (count === 0) {
+    return { average: 0, count: 0 };
+  }
+  const sum = reviews.reduce((acc, r) => acc + Number(r.rating || 0), 0);
+  const average = Math.round((sum / count) * 10) / 10;
+  return { average, count };
+}
+
 
 async function createProduct(req, res) {
   try {
@@ -17,6 +54,7 @@ async function createProduct(req, res) {
       discountPrice,
       tags,
       stock,
+      specs,
     } = req.body;
 
     if (!title || !priceAmount) {
@@ -57,6 +95,7 @@ async function createProduct(req, res) {
     if (stock !== undefined && stock !== "") {
       productData.stock = Number(stock);
     }
+    productData.specs = parseSpecs(specs);
 
     const product = await productModel.create(productData);
 
@@ -275,6 +314,7 @@ async function updateProduct(req, res) {
             "discountPrice",
             "tags",
             "stock",
+            "specs",
         ];
     
         for (const key of Object.keys(req.body)) {
@@ -297,6 +337,8 @@ async function updateProduct(req, res) {
                 if (req.body[key] !== undefined && req.body[key] !== "") {
                     product[key] = Number(req.body[key]);
                 }
+            } else if (key === "specs") {
+                product.specs = parseSpecs(req.body.specs);
             } else {
     
                 product[key] = req.body[key];
@@ -371,11 +413,128 @@ async function getProductBySeller (req, res) {
     }
 }
 
+async function addProductReview(req, res) {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid product id" });
+    }
+
+    const product = await productModel.findById(id);
+
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    const { rating, comment, name, city } = req.body;
+
+    const reviewerName =
+      (typeof name === "string" && name.trim()) ||
+      (req.user?.fullName?.firstName &&
+        `${req.user.fullName.firstName}${req.user.fullName.lastName ? ` ${req.user.fullName.lastName}` : ""}`) ||
+      (typeof req.user?.name === "string" && req.user.name.trim()) ||
+      (typeof req.user?.username === "string" && req.user.username.trim()) ||
+      (typeof req.user?.email === "string" && req.user.email.trim()) ||
+      "Customer";
+
+    if (!Array.isArray(product.reviews)) {
+      product.reviews = [];
+    }
+
+    const existingIndex = product.reviews.findIndex(
+      (r) => r.user && r.user.toString() === String(req.user.id)
+    );
+
+    let isUpdate = false;
+    if (existingIndex !== -1) {
+      isUpdate = true;
+      product.reviews[existingIndex].rating = Number(rating);
+      product.reviews[existingIndex].comment = String(comment).trim();
+      product.reviews[existingIndex].name = reviewerName;
+      if (city !== undefined) {
+        product.reviews[existingIndex].city = String(city).trim();
+      }
+    } else {
+      product.reviews.push({
+        user: req.user.id,
+        name: reviewerName,
+        rating: Number(rating),
+        comment: String(comment).trim(),
+        city: city !== undefined ? String(city).trim() : "",
+        verifiedPurchase: false,
+        createdAt: new Date(),
+      });
+    }
+
+    product.ratings = recalculateRatings(product.reviews);
+    await product.save();
+
+    await deleteCacheByPattern('products:list:*');
+    await deleteCacheByPattern(`products:item:${id}`);
+
+    return res.status(isUpdate ? 200 : 201).json({
+      reviews: product.reviews,
+      ratings: product.ratings,
+    });
+  } catch (err) {
+    console.error("Add product review error:", err);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+}
+
+async function deleteProductReview(req, res) {
+  try {
+    const { id, reviewId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid product id" });
+    }
+
+    const product = await productModel.findById(id);
+
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    const reviews = Array.isArray(product.reviews) ? product.reviews : [];
+    const targetReview = reviews.find((r) => String(r._id) === String(reviewId));
+
+    if (!targetReview) {
+      return res.status(404).json({ message: "Review not found" });
+    }
+
+    const isOwner = targetReview.user && targetReview.user.toString() === String(req.user.id);
+    const isAdmin = req.user?.role === "admin";
+
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ message: "Forbidden: You can only delete your own review" });
+    }
+
+    product.reviews = reviews.filter((r) => String(r._id) !== String(reviewId));
+    product.ratings = recalculateRatings(product.reviews);
+    await product.save();
+
+    await deleteCacheByPattern('products:list:*');
+    await deleteCacheByPattern(`products:item:${id}`);
+
+    return res.status(200).json({
+      reviews: product.reviews,
+      ratings: product.ratings,
+    });
+  } catch (err) {
+    console.error("Delete product review error:", err);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+}
+
 module.exports = {
   createProduct,
   getProducts,
   getProductById,
   updateProduct,
   deleteProduct,
-  getProductBySeller
+  getProductBySeller,
+  addProductReview,
+  deleteProductReview
 }
