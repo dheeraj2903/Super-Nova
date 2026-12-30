@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import Navbar from './components/Navbar/Navbar';
 import Hero from './components/Hero/Hero';
@@ -9,7 +9,11 @@ import Footer from './components/Footer/Footer';
 import AIFloatingTrigger from './components/AIFloatingTrigger/AIFloatingTrigger';
 import Toast from './components/Toast/Toast';
 import SVGDefs from './components/SVGDefs';
-import { addToCart as addToCartAction } from './store/slices/cartSlice';
+import {
+  addToCartAsync,
+  hydrateCart,
+  restoreGuestCart,
+} from './store/slices/cartSlice';
 import {
   openCart,
   closeCart,
@@ -105,6 +109,16 @@ function AppContent() {
   const authUser = useSelector((state) => state.auth.user);
   const [hasOpenedCart, setHasOpenedCart] = useState(false);
   const [hasOpenedBuddy, setHasOpenedBuddy] = useState(false);
+  const wasAuthenticatedRef = useRef(isAuthenticated);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      dispatch(hydrateCart());
+    } else if (wasAuthenticatedRef.current) {
+      dispatch(restoreGuestCart());
+    }
+    wasAuthenticatedRef.current = isAuthenticated;
+  }, [isAuthenticated, dispatch]);
 
   useEffect(() => {
     if (cartOpen) setHasOpenedCart(true);
@@ -115,16 +129,26 @@ function AppContent() {
   }, [buddyOpen]);
 
   const addToCart = useCallback(
-    (product, qty = 1, options = {}) => {
-      dispatch(addToCartAction({ product, qty }));
-      if (!options?.silent) {
-        dispatch(
-          showToast({
-            product,
-            title: product.title,
-            subtext: 'Added to your bag',
-          })
-        );
+    async (product, qty = 1, options = {}) => {
+      try {
+        await dispatch(addToCartAsync({ product, qty })).unwrap();
+        if (!options?.silent) {
+          dispatch(
+            showToast({
+              product,
+              title: product.title,
+              subtext: 'Added to your bag',
+            })
+          );
+        }
+      } catch (errMsg) {
+        if (!options?.silent) {
+          dispatch(
+            showToast({
+              title: typeof errMsg === 'string' ? errMsg : 'Could not add item to bag',
+            })
+          );
+        }
       }
     },
     [dispatch]
