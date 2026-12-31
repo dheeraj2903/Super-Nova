@@ -296,6 +296,19 @@ async function googleAuth(req, res) {
                 },
                 role: 'user'
             });
+
+            const safeUser = user.toObject();
+            delete safeUser.password;
+
+            await Promise.all([
+                publishToQueue('AUTH_NOTIFICATION.USER_CREATED', {
+                    id: user._id,
+                    username: user.username,
+                    email: user.email,
+                    fullName: user.fullName
+                }),
+                publishToQueue("AUTH_SELLER_DASHBOARD.USER_CREATED", safeUser)
+            ]);
         }
 
         const token = jwt.sign({
