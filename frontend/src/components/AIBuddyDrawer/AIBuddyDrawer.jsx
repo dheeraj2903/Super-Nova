@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useSelector, useDispatch } from 'react-redux';
+import { io } from 'socket.io-client';
 import { X, Send } from 'lucide-react';
 import { RobotHeadIcon } from '../AIFloatingTrigger/AIFloatingTrigger';
-import { mockProducts } from '../../data/mockProducts';
 import { addToCart } from '../../store/slices/cartSlice';
 import { closeAIBuddy, showToast } from '../../store/slices/uiSlice';
 import styles from './AIBuddyDrawer.module.scss';
@@ -17,18 +17,71 @@ const QUICK_CHIPS = [
 export default function AIBuddyDrawer({ onAddToCart }) {
   const dispatch = useDispatch();
   const isOpen = useSelector((state) => state.ui.isAIBuddyOpen);
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
   const onClose = useCallback(() => dispatch(closeAIBuddy()), [dispatch]);
   const [input, setInput] = useState('');
   const [addedId, setAddedId] = useState(null);
   const [messages, setMessages] = useState([]);
+  const [isTyping, setIsTyping] = useState(false);
+  const [socketError, setSocketError] = useState('');
   const bodyRef = useRef(null);
+  const socketRef = useRef(null);
   const lastPathRef = useRef(typeof window !== 'undefined' ? window.location.pathname : '/');
 
   useEffect(() => {
     if (isOpen && bodyRef.current) {
       bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
     }
-  }, [messages, isOpen]);
+  }, [messages, isOpen, isTyping, socketError]);
+
+  useEffect(() => {
+    if (!isOpen || !isAuthenticated) {
+      if (socketRef.current) {
+        socketRef.current.disconnect();
+        socketRef.current = null;
+      }
+      setIsTyping(false);
+      return;
+    }
+
+    const url = import.meta.env.VITE_AI_BUDDY_URL || 'http://localhost:3005';
+    const socket = io(url, {
+      withCredentials: true,
+      autoConnect: false,
+    });
+    socketRef.current = socket;
+    setSocketError('');
+
+    const handleConnect = () => {
+      setSocketError('');
+    };
+
+    const handleMessage = (reply) => {
+      setIsTyping(false);
+      const text = typeof reply === 'string' ? reply : String(reply ?? '');
+      setMessages((prev) => [...prev, { role: 'assistant', text }]);
+    };
+
+    const handleConnectError = (err) => {
+      setIsTyping(false);
+      setSocketError(err?.message || 'Unable to connect to AI-Buddy. Please sign in and try again.');
+    };
+
+    socket.on('connect', handleConnect);
+    socket.on('message', handleMessage);
+    socket.on('connect_error', handleConnectError);
+    socket.connect();
+
+    return () => {
+      socket.off('connect', handleConnect);
+      socket.off('message', handleMessage);
+      socket.off('connect_error', handleConnectError);
+      socket.disconnect();
+      if (socketRef.current === socket) {
+        socketRef.current = null;
+      }
+    };
+  }, [isOpen, isAuthenticated]);
 
   // Auto-close on Escape key
   useEffect(() => {
@@ -75,40 +128,25 @@ export default function AIBuddyDrawer({ onAddToCart }) {
   };
 
   const sendMessage = (text) => {
-    if (!text.trim()) return;
-    const userMsg = { role: 'user', text };
+    const trimmed = text.trim();
+    if (!trimmed) return;
 
-    let replyText = '';
-    let recProducts = [];
-
-    const lower = text.toLowerCase();
-    if (lower.includes('5,000') || lower.includes('deal') || lower.includes('under')) {
-      replyText = "Here are today's top curated essentials under ₹5,000, fully backed by our authenticity guarantee and free express shipping:";
-      recProducts = [mockProducts[0], mockProducts[1]];
-    } else if (lower.includes('headphone') || lower.includes('audio') || lower.includes('sound')) {
-      replyText = "The **AuraWave ANC Studio** leads with 40-hr battery and adaptive hybrid noise cancellation. For compact daily listening, pair with our precision accessories:";
-      recProducts = [mockProducts[1], mockProducts[4]];
-    } else if (lower.includes('track') || lower.includes('order')) {
-      replyText = "All active SUPERNOVA orders include live courier telemetry. Head over to **Account → My Orders & Live Tracking** for real-time dispatch updates and gate delivery times.";
-    } else if (lower.includes('electronic') || lower.includes('tech') || lower.includes('trend')) {
-      replyText = "Trending in Electronics right now: fast GaN charging architecture and spatial studio drivers. Here are our flagship picks:";
-      recProducts = [mockProducts[4], mockProducts[1]];
-    } else {
-      replyText = `Searching SUPERNOVA's catalog for "${text}"… Here are top matching curated essentials you might love:`;
-      const matched = mockProducts.filter(
-        (p) =>
-          p.title.toLowerCase().includes(lower) ||
-          p.category.toLowerCase().includes(lower) ||
-          p.description.toLowerCase().includes(lower)
-      );
-      recProducts = matched.length > 0 ? matched.slice(0, 2) : [mockProducts[0], mockProducts[2]];
+    if (!isAuthenticated) {
+      setSocketError('Please sign in to chat with AI-Buddy.');
+      return;
     }
 
-    setMessages((prev) => [
-      ...prev,
-      userMsg,
-      { role: 'assistant', text: replyText, products: recProducts },
-    ]);
+    const socket = socketRef.current;
+    if (!socket || !socket.connected) {
+      setSocketError('Connecting to AI-Buddy... please try again in a moment.');
+      socket?.connect();
+      return;
+    }
+
+    setSocketError('');
+    setMessages((prev) => [...prev, { role: 'user', text: trimmed }]);
+    setIsTyping(true);
+    socket.emit('message', trimmed);
     setInput('');
   };
 
@@ -150,7 +188,17 @@ export default function AIBuddyDrawer({ onAddToCart }) {
 
         {/* Body: Centered Empty State OR Active Chat Stream */}
         <div className={styles.body} ref={bodyRef}>
-          {messages.length === 0 ? (
+          {!isAuthenticated ? (
+            <div className={styles.emptyState}>
+              <div className={styles.emptyEmblem}>
+                <RobotHeadIcon size={22} color="#D97706" />
+              </div>
+              <h3 className={styles.emptyHeading}>Sign in to chat with AI-Buddy</h3>
+              <p className={styles.emptySub}>
+                Please <a href="/login">log in</a> to search products and add items to your cart with AI-Buddy.
+              </p>
+            </div>
+          ) : messages.length === 0 ? (
             <div className={styles.emptyState}>
               <div className={styles.emptyEmblem}>
                 <RobotHeadIcon size={22} color="#D97706" />
@@ -222,6 +270,24 @@ export default function AIBuddyDrawer({ onAddToCart }) {
                 )}
               </div>
             ))
+          )}
+          {isTyping && (
+            <div className={styles.msgBlock}>
+              <div className={`${styles.msgRow} ${styles.assistant}`}>
+                <div className={styles.bubble}>
+                  <p className={styles.msgText}>Thinking...</p>
+                </div>
+              </div>
+            </div>
+          )}
+          {socketError && (
+            <div className={styles.msgBlock}>
+              <div className={`${styles.msgRow} ${styles.assistant}`}>
+                <div className={styles.bubble}>
+                  <p className={styles.msgText}>{socketError}</p>
+                </div>
+              </div>
+            </div>
           )}
         </div>
 

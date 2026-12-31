@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import {
   ArrowLeft,
@@ -10,6 +10,7 @@ import {
   ShoppingBag,
   AlertCircle,
 } from 'lucide-react';
+import api from '../api/axios';
 import { updateProfile } from '../store/slices/authSlice';
 import { addToCart } from '../store/slices/cartSlice';
 import { openCart } from '../store/slices/uiSlice';
@@ -35,48 +36,40 @@ export default function DashboardView({ type = 'addresses' }) {
   const isAddresses = type === 'addresses';
 
   /* ─────────────────────────────────────────────────────────────
-     ADDRESSES STATE & HANDLERS (persisted + auth state synced)
+     ADDRESSES STATE & HANDLERS (auth service API synced)
   ───────────────────────────────────────────────────────────── */
   const [addresses, setAddresses] = useState(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const stored = localStorage.getItem('supernova_saved_addresses');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch {
-        // ignore
-      }
-    }
-    if (user?.addresses && Array.isArray(user.addresses) && user.addresses.length > 0) {
+    if (Array.isArray(user?.addresses)) {
       return user.addresses;
     }
-    return [
-      {
-        _id: 'addr-default-1',
-        fullName: user?.fullName
-          ? `${user.fullName.firstName} ${user.fullName.lastName}`
-          : 'Elena Rostova',
-        street: '42 Avenue Montaigne',
-        city: 'Paris',
-        state: 'Île-de-France',
-        zip: '75008',
-        country: 'France',
-        isDefault: true,
-      },
-    ];
+    return [];
   });
+  const [addrLoading, setAddrLoading] = useState(false);
+  const [addrSubmitting, setAddrSubmitting] = useState(false);
 
-  const saveAndSyncAddresses = (newAddrs) => {
-    setAddresses(newAddrs);
-    try {
-      localStorage.setItem('supernova_saved_addresses', JSON.stringify(newAddrs));
-    } catch {
-      // ignore
-    }
-    dispatch(updateProfile({ addresses: newAddrs }));
-  };
+  useEffect(() => {
+    if (!isAddresses || !user || user.id?.startsWith('demo-')) return;
+    let isMounted = true;
+    setAddrLoading(true);
+    api
+      .get('/users/me/addresses')
+      .then((res) => {
+        if (!isMounted) return;
+        const fetched = Array.isArray(res.data?.addresses) ? res.data.addresses : [];
+        setAddresses(fetched);
+        dispatch(updateProfile({ addresses: fetched }));
+      })
+      .catch((err) => {
+        if (!isMounted) return;
+        showToast(err?.response?.data?.message || 'Failed to load saved addresses');
+      })
+      .finally(() => {
+        if (isMounted) setAddrLoading(false);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [isAddresses, user?.id, dispatch]);
 
   const [isAddingAddr, setIsAddingAddr] = useState(false);
   const [addrFullName, setAddrFullName] = useState('');
@@ -88,16 +81,17 @@ export default function DashboardView({ type = 'addresses' }) {
   const [addrIsDefault, setAddrIsDefault] = useState(false);
   const [addrError, setAddrError] = useState('');
 
-  const handleAddAddress = (e) => {
+  const handleAddAddress = async (e) => {
     e.preventDefault();
+    if (addrSubmitting) return;
     setAddrError('');
     if (!addrStreet.trim() || !addrCity.trim() || !addrState.trim() || !addrZip.trim()) {
       setAddrError('Please fill in street, city, state, and postal code.');
       return;
     }
 
-    const newAddr = {
-      _id: 'addr_' + Date.now(),
+    const shouldSetDefault = addrIsDefault || addresses.length === 0;
+    const payload = {
       fullName:
         addrFullName.trim() ||
         (user?.fullName
@@ -108,51 +102,87 @@ export default function DashboardView({ type = 'addresses' }) {
       state: addrState.trim(),
       zip: addrZip.trim(),
       country: addrCountry.trim() || 'France',
-      isDefault: addrIsDefault || addresses.length === 0,
+      isDefault: shouldSetDefault,
     };
 
-    let updated;
-    if (newAddr.isDefault) {
-      updated = [newAddr, ...addresses.map((a) => ({ ...a, isDefault: false }))];
-    } else {
-      updated = [...addresses, newAddr];
-    }
+    setAddrSubmitting(true);
+    try {
+      const addRes = await api.post('/users/me/addresses', payload);
+      const created = addRes.data?.address;
+      let nextAddresses;
 
-    saveAndSyncAddresses(updated);
-    setIsAddingAddr(false);
-    setAddrStreet('');
-    setAddrCity('');
-    setAddrState('');
-    setAddrZip('');
-    setAddrFullName('');
-    setAddrIsDefault(false);
-    showToast('Delivery address saved successfully');
+      if (shouldSetDefault && created?._id) {
+        const patchRes = await api.patch(`/users/me/addresses/${created._id}`, { isDefault: true });
+        nextAddresses = Array.isArray(patchRes.data?.addresses)
+          ? patchRes.data.addresses
+          : [...addresses.map((a) => ({ ...a, isDefault: false })), created];
+      } else {
+        const listRes = await api.get('/users/me/addresses');
+        nextAddresses = Array.isArray(listRes.data?.addresses)
+          ? listRes.data.addresses
+          : created
+            ? [...addresses, created]
+            : addresses;
+      }
+
+      setAddresses(nextAddresses);
+      dispatch(updateProfile({ addresses: nextAddresses }));
+      setIsAddingAddr(false);
+      setAddrStreet('');
+      setAddrCity('');
+      setAddrState('');
+      setAddrZip('');
+      setAddrFullName('');
+      setAddrIsDefault(false);
+      showToast('Delivery address saved successfully');
+    } catch (err) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.response?.data?.errors?.[0]?.msg ||
+        'Could not save delivery address.';
+      setAddrError(msg);
+      showToast(msg);
+    } finally {
+      setAddrSubmitting(false);
+    }
   };
 
-  const handleSetDefaultAddress = (id) => {
-    const updated = addresses.map((a) => ({
-      ...a,
-      isDefault: a._id === id,
-    }));
-    saveAndSyncAddresses(updated);
-    showToast('Primary delivery address updated');
+  const handleSetDefaultAddress = async (id) => {
+    if (addrSubmitting) return;
+    setAddrSubmitting(true);
+    try {
+      const res = await api.patch(`/users/me/addresses/${id}`, { isDefault: true });
+      const updated = Array.isArray(res.data?.addresses) ? res.data.addresses : addresses;
+      setAddresses(updated);
+      dispatch(updateProfile({ addresses: updated }));
+      showToast('Primary delivery address updated');
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Failed to update default address');
+    } finally {
+      setAddrSubmitting(false);
+    }
   };
 
   const handleDeleteAddress = (id) => {
     setDeleteAddressId(id);
   };
 
-  const confirmDeleteAddress = () => {
-    if (!deleteAddressId) return;
+  const confirmDeleteAddress = async () => {
+    if (!deleteAddressId || addrSubmitting) return;
     const id = deleteAddressId;
     setDeleteAddressId(null);
-    const toDelete = addresses.find((a) => a._id === id);
-    let updated = addresses.filter((a) => a._id !== id);
-    if (toDelete?.isDefault && updated.length > 0) {
-      updated[0] = { ...updated[0], isDefault: true };
+    setAddrSubmitting(true);
+    try {
+      const res = await api.delete(`/users/me/addresses/${id}`);
+      const updated = Array.isArray(res.data?.addresses) ? res.data.addresses : [];
+      setAddresses(updated);
+      dispatch(updateProfile({ addresses: updated }));
+      showToast('Delivery address removed');
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Failed to remove address');
+    } finally {
+      setAddrSubmitting(false);
     }
-    saveAndSyncAddresses(updated);
-    showToast('Delivery address removed');
   };
 
   /* ─────────────────────────────────────────────────────────────
@@ -532,6 +562,7 @@ export default function DashboardView({ type = 'addresses' }) {
                 <div style={{ display: 'flex', gap: 12 }}>
                   <button
                     type="submit"
+                    disabled={addrSubmitting}
                     style={{
                       padding: '10px 22px',
                       background: 'var(--accent-primary)',
@@ -540,10 +571,11 @@ export default function DashboardView({ type = 'addresses' }) {
                       borderRadius: 10,
                       fontSize: 13,
                       fontWeight: 600,
-                      cursor: 'pointer',
+                      cursor: addrSubmitting ? 'not-allowed' : 'pointer',
+                      opacity: addrSubmitting ? 0.7 : 1,
                     }}
                   >
-                    Save Address
+                    {addrSubmitting ? 'Saving...' : 'Save Address'}
                   </button>
                   <button
                     type="button"
@@ -567,7 +599,22 @@ export default function DashboardView({ type = 'addresses' }) {
           )}
 
           {/* Address Cards Grid */}
-          {addresses.length === 0 ? (
+          {addrLoading && addresses.length === 0 ? (
+            <div
+              style={{
+                background: '#FFFFFF',
+                border: '1px solid #E6E1D6',
+                borderRadius: 20,
+                padding: '48px 32px',
+                textAlign: 'center',
+                color: '#57534E',
+                fontSize: 14,
+                fontWeight: 600,
+              }}
+            >
+              Loading saved addresses...
+            </div>
+          ) : addresses.length === 0 ? (
             <div
               style={{
                 background: '#FFFFFF',

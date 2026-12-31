@@ -11,6 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
+import api from '../api/axios';
 import { showToast } from '../store/slices/uiSlice';
 import { navigate } from '../utils/navigation';
 import authStyles from './AuthPage.module.scss';
@@ -34,34 +35,51 @@ export default function ForgotPassword() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleRequestReset = (e) => {
+  const handleRequestReset = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setError('');
     const trimmedEmail = email.trim();
     if (!EMAIL_REGEX.test(trimmedEmail)) {
       setError('Please enter a valid email address.');
       return;
     }
-    setEmail(trimmedEmail);
-    setStep(2);
-    dispatch(
-      showToast({
-        title: `Reset code sent to ${trimmedEmail}`,
-      })
-    );
+
+    setLoading(true);
+    try {
+      const res = await api.post('/forgot-password', { email: trimmedEmail });
+      setEmail(trimmedEmail);
+      setStep(2);
+      dispatch(
+        showToast({
+          title: res.data?.message || `Reset code sent to ${trimmedEmail}`,
+        })
+      );
+    } catch (err) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.response?.data?.errors?.[0]?.msg ||
+        'Could not send reset code. Please try again.';
+      setError(msg);
+      dispatch(showToast({ title: msg }));
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleResetPassword = (e) => {
+  const handleResetPassword = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setError('');
 
     if (otpCode.trim().length !== 6) {
       setError('Please enter the 6-digit verification code.');
       return;
     }
-    if (newPassword.length < 8) {
-      setError('New password must be at least 8 characters.');
+    if (newPassword.length < 6) {
+      setError('New password must be at least 6 characters.');
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -69,12 +87,29 @@ export default function ForgotPassword() {
       return;
     }
 
-    setStep(3);
-    dispatch(
-      showToast({
-        title: 'Password updated successfully',
-      })
-    );
+    setLoading(true);
+    try {
+      const res = await api.post('/reset-password', {
+        email,
+        otp: otpCode.trim(),
+        newPassword,
+      });
+      setStep(3);
+      dispatch(
+        showToast({
+          title: res.data?.message || 'Password updated successfully',
+        })
+      );
+    } catch (err) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.response?.data?.errors?.[0]?.msg ||
+        'Invalid or expired OTP. Please try again.';
+      setError(msg);
+      dispatch(showToast({ title: msg }));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -157,8 +192,8 @@ export default function ForgotPassword() {
                 />
               </div>
 
-              <button type="submit" className={authStyles.submitBtn}>
-                <span>Send Reset Code &rarr;</span>
+              <button type="submit" className={authStyles.submitBtn} disabled={loading}>
+                <span>{loading ? 'Sending...' : 'Send Reset Code \u2192'}</span>
               </button>
             </form>
           )}
@@ -212,7 +247,7 @@ export default function ForgotPassword() {
                     id="newPassword"
                     type={showNewPassword ? 'text' : 'password'}
                     className={`${authStyles.textInput} ${authStyles.withEye}`}
-                    placeholder="At least 8 characters"
+                    placeholder="At least 6 characters"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     required
@@ -253,8 +288,8 @@ export default function ForgotPassword() {
                 </div>
               </div>
 
-              <button type="submit" className={authStyles.submitBtn}>
-                <span>Reset Password &rarr;</span>
+              <button type="submit" className={authStyles.submitBtn} disabled={loading}>
+                <span>{loading ? 'Updating...' : 'Reset Password \u2192'}</span>
               </button>
             </form>
           )}
