@@ -60,6 +60,7 @@ async function initSocketServer(httpServer) {
 
                 socket.emit('message', lastMessage.content)
             } catch (err) {
+                console.error("AI Buddy error:", err?.message || err);
                 socket.emit('message', 'Something went wrong. Please try again.')
             }
         })
