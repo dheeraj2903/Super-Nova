@@ -3,6 +3,7 @@ const { ChatGroq } = require("@langchain/groq");
 const {
   ToolMessage,
   AIMessage,
+  SystemMessage,
 } = require("@langchain/core/messages");
 const tools = require("./tools");
 
@@ -16,6 +17,9 @@ const modelWithTools = model.bindTools([
   tools.searchProduct,
   tools.addProductToCart,
 ]);
+
+const SYSTEM_PROMPT =
+  "You are AI-Buddy, the shopping assistant for Super-Nova e-commerce store. If asked your name or identity, always introduce yourself as AI-Buddy, never as ChatGPT, OpenAI, or any other AI. Help users find products, compare items, manage their cart, and answer shopping questions concisely.";
 
 const graph = new StateGraph(MessagesAnnotation)
   .addNode("tools", async (state, config) => {
@@ -47,7 +51,10 @@ const graph = new StateGraph(MessagesAnnotation)
   })
 
   .addNode("chat", async (state, config) => {
-    const response = await modelWithTools.invoke(state.messages);
+    const response = await modelWithTools.invoke([
+      new SystemMessage(SYSTEM_PROMPT),
+      ...state.messages,
+    ]);
 
     return {
       messages: [
